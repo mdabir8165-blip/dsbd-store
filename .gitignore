@@ -1,4 +1,18 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment Variables (গোপন তথ্য)
 .env
+
+# Uploads (ইউজারদের আপলোড করা ফাইল)
 uploads/*
 !uploads/.gitkeep
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Files
+.DS_Store
+Thumbs.db

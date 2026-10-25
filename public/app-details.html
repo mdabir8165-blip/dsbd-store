@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>App Details - DSBD Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        /* ডিটেইলস পেজের জন্য অতিরিক্ত স্টাইল */
+        .details-header {
+          position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+          background: #fff; border-bottom: 1px solid #e0e0e0;
+          display: flex; align-items: center; padding: 0 14px; z-index: 100;
+        }
+        .back-btn { background: none; border: none; font-size: 24px; color: #1a1a1a; cursor: pointer; margin-right: 10px; }
+        .details-header h2 { font-size: 16px; font-weight: 600; }
+
+        .details-main { margin-top: 76px; margin-bottom: 60px; padding: 0 16px; }
+
+        .app-info-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .detail-icon { width: 80px; height: 80px; border-radius: 18px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .app-titles { flex: 1; }
+        .app-titles h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; line-height: 1.2; }
+        .app-titles p { font-size: 14px; color: #1a73e8; font-weight: 500; }
+
+        .stats-row { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; margin-bottom: 20px; }
+        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5f6368; }
+        .stat-item .material-symbols-outlined { font-size: 20px; color: #1a73e8; }
+        .stat-item .val { font-weight: 600; color: #1a1a1a; font-size: 14px; }
+
+        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; margin-top: 24px; }
+        .desc-text { font-size: 14px; color: #5f6368; line-height: 1.5; white-space: pre-wrap; }
+
+        .safety-card { background: #f1f3f4; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+        .safety-card .material-symbols-outlined { color: #1e8e3e; font-size: 24px; }
+        .safety-card .text { font-size: 13px; color: #1a1a1a; font-weight: 500; }
+
+        .install-btn { position: fixed; bottom: 50px; left: 0; width: 100%; padding: 12px 16px; background: #fff; border-top: 1px solid #e0e0e0; z-index: 100; }
+        .install-btn button { width: 100%; padding: 14px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .install-btn button:active { background: #1557b0; }
+        .install-btn button:disabled { background: #ccc; }
+    </style>
+</head>
+<body style="background: #fff;">
+
+<header class="details-header">
+    <button class="back-btn" onclick="window.history.back()">
+        <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h2>App Details</h2>
+</header>
+
+<main class="details-main">
+    <div id="loader" style="text-align:center; padding: 50px; color: #5f6368;">
+        Loading...
+    </div>
+
+    <div id="content" hidden>
+        <div class="app-info-top">
+            <img id="appIcon" src="" alt="Icon" class="detail-icon" onerror="this.style.display='none'; document.getElementById('iconFallback').style.display='flex';">
+            <div id="iconFallback" class="app-icon-fallback" style="display:none; width:80px; height:80px; font-size:32px; border-radius:18px;"></div>
+            <div class="app-titles">
+                <h1 id="appName">App Name</h1>
+                <p id="appDev">Developer Name</p>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="val" id="appRating">0.0</span>
+                <span class="material-symbols-outlined" style="font-size:14px; color:#fbbc04;">star</span>
+                <span>Ratings</span>
+            </div>
+            <div class="stat-item">
+                <span class="val" id="appDownloads">0</span>
+                <span class="material-symbols-outlined">download</span>
+                <span>Downloads</span>
+            </div>
+            <div class="stat-item">
+                <span class="val" id="appSize">0 MB</span>
+                <span class="material-symbols-outlined">smartphone</span>
+                <span>Size</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">About this app</h2>
+        <p class="desc-text" id="appDesc">Description loading...</p>
+
+        <div class="safety-card">
+            <span class="material-symbols-outlined">verified_user</span>
+            <div class="text" id="scanStatus">Scanned by DSBD Protect</div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 24px;">App Info</h2>
+        <div style="font-size: 14px; color: #5f6368; margin-bottom: 8px;">
+            <div style="display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid #f1f3f4;">
+                <span>Version</span> <span id="appVersion" style="color: #1a1a1a; font-weight: 500;">1.0.0</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid #f1f3f4;">
+                <span>Package</span> <span id="appPackage" style="color: #1a1a1a; font-weight: 500;">com.example</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="install-btn" id="installContainer" hidden>
+    <button id="btnInstall" onclick="downloadApp()">Download & Install</button>
+</div>
+
+<footer class="footer">
+    <p>© 2026 DSBD Store</p>
+</footer>
+
+<script src="app-details.js"></script>
+</body>
+</html>

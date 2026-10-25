@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DSBD Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand" onclick="window.location.href='index.html'">
+      <span class="material-symbols-outlined">storefront</span>
+      <span>DSBD Store</span>
+    </div>
+    <div class="search-wrap">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" placeholder="Search apps..." id="searchInput" />
+    </div>
+    <button class="profile-btn" id="profileBtn">
+      <span class="material-symbols-outlined">account_circle</span>
+    </button>
+  </header>
+
+  <!-- DROPDOWN MENU -->
+  <div class="profile-menu" id="profileMenu">
+    <div class="menu-header">
+      <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+      <div>
+        <p class="menu-name" id="menuName">Guest User</p>
+        <p class="menu-email" id="menuEmail">Not signed in</p>
+      </div>
+    </div>
+    <div class="divider"></div>
+    
+    <div id="menuGuest">
+      <button class="menu-item" onclick="location.href='login.html'">
+        <span class="material-symbols-outlined">login</span> Sign In
+      </button>
+      <button class="menu-item" onclick="location.href='register.html'">
+        <span class="material-symbols-outlined">person_add</span> Create Account
+      </button>
+    </div>
+
+    <div id="menuUser" hidden>
+      <button class="menu-item" id="menuDevBtn" onclick="location.href='developer-dashboard.html'" hidden>
+        <span class="material-symbols-outlined">dashboard</span> Developer Panel
+      </button>
+      <button class="menu-item" onclick="location.href='change-password.html'">
+        <span class="material-symbols-outlined">lock</span> Change Password
+      </button>
+      <button class="menu-item menu-danger" id="logoutBtn">
+        <span class="material-symbols-outlined">logout</span> Sign Out
+      </button>
+    </div>
+  </div>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main">
+    <h1 class="hero-title" id="heroTitle">Welcome 👋</h1>
+    <p class="hero-sub">Discover apps built for you</p>
+
+    <h2 class="section-title">Featured Apps</h2>
+    <div class="app-grid" id="appGrid">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 DSBD Store</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

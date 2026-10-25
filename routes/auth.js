@@ -1,38 +1,48 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const nodemailer = require('nodemailer');
 const User = require('../models/User');
+const auth = require('../middleware/auth');
 const router = express.Router();
 
-// টোকেন তৈরি করা
+// Brevo SMTP transporter
+const transporter = nodemailer.createTransport({
+    host: process.env.EMAIL_HOST,
+    port: parseInt(process.env.EMAIL_PORT, 10),
+    secure: false,
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
+
 const generateToken = (userId) => {
     return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
-// ============= Register =============
+// ১. রেজিস্টার
 router.post('/register', async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
+        if (password.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
         
-        // ইউজার আগে আছে কি না
         const existing = await User.findOne({ email });
         if (existing) return res.status(400).json({ message: 'Email already registered' });
         
-        // নতুন ইউজার তৈরি
         const user = new User({ name, email, password, role: role || 'user' });
         await user.save();
         
         const token = generateToken(user._id);
         res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Registration failed' });
     }
 });
 
-// ============= Login =============
+// ২. লগইন
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
-        
         const user = await User.findOne({ email });
         if (!user) return res.status(400).json({ message: 'Invalid credentials' });
         
@@ -42,7 +52,108 @@ router.post('/login', async (req, res) => {
         const token = generateToken(user._id);
         res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        res.status(500).json({ message: 'Login failed' });
+    }
+});
+
+// ৩. পাসওয়ার্ড পরিবর্তন (লগইন থাকা অবস্থায়)
+router.post('/change-password', auth, async (req, res) => {
+    try {
+        const { oldPassword, newPassword } = req.body;
+        if (newPassword.length < 6) return res.status(400).json({ message: 'New password must be at least 6 characters' });
+        
+        const user = await User.findById(req.user._id);
+        const isMatch = await user.comparePassword(oldPassword);
+        if (!isMatch) return res.status(400).json({ message: 'Current password is incorrect' });
+        
+        user.password = newPassword;
+        await user.save();
+        
+        res.json({ success: true, message: 'Password changed successfully' });
+    } catch (err) {
+        res.status(500).json({ message: 'Change password failed' });
+    }
+});
+
+// ৪. পাসওয়ার্ড ভুলে গেলে OTP পাঠানো (Brevo দিয়ে)
+router.post('/forgot-password', async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await User.findOne({ email });
+        
+        // সিকিউরিটি: ইউজার না থাকলেও একই রেসপন্স
+        if (!user) return res.json({ success: true, message: 'If this email exists, an OTP has been sent.' });
+        
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        user.resetOtp = otp;
+        user.resetOtpExpiry = new Date(Date.now() + 10 * 60 * 1000); // ১০ মিনিট
+        await user.save();
+        
+        // Brevo দিয়ে ইমেইল
+        await transporter.sendMail({
+            from: process.env.EMAIL_FROM,
+            to: email,
+            subject: 'DSBD Store - Password Reset OTP',
+            html: `
+                <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #1a73e8;">DSBD Store</h2>
+                    <p>Your password reset OTP is:</p>
+                    <h1 style="background: #f1f3f4; padding: 15px; text-align: center; letter-spacing: 5px; border-radius: 8px;">${otp}</h1>
+                    <p>This OTP will expire in 10 minutes.</p>
+                    <p style="color: #5f6368; font-size: 12px;">If you didn't request this, please ignore this email.</p>
+                </div>
+            `
+        });
+        
+        res.json({ success: true, message: 'If this email exists, an OTP has been sent.' });
+    } catch (err) {
+        console.error('Forgot password error:', err.message);
+        res.status(500).json({ message: 'Failed to send email' });
+    }
+});
+
+// ৫. OTP ভেরিফাই এবং পাসওয়ার্ড রিসেট
+router.post('/reset-password', async (req, res) => {
+    try {
+        const { email, otp, newPassword } = req.body;
+        if (newPassword.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        
+        const user = await User.findOne({ email });
+        if (!user || user.resetOtp !== otp || new Date(user.resetOtpExpiry) < new Date()) {
+            return res.status(400).json({ message: 'Invalid or expired OTP' });
+        }
+        
+        user.password = newPassword;
+        user.resetOtp = null;
+        user.resetOtpExpiry = null;
+        await user.save();
+        
+        res.json({ success: true, message: 'Password reset successfully' });
+    } catch (err) {
+        res.status(500).json({ message: 'Reset failed' });
+    }
+});
+
+// অ্যাডমিন লগইন (শুধুমাত্র অ্যাডমিনদের জন্য)
+router.post('/admin-login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
+        
+        if (!user) return res.status(400).json({ message: 'Invalid credentials' });
+        
+        const isMatch = await user.comparePassword(password);
+        if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
+        
+        // অ্যাডমিন না হলে ঢুকতে দেবে না
+        if (user.role !== 'admin') {
+            return res.status(403).json({ message: 'Access Denied: Not an Admin' });
+        }
+        
+        const token = generateToken(user._id);
+        res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
+    } catch (err) {
+        res.status(500).json({ message: 'Admin login failed' });
     }
 });
 

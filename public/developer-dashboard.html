@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Developer Dashboard - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { background: #f7f8fa; }
+        .container { margin: 80px 16px 60px; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+        .item { background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; }
+        .item img { width: 48px; height: 48px; border-radius: 10px; }
+        .info h3 { font-size: 14px; margin-bottom: 4px; }
+        .info p { font-size: 12px; color: #5f6368; }
+        .badge { padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        .pending { background: #fef7e0; color: #b06000; }
+        .approved { background: #e6f4ea; color: #1e8e3e; }
+    </style>
+</head>
+<body>
+<header class="header">
+    <div class="brand" onclick="location.href='index.html'">
+        <span class="material-symbols-outlined">storefront</span>
+        <span>DSBD Store</span>
+    </div>
+    <div style="flex: 1;"></div>
+    <span style="font-weight: 600;">Developer</span>
+</header>
+
+<div class="container">
+    <button class="btn" onclick="location.href='upload.html'">
+        <span class="material-symbols-outlined">add</span> New App
+    </button>
+    <button class="btn" onclick="location.href='index.html'" style="background: #5f6368;">
+        <span class="material-symbols-outlined">store</span> Browse Store
+    </button>
+
+    <h2 style="margin: 16px 0;">My Apps</h2>
+    <div id="list"></div>
+</div>
+
+<script>
+    const API_URL = 'https://dsbd-store.onrender.com';
+    const token = localStorage.getItem('dsbd_token');
+
+    if (!token) window.location.href = 'login.html';
+
+    function loadMyApps() {
+      const list = document.getElementById('list');
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', `${API_URL}/api/apps`);
+      xhr.onload = function() {
+        if (xhr.status === 200) {
+          const data = JSON.parse(xhr.responseText);
+          const apps = data.apps || [];
+          if (apps.length === 0) {
+            list.innerHTML = '<p style="text-align:center;color:#5f6368;">No apps yet</p>';
+            return;
+          }
+          list.innerHTML = '';
+          apps.forEach(app => {
+            let icon = app.iconUrl ? `<img src="${app.iconUrl.startsWith('http') ? app.iconUrl : API_URL + app.iconUrl}">` : `<div class="item img" style="background:#1a73e8;color:#fff;display:flex;align-items:center;justify-content:center;">${app.name.charAt(0)}</div>`;
+            list.innerHTML += `
+              <div class="item">
+                ${icon}
+                <div class="info">
+                  <h3>${app.name}</h3>
+                  <p>v${app.version}</p>
+                  <span class="badge ${app.status}">${app.status}</span>
+                </div>
+              </div>
+            `;
+          });
+        }
+      };
+      xhr.send();
+    }
+
+    loadMyApps();
+</script>
+</body>
+</html>
