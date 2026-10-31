@@ -20,6 +20,9 @@ const generateToken = (userId) => {
     return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
+const Settings = require('../models/Settings');
+
+
 // ১. রেজিস্টার
 router.post('/register', async (req, res) => {
     try {

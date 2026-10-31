@@ -7,13 +7,15 @@ const appSchema = new mongoose.Schema({
     size: { type: Number, default: 0 },
     packageName: { type: String, default: '' },
     iconUrl: { type: String, default: '' },
-    apkUrl: { type: String, default: '' },
+    apkUrl: { type: String, required: true },
+    apkHash: { type: String, default: '' }, // 👈 নতুন যোগ করা হলো
+    screenshots: [{ type: String }],
     developerName: { type: String, default: 'Unknown' },
     rating: { type: Number, default: 0 },
     downloadsCount: { type: Number, default: 0 },
     uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
-    scanResult: { type: String, enum: ['clean', 'threat', 'scanning'], default: 'scanning' },
+    scanResult: { type: String, enum: ['clean', 'threat', 'scanning', 'pending', 'failed'], default: 'scanning' },
     scanMessage: { type: String, default: '' },
     threatLevel: { type: String, enum: ['low', 'medium', 'high', 'critical', 'none'], default: 'none' },
     createdAt: { type: Date, default: Date.now }

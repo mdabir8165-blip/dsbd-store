@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Top Charts - DSBD Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .charts-container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    /* ট্যাব নেভিগেশন */
+    .charts-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    
+    .charts-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* অ্যাপ লিস্ট (লম্বা ফরম্যাট - প্লে স্টোরের মতো) */
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chart-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .chart-item:hover .chart-name { color: var(--primary); }
+
+    .chart-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .chart-icon-fallback {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .chart-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chart-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-dev {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .chart-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chart-stats span {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .chart-stats .material-symbols-outlined { font-size: 14px; color: #fbbc04; }
+
+    .chart-btn {
+      padding: 8px 16px;
+      background: var(--primary-light, #e8f0fe);
+      color: var(--primary);
+      border: none;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      .chart-btn { display: none; } /* মোবাইলে বাটন লুকানো */
+    }
+  </style>
+</head>
+<body style="background: var(--bg);">
+
+  <!-- টপ হেডার -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand" onclick="window.location.href='index.html'">
+        <span class="material-symbols-outlined brand-icon">storefront</span>
+        <span class="brand-text">DSBD Store</span>
+      </div>
+      <div class="search-container">
+        <div class="search-bar" onclick="window.location.href='search.html'">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <span class="search-placeholder">Search apps & games</span>
+        </div>
+      </div>
+      <button class="profile-btn" onclick="location.href='profile.html'">
+        <span class="material-symbols-outlined">account_circle</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- মূল কন্টেন্ট -->
+  <main class="charts-container">
+    <h1 class="page-title">Top Charts</h1>
+
+    <!-- ট্যাব -->
+    <div class="charts-tabs">
+      <button class="tab-btn active" onclick="switchTab('top-free', this)">Top Free</button>
+      <button class="tab-btn" onclick="switchTab('trending', this)">Trending</button>
+      <button class="tab-btn" onclick="switchTab('new', this)">New & Popular</button>
+      <button class="tab-btn" onclick="switchTab('games', this)">Top Games</button>
+    </div>
+
+    <!-- অ্যাপ লিস্ট -->
+    <div class="chart-list" id="chartList">
+      <p style="text-align:center; color:var(--text-muted); padding: 20px;">Loading...</p>
+    </div>
+  </main>
+
+  <!-- বটম নেভিগেশন -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+      <span class="material-symbols-outlined">home</span><span>Home</span>
+    </a>
+    <a href="top-charts.html" class="nav-item active">
+      <span class="material-symbols-outlined">leaderboard</span><span>Top Charts</span>
+    </a>
+    <a href="my-apps.html" class="nav-item">
+      <span class="material-symbols-outlined">apps</span><span>My Apps</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span class="material-symbols-outlined">person</span><span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="top-charts.js"></script>
+</body>
+</html>

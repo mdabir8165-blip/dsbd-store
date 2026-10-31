@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Settings - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="brand" onclick="history.back()">
+            <span class="material-symbols-outlined brand-icon">arrow_back</span>
+            <span class="brand-text">Settings</span>
+        </div>
+    </div>
+</header>
+
+<main class="main">
+    <div class="content-wrapper">
+        <div style="background: var(--bg); border-radius: 16px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
+            <h2 style="font-size: 18px; margin-bottom: 16px; color: var(--text);">App Theme</h2>
+
+            <div class="theme-option" onclick="setTheme('light')">
+                <span class="material-symbols-outlined">light_mode</span>
+                <span>Light Theme</span>
+                <span class="material-symbols-outlined check-icon" id="check-light">check_circle</span>
+            </div>
+
+            <div class="theme-option" onclick="setTheme('dark')">
+                <span class="material-symbols-outlined">dark_mode</span>
+                <span>Dark Theme</span>
+                <span class="material-symbols-outlined check-icon" id="check-dark" style="display:none;">check_circle</span>
+            </div>
+
+            <div class="theme-option" onclick="setTheme('system')">
+                <span class="material-symbols-outlined">settings_brightness</span>
+                <span>System Default</span>
+                <span class="material-symbols-outlined check-icon" id="check-system" style="display:none;">check_circle</span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="settings.js"></script>
+</body>
+</html>

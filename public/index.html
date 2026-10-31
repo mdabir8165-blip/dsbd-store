@@ -11,69 +11,137 @@
 </head>
 <body>
 
-  <header class="header">
-    <div class="brand" onclick="window.location.href='index.html'">
-      <span class="material-symbols-outlined">storefront</span>
-      <span>DSBD Store</span>
+  <!-- টপ হেডার (প্রফেশনাল ও সেন্টারড) -->
+  <header class="top-header">
+    <div class="header-inner">
+      
+      <!-- বাম দিক: লোগো -->
+      <div class="brand" onclick="window.location.href='index.html'">
+        <span class="material-symbols-outlined brand-icon">storefront</span>
+        <span class="brand-text">DSBD Store</span>
+      </div>
+      
+      <!-- মাঝখান: সার্চ বার (ভয়েস বাটন সহ) -->
+      <div class="search-container">
+               <div class="search-bar" onclick="window.location.href='search.html'">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <span class="search-placeholder">Search apps & games</span>
+          <span class="material-symbols-outlined voice-icon" onclick="event.stopPropagation(); location.href='search.html?voice=true'">mic</span>
+        </div>
+      </div>
+      
+      <!-- ডান দিক: প্রোফাইল -->
+      <button class="profile-btn" onclick="location.href='profile.html'">
+        <span class="material-symbols-outlined">account_circle</span>
+      </button>
+
     </div>
-    <div class="search-wrap">
-      <span class="material-symbols-outlined">search</span>
-      <input type="text" placeholder="Search apps..." id="searchInput" />
-    </div>
-    <button class="profile-btn" id="profileBtn">
-      <span class="material-symbols-outlined">account_circle</span>
-    </button>
   </header>
 
-  <!-- DROPDOWN MENU -->
-  <div class="profile-menu" id="profileMenu">
-    <div class="menu-header">
-      <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-      <div>
-        <p class="menu-name" id="menuName">Guest User</p>
-        <p class="menu-email" id="menuEmail">Not signed in</p>
-      </div>
-    </div>
-    <div class="divider"></div>
+  <!-- মূল কন্টেন্ট -->
+  <main class="main-content">
     
-    <div id="menuGuest">
-      <button class="menu-item" onclick="location.href='login.html'">
-        <span class="material-symbols-outlined">login</span> Sign In
-      </button>
-      <button class="menu-item" onclick="location.href='register.html'">
-        <span class="material-symbols-outlined">person_add</span> Create Account
-      </button>
-    </div>
+    <!-- ১. হিরো ব্যানার -->
+    <section class="hero-banner">
+      <div class="banner-content">
+        <h1>Discover New Apps</h1>
+        <p>Explore the best apps curated for you</p>
+      </div>
+    </section>
 
-    <div id="menuUser" hidden>
-      <button class="menu-item" id="menuDevBtn" onclick="location.href='developer-dashboard.html'" hidden>
-        <span class="material-symbols-outlined">dashboard</span> Developer Panel
-      </button>
-      <button class="menu-item" onclick="location.href='change-password.html'">
-        <span class="material-symbols-outlined">lock</span> Change Password
-      </button>
-      <button class="menu-item menu-danger" id="logoutBtn">
-        <span class="material-symbols-outlined">logout</span> Sign Out
-      </button>
-    </div>
-  </div>
-  <div class="backdrop" id="backdrop" hidden></div>
+    <!-- ২. ক্যাটাগরি (হরাইজন্টাল স্ক্রল) -->
+    <section class="app-section">
+      <div class="section-header-row">
+        <h2 class="section-title">Categories</h2>
+        <span class="see-all" onclick="window.location.href='categories.html'">See all</span>
+      </div>
+      <div class="category-scroll">
+        <div class="cat-item" onclick="window.location.href='categories.html?cat=games'">
+          <div class="cat-icon-wrap"><span class="material-symbols-outlined">sports_esports</span></div>
+          <span>Games</span>
+        </div>
+        <div class="cat-item" onclick="window.location.href='categories.html?cat=education'">
+          <div class="cat-icon-wrap"><span class="material-symbols-outlined">school</span></div>
+          <span>Education</span>
+        </div>
+        <div class="cat-item" onclick="window.location.href='categories.html?cat=productivity'">
+          <div class="cat-icon-wrap"><span class="material-symbols-outlined">work</span></div>
+          <span>Productivity</span>
+        </div>
+        <div class="cat-item" onclick="window.location.href='categories.html?cat=social'">
+          <div class="cat-icon-wrap"><span class="material-symbols-outlined">group</span></div>
+          <span>Social</span>
+        </div>
+        <div class="cat-item" onclick="window.location.href='categories.html?cat=tools'">
+          <div class="cat-icon-wrap"><span class="material-symbols-outlined">build</span></div>
+          <span>Tools</span>
+        </div>
+      </div>
+    </section>
 
-  <main class="main">
-    <h1 class="hero-title" id="heroTitle">Welcome 👋</h1>
-    <p class="hero-sub">Discover apps built for you</p>
+    <!-- ৩. ট্রেন্ডিং অ্যাপস (হরাইজন্টাল) -->
+    <section class="app-section">
+      <div class="section-header-row">
+        <h2 class="section-title">Trending Apps</h2>
+        <span class="see-all" onclick="window.location.href='top-charts.html'">See all</span>
+      </div>
+      <div class="horizontal-scroll" id="trendingApps">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
 
-    <h2 class="section-title">Featured Apps</h2>
-    <div class="app-grid" id="appGrid">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    </div>
+    <!-- ৪. নতুন ও আপডেটেড অ্যাপস (গ্রিড) -->
+    <section class="app-section">
+      <div class="section-header-row">
+        <h2 class="section-title">New & Updated</h2>
+        <span class="see-all" onclick="window.location.href='top-charts.html'">See all</span>
+      </div>
+      <div class="app-grid" id="newApps">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
+    <!-- ৫. এডিটরস চয়েস -->
+    <section class="app-section">
+      <div class="section-header-row">
+        <h2 class="section-title">Editor's Choice</h2>
+      </div>
+      <div class="app-grid" id="editorChoice">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="footer">
-    <p>© 2026 DSBD Store</p>
-  </footer>
+  <!-- বটম নেভিগেশন (মোবাইল ও ল্যাপটপ উভয়ের জন্য) -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item active">
+      <span class="material-symbols-outlined">home</span>
+      <span>Home</span>
+    </a>
+    <a href="top-charts.html" class="nav-item">
+      <span class="material-symbols-outlined">leaderboard</span>
+      <span>Top Charts</span>
+    </a>
+    <a href="my-apps.html" class="nav-item">
+      <span class="material-symbols-outlined">apps</span>
+      <span>My Apps</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span class="material-symbols-outlined">person</span>
+      <span>Profile</span>
+    </a>
+  </nav>
 
   <script src="app.js"></script>
 </body>

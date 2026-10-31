@@ -1,119 +1,413 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>App Details - DSBD Store</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    <link rel="stylesheet" href="style.css" />
-    <style>
-        /* ডিটেইলস পেজের জন্য অতিরিক্ত স্টাইল */
-        .details-header {
-          position: fixed; top: 0; left: 0; width: 100%; height: 60px;
-          background: #fff; border-bottom: 1px solid #e0e0e0;
-          display: flex; align-items: center; padding: 0 14px; z-index: 100;
-        }
-        .back-btn { background: none; border: none; font-size: 24px; color: #1a1a1a; cursor: pointer; margin-right: 10px; }
-        .details-header h2 { font-size: 16px; font-weight: 600; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>App Details - DSBD Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Play Store স্টাইল টপ বার */
+    .store-top-bar {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      height: 56px;
+    }
 
-        .details-main { margin-top: 76px; margin-bottom: 60px; padding: 0 16px; }
+    .store-top-bar .material-symbols-outlined {
+      font-size: 24px;
+      color: var(--text);
+      cursor: pointer;
+    }
 
-        .app-info-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
-        .detail-icon { width: 80px; height: 80px; border-radius: 18px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .app-titles { flex: 1; }
-        .app-titles h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; line-height: 1.2; }
-        .app-titles p { font-size: 14px; color: #1a73e8; font-weight: 500; }
+    /* মূল কন্টেইনার */
+    .store-details-main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 16px 16px 100px;
+      background: var(--bg);
+    }
 
-        .stats-row { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; margin-bottom: 20px; }
-        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5f6368; }
-        .stat-item .material-symbols-outlined { font-size: 20px; color: #1a73e8; }
-        .stat-item .val { font-weight: 600; color: #1a1a1a; font-size: 14px; }
+    /* অ্যাপ হেডার */
+    .store-app-header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
 
-        .section-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; margin-top: 24px; }
-        .desc-text { font-size: 14px; color: #5f6368; line-height: 1.5; white-space: pre-wrap; }
+    .store-app-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
 
-        .safety-card { background: #f1f3f4; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-top: 20px; }
-        .safety-card .material-symbols-outlined { color: #1e8e3e; font-size: 24px; }
-        .safety-card .text { font-size: 13px; color: #1a1a1a; font-weight: 500; }
+    .store-app-icon-fallback {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
 
-        .install-btn { position: fixed; bottom: 50px; left: 0; width: 100%; padding: 12px 16px; background: #fff; border-top: 1px solid #e0e0e0; z-index: 100; }
-        .install-btn button { width: 100%; padding: 14px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
-        .install-btn button:active { background: #1557b0; }
-        .install-btn button:disabled { background: #ccc; }
-    </style>
+    .store-app-titles {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .store-app-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .store-app-dev {
+      font-size: 14px;
+      color: var(--primary);
+      margin: 0 0 4px 0;
+      font-weight: 500;
+    }
+
+    .store-app-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* স্ট্যাটস রো */
+    .store-stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .store-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      border-right: 1px solid var(--border);
+    }
+
+    .store-stat:last-child { border-right: none; }
+
+    .store-stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .store-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* বড় ইনস্টল বাটন (ওপরে) */
+    .store-install-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: background 0.2s;
+    }
+
+    .store-install-btn:hover { background: var(--primary-dark); }
+
+    /* স্ক্রিনশট স্লাইডার */
+    .store-screenshots {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      scrollbar-width: none;
+    }
+
+    .store-screenshots::-webkit-scrollbar { display: none; }
+
+    .store-screenshots img {
+      height: 220px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* সেকশন হেডার */
+    .store-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .store-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .store-section-header .material-symbols-outlined {
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* ডেসক্রিপশন */
+    .store-desc {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      white-space: pre-wrap;
+    }
+
+    /* রিভিউ */
+    .store-review-card {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .store-review-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .store-review-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .store-review-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .store-review-stars {
+      color: #fbbc04;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .store-review-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* অ্যাপ ইনফো */
+    .store-info-table {
+      margin-bottom: 24px;
+    }
+
+    .store-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f3f4;
+      font-size: 14px;
+    }
+
+    .store-info-row:last-child { border-bottom: none; }
+
+    .store-info-label { color: var(--text-muted); }
+    .store-info-val { font-weight: 500; color: var(--text); }
+
+    /* সেফটি কার্ড */
+    .store-safety-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #e6f4ea;
+      margin-bottom: 24px;
+    }
+
+    .store-safety-card .material-symbols-outlined {
+      color: #1e8e3e;
+      font-size: 32px;
+    }
+
+    .store-safety-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e8e3e;
+      margin: 0 0 4px 0;
+    }
+
+    .store-safety-card p {
+      font-size: 13px;
+      color: #137333;
+      margin: 0;
+    }
+
+    /* স্টিকি ইনস্টল বার (মোবাইল) */
+    .store-sticky-install {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 100;
+      display: none;
+    }
+
+    .store-sticky-install button {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* মোবাইল রেসপনসিভ */
+    @media (max-width: 768px) {
+      .store-sticky-install { display: block; }
+      .store-install-btn { display: none; }
+    }
+  </style>
 </head>
-<body style="background: #fff;">
+<body style="background: var(--bg);">
 
-<header class="details-header">
-    <button class="back-btn" onclick="window.history.back()">
-        <span class="material-symbols-outlined">arrow_back</span>
-    </button>
-    <h2>App Details</h2>
-</header>
+  <!-- টপ বার -->
+  <header class="store-top-bar">
+    <span class="material-symbols-outlined" onclick="history.back()">arrow_back</span>
+    <span class="material-symbols-outlined" onclick="shareApp()">share</span>
+  </header>
 
-<main class="details-main">
-    <div id="loader" style="text-align:center; padding: 50px; color: #5f6368;">
-        Loading...
+  <main class="store-details-main" id="mainContent">
+    
+    <div id="loader" style="padding: 60px; text-align: center; color: var(--text-muted);">Loading...</div>
+
+    <div id="content" style="display: none;">
+      
+      <!-- হেডার -->
+      <div class="store-app-header">
+        <img id="appIcon" class="store-app-icon" src="" alt="Icon">
+        <div id="iconFallback" class="store-app-icon-fallback" style="display: none;">A</div>
+        <div class="store-app-titles">
+          <h1 id="appName" class="store-app-name">App Name</h1>
+          <p id="appDev" class="store-app-dev">Developer Name</p>
+          <p class="store-app-meta" id="appMeta">Category • In-app purchases</p>
+        </div>
+      </div>
+
+      <!-- স্ট্যাটস -->
+      <div class="store-stats-row">
+        <div class="store-stat">
+          <div class="store-stat-val" id="appRating">0.0 <span class="material-symbols-outlined" style="font-size:14px; color:#fbbc04;">star</span></div>
+          <div class="store-stat-label">Ratings</div>
+        </div>
+        <div class="store-stat">
+          <div class="store-stat-val" id="appDownloads">0</div>
+          <div class="store-stat-label">Downloads</div>
+        </div>
+        <div class="store-stat">
+          <div class="store-stat-val" id="appSize">Unknown</div>
+          <div class="store-stat-label">Size</div>
+        </div>
+      </div>
+
+      <!-- বড় ইনস্টল বাটন (ডেস্কটপের জন্য) -->
+      <button class="store-install-btn" id="mainInstallBtn" onclick="downloadApp()">Install</button>
+
+      <!-- স্ক্রিনশট -->
+      <div id="screenshotsSection" style="display: none;">
+        <div class="store-screenshots" id="screenshotsSlider"></div>
+      </div>
+
+      <!-- ডেসক্রিপশন -->
+      <div class="store-section-header">
+        <h2 class="store-section-title">About this app</h2>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+      <p class="store-desc" id="appDesc">Description loading...</p>
+
+      <!-- রিভিউ সেকশন -->
+      <div class="store-section-header">
+        <h2 class="store-section-title">Ratings & Reviews</h2>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+      <div id="reviewsList">
+        <!-- রিভিউ জাভাস্ক্রিপ্ট দিয়ে বসবে (যদি ডাটাবেসে থাকে) -->
+      </div>
+
+      <!-- অ্যাপ ইনফো -->
+      <div class="store-section-header">
+        <h2 class="store-section-title">App Info</h2>
+      </div>
+      <div class="store-info-table">
+        <div class="store-info-row"><span class="store-info-label">Version</span><span class="store-info-val" id="infoVersion">1.0.0</span></div>
+        <div class="store-info-row"><span class="store-info-label">Package</span><span class="store-info-val" id="infoPackage">com.example</span></div>
+        <div class="store-info-row"><span class="store-info-label">Updated on</span><span class="store-info-val" id="infoUpdated">Recently</span></div>
+        <div class="store-info-row"><span class="store-info-label">Age Rating</span><span class="store-info-val">Everyone</span></div>
+      </div>
+
+      <!-- সেফটি কার্ড -->
+      <div class="store-safety-card" id="safetyCard">
+        <span class="material-symbols-outlined" id="safetyIcon">verified_user</span>
+        <div>
+          <h4 id="safetyTitle">Safe to install</h4>
+          <p id="safetyText">Scanned by DSBD Protect. No threats found.</p>
+        </div>
+      </div>
+
     </div>
+  </main>
 
-    <div id="content" hidden>
-        <div class="app-info-top">
-            <img id="appIcon" src="" alt="Icon" class="detail-icon" onerror="this.style.display='none'; document.getElementById('iconFallback').style.display='flex';">
-            <div id="iconFallback" class="app-icon-fallback" style="display:none; width:80px; height:80px; font-size:32px; border-radius:18px;"></div>
-            <div class="app-titles">
-                <h1 id="appName">App Name</h1>
-                <p id="appDev">Developer Name</p>
-            </div>
-        </div>
+  <!-- স্টিকি ইনস্টল বার (মোবাইল) -->
+  <div class="store-sticky-install">
+    <button onclick="downloadApp()">Install</button>
+  </div>
 
-        <div class="stats-row">
-            <div class="stat-item">
-                <span class="val" id="appRating">0.0</span>
-                <span class="material-symbols-outlined" style="font-size:14px; color:#fbbc04;">star</span>
-                <span>Ratings</span>
-            </div>
-            <div class="stat-item">
-                <span class="val" id="appDownloads">0</span>
-                <span class="material-symbols-outlined">download</span>
-                <span>Downloads</span>
-            </div>
-            <div class="stat-item">
-                <span class="val" id="appSize">0 MB</span>
-                <span class="material-symbols-outlined">smartphone</span>
-                <span>Size</span>
-            </div>
-        </div>
-
-        <h2 class="section-title">About this app</h2>
-        <p class="desc-text" id="appDesc">Description loading...</p>
-
-        <div class="safety-card">
-            <span class="material-symbols-outlined">verified_user</span>
-            <div class="text" id="scanStatus">Scanned by DSBD Protect</div>
-        </div>
-
-        <h2 class="section-title" style="margin-top: 24px;">App Info</h2>
-        <div style="font-size: 14px; color: #5f6368; margin-bottom: 8px;">
-            <div style="display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid #f1f3f4;">
-                <span>Version</span> <span id="appVersion" style="color: #1a1a1a; font-weight: 500;">1.0.0</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid #f1f3f4;">
-                <span>Package</span> <span id="appPackage" style="color: #1a1a1a; font-weight: 500;">com.example</span>
-            </div>
-        </div>
-    </div>
-</main>
-
-<div class="install-btn" id="installContainer" hidden>
-    <button id="btnInstall" onclick="downloadApp()">Download & Install</button>
-</div>
-
-<footer class="footer">
-    <p>© 2026 DSBD Store</p>
-</footer>
-
-<script src="app-details.js"></script>
+  <script src="app-details.js"></script>
 </body>
 </html>

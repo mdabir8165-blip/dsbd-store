@@ -1,84 +1,268 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Developer Dashboard - DSBD Store</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
-    <link rel="stylesheet" href="style.css" />
-    <style>
-        body { background: #f7f8fa; }
-        .container { margin: 80px 16px 60px; }
-        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
-        .item { background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; }
-        .item img { width: 48px; height: 48px; border-radius: 10px; }
-        .info h3 { font-size: 14px; margin-bottom: 4px; }
-        .info p { font-size: 12px; color: #5f6368; }
-        .badge { padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
-        .pending { background: #fef7e0; color: #b06000; }
-        .approved { background: #e6f4ea; color: #1e8e3e; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Developer Dashboard - DSBD Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; --sidebar: #0f172a; --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; background: var(--bg); min-height: 100vh; color: var(--text); }
+    
+    .sidebar { width: 260px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 1000; transition: transform 0.3s ease; }
+    .sidebar-header { padding: 24px; font-size: 20px; font-weight: 800; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 10px; color: #fff; }
+    .sidebar-header .material-symbols-outlined { color: #3b82f6; font-size: 28px; }
+    .sidebar-menu { flex: 1; padding: 20px 12px; overflow-y: auto; }
+    .menu-item { padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 10px; margin-bottom: 6px; color: #cbd5e1; font-weight: 500; font-size: 15px; transition: all 0.2s; }
+    .menu-item:hover, .menu-item.active { background: #1e293b; color: #fff; }
+    .sidebar-footer { padding: 20px; border-top: 1px solid #1e293b; }
+    .logout-btn { width: 100%; padding: 14px; background: #ef4444; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
+    
+    .main-content { flex: 1; margin-left: 260px; padding: 40px; width: calc(100% - 260px); transition: all 0.3s; }
+    .mobile-header { display: none; background: #fff; padding: 16px 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    
+    .page-header { margin-bottom: 30px; }
+    .page-title { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .page-sub { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
+    
+    .card { background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-group label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #334155; }
+    .form-group input, .form-group select { padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 15px; transition: border 0.2s; outline: none; background: #f8fafc; }
+    .form-group input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+    
+    .btn-primary { padding: 16px 32px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 10px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+    .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+    
+    .data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .data-table th, .data-table td { padding: 18px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th { background: #f1f5f9; color: #475569; font-weight: 700; text-transform: uppercase; font-size: 12px; }
+    .badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+    .badge-pending { background: #fef08a; color: #854d0e; }
+    .badge-approved { background: #bbf7d0; color: #166534; }
+
+    @media (max-width: 992px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; width: 100%; padding: 20px; }
+      .mobile-header { display: flex; }
+      .form-grid { grid-template-columns: 1fr; gap: 16px; }
+      .page-title { font-size: 24px; }
+      .card { padding: 20px; }
+    }
+  </style>
 </head>
 <body>
-<header class="header">
-    <div class="brand" onclick="location.href='index.html'">
-        <span class="material-symbols-outlined">storefront</span>
-        <span>DSBD Store</span>
+
+  <script>
+  
+    const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
+    if (!token) window.location.href = 'login.html';
+  </script>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="material-symbols-outlined">developer_mode</span> Dev Panel
     </div>
-    <div style="flex: 1;"></div>
-    <span style="font-weight: 600;">Developer</span>
-</header>
+    <div class="sidebar-menu">
+      <div class="menu-item active" onclick="showPage('apps', this)">
+        <span class="material-symbols-outlined">apps</span> My Apps
+      </div>
+      <div class="menu-item" onclick="showPage('ads', this)">
+        <span class="material-symbols-outlined">campaign</span> My Ads
+      </div>
+      <div class="menu-item" onclick="showPage('request-ad', this)">
+        <span class="material-symbols-outlined">add_circle</span> Request Ad
+      </div>
+      <div class="menu-item" onclick="location.href='upload.html'">
+        <span class="material-symbols-outlined">cloud_upload</span> Upload New App
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">
+        <span class="material-symbols-outlined">logout</span> Logout
+      </button>
+    </div>
+  </div>
 
-<div class="container">
-    <button class="btn" onclick="location.href='upload.html'">
-        <span class="material-symbols-outlined">add</span> New App
-    </button>
-    <button class="btn" onclick="location.href='index.html'" style="background: #5f6368;">
-        <span class="material-symbols-outlined">store</span> Browse Store
-    </button>
+  <div class="main-content">
+    <div class="mobile-header">
+      <span class="material-symbols-outlined" onclick="toggleSidebar()" style="cursor:pointer; font-size: 30px;">menu</span>
+      <span style="font-weight:800; color:#1e293b; font-size: 18px;">Dev Panel</span>
+      <span style="width:30px;"></span>
+    </div>
 
-    <h2 style="margin: 16px 0;">My Apps</h2>
-    <div id="list"></div>
-</div>
+    <!-- পেজ ১: মাই অ্যাপস -->
+    <div id="page-apps">
+      <div class="page-header">
+        <h1 class="page-title">My Apps</h1>
+        <p class="page-sub">Manage your published apps.</p>
+      </div>
+      <div id="myAppsList"></div>
+    </div>
 
-<script>
+    <!-- পেজ ২: মাই অ্যাডস -->
+    <div id="page-ads" style="display:none;">
+      <div class="page-header">
+        <h1 class="page-title">My Ads</h1>
+        <p class="page-sub">Track your ad performance.</p>
+      </div>
+      <div id="myAdsList"></div>
+    </div>
+
+    <!-- পেজ ৩: রিকোয়েস্ট অ্যাড -->
+    <div id="page-request-ad" style="display:none;">
+      <div class="page-header">
+        <h1 class="page-title">Request New Ad</h1>
+        <p class="page-sub">Promote your app to the DSBD community.</p>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Select App *</label>
+            <select id="adAppId"></select>
+          </div>
+          <div class="form-group"><label>Ad Title *</label><input type="text" id="adTitle" placeholder="e.g. Play Now!" /></div>
+          <div class="form-group"><label>Target URL *</label><input type="text" id="adTarget" placeholder="https://your-link.com" /></div>
+          <div class="form-group full-width"><label>Image URL *</label><input type="text" id="adImage" placeholder="https://image-link.jpg" /></div>
+          <div class="form-group"><label>Budget ($) *</label><input type="number" id="adBudget" value="10" min="1" /></div>
+          <div class="form-group"><label>Cost per Click ($)</label><input type="number" id="adCPC" value="0.5" step="0.1" /></div>
+        </div>
+        <button class="btn-primary" id="reqBtn" onclick="requestAd()">Submit Ad Request</button>
+        <p id="adMsg" style="margin-top:16px; text-align:center; font-weight:600;"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
     const API_URL = 'https://dsbd-store.onrender.com';
     const token = localStorage.getItem('dsbd_token');
+    let myApps = [];
 
-    if (!token) window.location.href = 'login.html';
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+    function logout() { localStorage.removeItem('dsbd_token'); localStorage.removeItem('dsbd_user'); window.location.href = 'index.html'; }
 
-    function loadMyApps() {
-      const list = document.getElementById('list');
-      const xhr = new XMLHttpRequest();
-      xhr.open('GET', `${API_URL}/api/apps`);
-      xhr.onload = function() {
-        if (xhr.status === 200) {
-          const data = JSON.parse(xhr.responseText);
-          const apps = data.apps || [];
-          if (apps.length === 0) {
-            list.innerHTML = '<p style="text-align:center;color:#5f6368;">No apps yet</p>';
-            return;
-          }
-          list.innerHTML = '';
-          apps.forEach(app => {
-            let icon = app.iconUrl ? `<img src="${app.iconUrl.startsWith('http') ? app.iconUrl : API_URL + app.iconUrl}">` : `<div class="item img" style="background:#1a73e8;color:#fff;display:flex;align-items:center;justify-content:center;">${app.name.charAt(0)}</div>`;
-            list.innerHTML += `
-              <div class="item">
-                ${icon}
-                <div class="info">
-                  <h3>${app.name}</h3>
-                  <p>v${app.version}</p>
-                  <span class="badge ${app.status}">${app.status}</span>
-                </div>
-              </div>
-            `;
-          });
-        }
-      };
-      xhr.send();
+    function showPage(page, el) {
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.main-content > div').forEach(p => {
+        if(p.id.startsWith('page-')) p.style.display = 'none';
+      });
+      document.getElementById('page-' + page).style.display = 'block';
+      
+      if (page === 'apps') loadMyApps();
+      if (page === 'ads') loadMyAds();
+      if (page === 'request-ad') loadAppOptions();
+      
+      if (window.innerWidth <= 992) toggleSidebar();
     }
 
+    function loadMyApps() {
+      const list = document.getElementById('myAppsList');
+      list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+      
+      fetch(`${API_URL}/api/apps/developer/my-apps`, { headers: { 'Authorization': `Bearer ${token}` }})
+        .then(r=>r.json()).then(data => {
+          myApps = data.apps || [];
+          if(myApps.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">You have not uploaded any apps yet. <a href="upload.html" style="color:#2563eb;">Upload now</a></div>'; return; }
+          
+          let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Version</th><th>Downloads</th></tr></thead><tbody>`;
+          myApps.forEach(app => {
+            let badge = app.status === 'approved' ? 'badge-approved' : 'badge-pending';
+            html += `<tr>
+              <td><b>${app.name}</b></td>
+              <td><span class="badge ${badge}">${app.status}</span></td>
+              <td>v${app.version}</td>
+              <td>${app.downloadsCount || 0}</td>
+            </tr>`;
+          });
+          html += `</tbody></table>`;
+          list.innerHTML = html;
+        });
+    }
+
+    function loadMyAds() {
+      const list = document.getElementById('myAdsList');
+      list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+      
+      fetch(`${API_URL}/api/ads/my-ads`, { headers: { 'Authorization': `Bearer ${token}` }})
+        .then(r=>r.json()).then(data => {
+          const ads = data.ads || [];
+          if(ads.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">You have no ads yet.</div>'; return; }
+          
+          let html = `<table class="data-table"><thead><tr><th>Ad Title</th><th>Status</th><th>Views</th><th>Clicks</th><th>Spent</th></tr></thead><tbody>`;
+          ads.forEach(ad => {
+            let badge = 'badge-pending';
+            if(ad.status === 'approved') badge = 'badge-approved';
+            html += `<tr>
+              <td><b>${ad.title}</b></td>
+              <td><span class="badge ${badge}">${ad.status}</span></td>
+              <td>${ad.views}</td>
+              <td>${ad.clicks}</td>
+              <td>$${ad.totalSpent.toFixed(2)} / $${ad.budget}</td>
+            </tr>`;
+          });
+          html += `</tbody></table>`;
+          list.innerHTML = html;
+        });
+    }
+
+    function loadAppOptions() {
+      const select = document.getElementById('adAppId');
+      fetch(`${API_URL}/api/apps/developer/my-apps`, { headers: { 'Authorization': `Bearer ${token}` }})
+        .then(r=>r.json()).then(data => {
+          const apps = data.apps || [];
+          select.innerHTML = '';
+          apps.forEach(app => {
+            select.innerHTML += `<option value="${app._id}">${app.name}</option>`;
+          });
+        });
+    }
+
+    function requestAd() {
+      const appId = document.getElementById('adAppId').value;
+      const title = document.getElementById('adTitle').value;
+      const targetUrl = document.getElementById('adTarget').value;
+      const imageUrl = document.getElementById('adImage').value;
+      const budget = document.getElementById('adBudget').value;
+      const costPerClick = document.getElementById('adCPC').value;
+      const msg = document.getElementById('adMsg');
+
+      if(!appId || !title || !targetUrl || !imageUrl) {
+        msg.textContent = "Please fill all required fields.";
+        msg.style.color = "#ef4444";
+        return;
+      }
+
+      const btn = document.getElementById('reqBtn');
+      btn.textContent = "Submitting...";
+      btn.disabled = true;
+
+      fetch(`${API_URL}/api/ads/request`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appId, title, targetUrl, imageUrl, budget, costPerClick })
+      }).then(r=>r.json()).then(data => {
+        btn.textContent = "Submit Ad Request";
+        btn.disabled = false;
+        if(data.success) {
+          msg.textContent = "Ad request submitted for approval!";
+          msg.style.color = "#10b981";
+        } else {
+          msg.textContent = data.message || "Failed to submit.";
+          msg.style.color = "#ef4444";
+        }
+      });
+    }
+
+    // লোড মাই অ্যাপস
     loadMyApps();
-</script>
+  </script>
 </body>
 </html>

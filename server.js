@@ -1,26 +1,43 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-const fs = require('fs');
-require('dotenv').config();
+const path = require('path');
+
+// ক্লাউডিনারি কনফিগ লোড করা (গুরুত্বপূর্ণ: অন্য রাউটের আগে হতে হবে)
+require('./config/cloudinary');
+
+// রাউটস ইমপোর্ট
+const authRoutes = require('./routes/auth');
+const appRoutes = require('./routes/apps');
+const adRoutes = require('./routes/ads');
+const settingRoutes = require('./routes/settings');
+const userRoutes = require('./routes/users');
 
 const app = express();
-if (!fs.existsSync('./uploads')) fs.mkdirSync('./uploads');
 
+// Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public')); // Render-এ ফ্রন্টএন্ড লোড করার জন্য
-app.use('/uploads', express.static('uploads'));
 
+// স্ট্যাটিক ফোল্ডার (যদিও এখন Cloudinary ব্যবহার করছি, তবে আগের ফাইলগুলোর জন্য)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/apps', appRoutes);
+app.use('/api/ads', adRoutes);
+app.use('/api/settings', settingRoutes);
+app.use('/api/users', userRoutes);
+
+// ডাটাবেস কানেকশন
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB Connected'))
-  .catch(err => console.log('❌ MongoDB Error:', err.message));
+  .then(() => console.log('MongoDB Connected Successfully'))
+  .catch((err) => console.log('MongoDB Connection Error:', err));
 
-app.get('/', (req, res) => res.json({ message: 'DSBD Store API is running!' }));
-
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/apps', require('./routes/apps'));
-app.use('/api/ads', require('./routes/ads'));
-
+// সার্ভার স্টার্ট
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 Server on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});

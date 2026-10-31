@@ -1,105 +1,143 @@
 const API_URL = 'https://dsbd-store.onrender.com';
-let currentAppId = null;
+let currentAppData = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-    // URL থেকে ?id= বের করা
     const urlParams = new URLSearchParams(window.location.search);
-    currentAppId = urlParams.get('id');
+    const appId = urlParams.get('id');
 
-    if (!currentAppId) {
-        alert("App ID not found!");
+    if (!appId) {
         window.location.href = 'index.html';
         return;
     }
 
-    loadAppDetails(currentAppId);
+    loadApp(appId);
 });
 
-function loadAppDetails(id) {
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', `${API_URL}/api/apps/${id}`);
-    xhr.timeout = 60000;
+async function loadApp(id) {
+    try {
+        const response = await fetch(`${API_URL}/api/apps/${id}`);
+        if (!response.ok) throw new Error('Failed to load');
+        
+        const app = await response.json();
+        currentAppData = app;
 
-    xhr.onload = function() {
-        if (xhr.status === 200) {
-            try {
-                const app = JSON.parse(xhr.responseText);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
 
-                // UI আপডেট
-                document.getElementById('loader').hidden = true;
-                document.getElementById('content').hidden = false;
-                document.getElementById('installContainer').hidden = false;
-
-                document.getElementById('appName').textContent = app.name || 'Unknown App';
-                document.getElementById('appDev').textContent = app.developerName || 'Unknown Developer';
-                document.getElementById('appDesc').textContent = app.description || 'No description provided.';
-                document.getElementById('appRating').textContent = app.rating ? app.rating.toFixed(1) : '0.0';
-                document.getElementById('appDownloads').textContent = app.downloadsCount || '0';
-                document.getElementById('appVersion').textContent = app.version || '1.0.0';
-                document.getElementById('appPackage').textContent = app.packageName || 'N/A';
-
-                // সাইজ কনভার্ট (বাইট থেকে MB)
-                let sizeText = 'Unknown';
-                if (app.size) {
-                    let mb = (app.size / (1024 * 1024)).toFixed(1);
-                    sizeText = mb + ' MB';
-                }
-                document.getElementById('appSize').textContent = sizeText;
-
-                // আইকন
-                if (app.iconUrl) {
-                    let iconUrl = app.iconUrl;
-                    if (!iconUrl.startsWith('http')) {
-                        iconUrl = API_URL + (iconUrl.startsWith('/') ? '' : '/') + iconUrl;
-                    }
-                    document.getElementById('appIcon').src = iconUrl;
-                } else {
-                    document.getElementById('appIcon').style.display = 'none';
-                    document.getElementById('iconFallback').style.display = 'flex';
-                    document.getElementById('iconFallback').textContent = app.name ? app.name.charAt(0) : 'A';
-                }
-
-                // স্ক্যান স্ট্যাটাস
-                if (app.scanResult === 'clean') {
-                    document.getElementById('scanStatus').textContent = 'Scanned by DSBD Protect (Safe)';
-                    document.getElementById('scanStatus').style.color = '#1e8e3e';
-                } else if (app.scanResult === 'threat') {
-                    document.getElementById('scanStatus').textContent = 'Warning: Threat Detected!';
-                    document.getElementById('scanStatus').style.color = '#d93025';
-                    document.getElementById('btnInstall').disabled = true;
-                    document.getElementById('btnInstall').textContent = 'Blocked by DSBD Protect';
-                }
-
-            } catch (e) {
-                showError('Failed to parse app data.');
-            }
+        // হেডার
+        document.getElementById('appName').textContent = app.name || 'Unknown App';
+        document.getElementById('appDev').textContent = app.developerName || 'Unknown Developer';
+        
+        if (app.iconUrl) {
+            const iconUrl = app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`;
+            document.getElementById('appIcon').src = iconUrl;
         } else {
-            showError('App not found.');
+            document.getElementById('appIcon').style.display = 'none';
+            const fallback = document.getElementById('iconFallback');
+            fallback.style.display = 'flex';
+            fallback.textContent = app.name ? app.name.charAt(0).toUpperCase() : 'A';
         }
-    };
 
-    xhr.onerror = function() { showError('Network error.'); };
-    xhr.ontimeout = function() { showError('Server timeout.'); };
-    xhr.send();
+        // স্ট্যাটস (ডাটা ড্রিভেন)
+        if (app.rating && app.rating > 0) {
+            document.getElementById('appRating').innerHTML = `${Number(app.rating).toFixed(1)} <span class="material-symbols-outlined" style="font-size:14px; color:#fbbc04;">star</span>`;
+        } else {
+            document.getElementById('appRating').textContent = 'No ratings';
+        }
+        
+        const downloads = Number(app.downloadsCount || 0);
+        document.getElementById('appDownloads').textContent = downloads > 0 ? downloads : '0';
+
+        if (app.size && app.size > 0) {
+            document.getElementById('appSize').textContent = `${(app.size / (1024 * 1024)).toFixed(1)} MB`;
+        } else {
+            document.getElementById('appSize').textContent = 'Unknown';
+        }
+
+        // স্ক্রিনশট
+        if (app.screenshots && app.screenshots.length > 0) {
+            document.getElementById('screenshotsSection').style.display = 'block';
+            const slider = document.getElementById('screenshotsSlider');
+            slider.innerHTML = '';
+            app.screenshots.forEach(img => {
+                const url = img.startsWith('http') ? img : `${API_URL}${img}`;
+                slider.innerHTML += `<img src="${url}" alt="Screenshot">`;
+            });
+        }
+
+        // ডেসক্রিপশন
+        document.getElementById('appDesc').textContent = app.description || 'No description available.';
+
+        // ইনফো
+        document.getElementById('infoVersion').textContent = app.version || '1.0.0';
+        document.getElementById('infoPackage').textContent = app.packageName || 'Unknown';
+        if (app.createdAt) {
+            document.getElementById('infoUpdated').textContent = new Date(app.createdAt).toLocaleDateString('en-GB');
+        }
+
+        // সেফটি কার্ড (ডাটাবেস অনুযায়ী)
+        updateSafetyCard(app);
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById('loader').textContent = 'Failed to load app details.';
+    }
 }
 
-function showError(msg) {
-    document.getElementById('loader').innerHTML = `<p style="color:#d93025;">${msg}</p>`;
+function updateSafetyCard(app) {
+    const card = document.getElementById('safetyCard');
+    const icon = document.getElementById('safetyIcon');
+    const title = document.getElementById('safetyTitle');
+    const text = document.getElementById('safetyText');
+
+    if (app.scanResult === 'clean') {
+        card.style.background = '#e6f4ea';
+        icon.style.color = '#1e8e3e';
+        icon.textContent = 'verified_user';
+        title.style.color = '#1e8e3e';
+        title.textContent = 'Safe to install';
+        text.style.color = '#137333';
+        text.textContent = 'Scanned by DSBD Protect. No threats found.';
+    } else if (app.scanResult === 'threat') {
+        card.style.background = '#fce8e6';
+        icon.style.color = '#d93025';
+        icon.textContent = 'dangerous';
+        title.style.color = '#d93025';
+        title.textContent = 'Threat detected';
+        text.style.color = '#a50e0e';
+        text.textContent = 'This app may be unsafe.';
+        
+        document.getElementById('mainInstallBtn').disabled = true;
+        document.getElementById('mainInstallBtn').textContent = 'Blocked';
+        document.querySelector('.store-sticky-install button').disabled = true;
+        document.querySelector('.store-sticky-install button').textContent = 'Blocked';
+    } else {
+        card.style.background = '#f1f3f4';
+        icon.style.color = '#5f6368';
+        icon.textContent = 'hourglass_empty';
+        title.style.color = '#5f6368';
+        title.textContent = 'Scanning pending';
+        text.style.color = '#5f6368';
+        text.textContent = 'Security scan is in progress.';
+    }
 }
 
 function downloadApp() {
-    const btn = document.getElementById('btnInstall');
-    btn.textContent = 'Starting Download...';
-    btn.disabled = true;
+    if (!currentAppData) return;
+    
+    if (currentAppData.apkUrl) {
+        const url = currentAppData.apkUrl.startsWith('http') ? currentAppData.apkUrl : `${API_URL}${currentAppData.apkUrl}`;
+        window.location.href = url;
+    } else {
+        alert('APK file not available.');
+    }
+}
 
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', `${API_URL}/api/apps/${currentAppId}`);
-
-    // আপাতত আমরা ডাউনলোডের জন্য API কল করছি না, কারণ APK লিংক লাগবে
-    // ভবিষ্যতে এখানে downloadsCount বাড়ানোর লজিক বসবে
-    setTimeout(() => {
-        alert("Download started! (APK download logic will be here)");
-        btn.textContent = 'Download & Install';
-        btn.disabled = false;
-    }, 1000);
+function shareApp() {
+    if (navigator.share && currentAppData) {
+        navigator.share({
+            title: currentAppData.name,
+            url: window.location.href
+        }).catch(() => {});
+    }
 }
