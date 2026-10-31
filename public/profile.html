@@ -1,82 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Profile - DSBD Store</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    .profile-container { max-width: 800px; margin: 80px auto 80px; padding: 0 16px; }
-    .profile-header { display: flex; align-items: center; gap: 20px; background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px; }
-    .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
-    .profile-info h2 { font-size: 22px; margin-bottom: 4px; }
-    .profile-info p { font-size: 14px; color: var(--text-muted); }
-    .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
-    .tab-btn { padding: 12px 20px; background: none; border: none; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-    .tab-content { background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-    .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
-    .btn-save { padding: 12px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .empty-state { text-align: center; color: var(--text-muted); padding: 30px; }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Profile - DSBD Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .profile-container { max-width: 800px; margin: 80px auto 80px; padding: 0 16px; }
+        .profile-header { display: flex; align-items: center; gap: 20px; background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px; }
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
+        .profile-info h2 { font-size: 22px; margin-bottom: 4px; }
+        .profile-info p { font-size: 14px; color: var(--text-muted); }
+        .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+        .tab-btn { padding: 12px 20px; background: none; border: none; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-content { background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
+        .btn-save { padding: 12px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 30px; }
+    </style>
 </head>
 <body>
-  <script>
+<script>
     if (!localStorage.getItem('dsbd_token')) window.location.href = 'login.html';
-  </script>
+</script>
 
-  <header class="header">
+<header class="header">
     <div class="header-inner">
-      <div class="brand" onclick="window.location.href='index.html'">
-        <span class="material-symbols-outlined brand-icon">storefront</span>
-        <span class="brand-text">DSBD Store</span>
-      </div>
-      <div style="flex: 1;"></div>
-      <button class="profile-btn" onclick="history.back()">
-        <span class="material-symbols-outlined">arrow_back</span>
-      </button>
+        <div class="brand" onclick="window.location.href='index.html'">
+            <span class="material-symbols-outlined brand-icon">storefront</span>
+            <span class="brand-text">DSBD Store</span>
+        </div>
+        <div style="flex: 1;"></div>
+        <button class="profile-btn" onclick="history.back()">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </button>
     </div>
-  </header>
+</header>
 
-  <main class="profile-container">
+<main class="profile-container">
     <div class="profile-header">
-      <div class="profile-avatar" id="avatar">U</div>
-      <div class="profile-info">
-        <h2 id="userName">Loading...</h2>
-        <p id="userEmail">Loading...</p>
-      </div>
+        <div class="profile-avatar" id="avatar">U</div>
+        <div class="profile-info">
+            <h2 id="userName">Loading...</h2>
+            <p id="userEmail">Loading...</p>
+        </div>
     </div>
 
     <div class="tab-nav">
-      <button class="tab-btn active" onclick="switchTab('edit', this)">Edit Profile</button>
-      <button class="tab-btn" onclick="switchTab('wishlist', this)">Wishlist</button>
+        <button class="tab-btn active" onclick="switchTab('edit', this)">Edit Profile</button>
+        <button class="tab-btn" onclick="switchTab('wishlist', this)">Wishlist</button>
     </div>
 
     <!-- ট্যাব ১: এডিট প্রোফাইল -->
     <div id="tab-edit" class="tab-content">
-      <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" id="inputName" />
-      </div>
-      <div class="form-group">
-        <label>Avatar URL (optional)</label>
-        <input type="text" id="inputAvatar" placeholder="https://..." />
-      </div>
-      <button class="btn-save" onclick="saveProfile()">Save Changes</button>
-      <p id="msg" style="margin-top: 12px; font-weight: 600;"></p>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="inputName" />
+        </div>
+        <div class="form-group">
+            <label>Avatar URL (optional)</label>
+            <input type="text" id="inputAvatar" placeholder="https://..." />
+        </div>
+        <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+        <p id="msg" style="margin-top: 12px; font-weight: 600;"></p>
     </div>
 
     <!-- ট্যাব ২: উইশলিস্ট -->
     <div id="tab-wishlist" class="tab-content" style="display:none;">
-      <div id="wishlistGrid" class="empty-state">No saved apps yet.</div>
+        <div id="wishlistGrid" class="empty-state">No saved apps yet.</div>
     </div>
-  </main>
+</main>
 
-  <script>
+<script>
     const API_URL = 'https://dsbd-store.onrender.com';
     const token = localStorage.getItem('dsbd_token');
 
@@ -106,7 +106,7 @@
       const name = document.getElementById('inputName').value;
       const avatarUrl = document.getElementById('inputAvatar').value;
       const msg = document.getElementById('msg');
-      
+
       fetch(`${API_URL}/api/users/me`, {
         method: 'PUT',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -124,15 +124,15 @@
     function loadWishlist() {
       const grid = document.getElementById('wishlistGrid');
       const wishlist = JSON.parse(localStorage.getItem('dsbd_wishlist') || '[]');
-      
+
       if (wishlist.length === 0) {
         grid.innerHTML = '<p class="empty-state">No saved apps yet.</p>';
         return;
       }
-      
+
       grid.innerHTML = '';
       grid.className = 'app-grid';
-      
+
       wishlist.forEach(app => {
         const card = document.createElement('div');
         card.className = 'app-card';
@@ -145,6 +145,6 @@
         grid.appendChild(card);
       });
     }
-  </script>
+</script>
 </body>
 </html>

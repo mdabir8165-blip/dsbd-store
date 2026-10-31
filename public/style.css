@@ -225,10 +225,10 @@ body {
   color: var(--text);
 }
 
-/* ===== HORIZONTAL APP SCROLL ===== */
+/* ===== HORIZONTAL APP SCROLL (TRENDING) ===== */
 .horizontal-scroll {
   display: flex;
-  gap: 20px;
+  gap: 12px;
   overflow-x: auto;
   padding-bottom: 12px;
   scrollbar-width: none;
@@ -237,7 +237,8 @@ body {
 .horizontal-scroll::-webkit-scrollbar { display: none; }
 
 .horizontal-scroll .app-card {
-  flex: 0 0 140px;
+  flex: 0 0 110px;
+  padding: 8px;
 }
 
 /* ===== APP GRID ===== */
@@ -358,10 +359,19 @@ body {
   .banner-content h1 { font-size: 24px; }
   .main-content { padding: 16px; }
   .app-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px; }
-  .app-icon, .app-icon-fallback { width: 64px; height: 64px; border-radius: 16px; font-size: 24px; }
+  .app-icon, .app-icon-fallback { width: 74px; height: 74px; border-radius: 16px; font-size: 24px; }
   .app-name { font-size: 13px; }
   .bottom-nav { gap: 0; justify-content: space-around; }
   .nav-item { padding: 8px; }
+
+  /* মোবাইলে ট্রেন্ডিং কার্ড আরও কাছাকাছি */
+  .horizontal-scroll {
+    gap: 16px;
+  }
+  .horizontal-scroll .app-card {
+    flex: 0 0 100px;
+    padding: 0px;
+  }
 }
 
 @media (min-width: 769px) {
@@ -375,6 +385,7 @@ body {
   .cat-card:hover,
   .nav-item:hover,
   .search-bar:hover,
+  .voice-icon:hover,
   .see-all:hover,
   .cat-item:hover .cat-icon-wrap {
     transform: none !important;

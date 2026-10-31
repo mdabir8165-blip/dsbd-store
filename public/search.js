@@ -1,5 +1,5 @@
 const API_URL = 'https://dsbd-store.onrender.com';
-let allApps = []; 
+let allApps = [];
 let currentFilter = 'all';
 let currentQuery = '';
 
@@ -11,11 +11,11 @@ const resultsTitle = document.getElementById('resultsTitle');
 document.addEventListener('DOMContentLoaded', () => {
     loadApps();
     injectVoiceUI(); // ভয়েস UI তৈরি
-    
+
     // সার্চ ইনপুট ইভেন্ট
     searchInput.addEventListener('input', handleSearchInput);
     searchInput.addEventListener('focus', handleSearchInput);
-    
+
     // বাইরে ক্লিক করলে সাজেশন বন্ধ
     document.addEventListener('click', (e) => {
         if (!suggestionsBox.contains(e.target) && e.target !== searchInput) {
@@ -58,7 +58,7 @@ function handleSearchInput() {
         return;
     }
 
-    const matches = allApps.filter(app => 
+    const matches = allApps.filter(app =>
         app.name && app.name.toLowerCase().includes(query)
     );
 
@@ -68,26 +68,26 @@ function handleSearchInput() {
         matches.slice(0, 5).forEach(app => {
             const item = document.createElement('div');
             item.className = 'suggestion-item';
-            
+
             let iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
             const initial = app.name.charAt(0).toUpperCase();
-            
-            let iconHtml = iconUrl 
+
+            let iconHtml = iconUrl
                 ? `<img src="${iconUrl}" class="sug-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="sug-fallback" style="display:none;">${initial}</div>`
                 : `<div class="sug-fallback">${initial}</div>`;
-            
+
             item.innerHTML = `${iconHtml}<div class="sug-text">${app.name}</div>`;
-            
+
             item.addEventListener('click', () => {
                 window.location.href = `app-details.html?id=${app._id}`;
             });
-            
+
             suggestionsBox.appendChild(item);
         });
     } else {
         suggestionsBox.classList.remove('active');
     }
-    
+
     const filtered = matches.filter(app => currentFilter === 'all' || app.category === currentFilter);
     renderResults(filtered, `${matches.length} results found`);
 }
@@ -99,7 +99,7 @@ function setFilter(category, el) {
     currentFilter = category;
 
     if (currentQuery !== '') {
-        const matches = allApps.filter(app => 
+        const matches = allApps.filter(app =>
             app.name && app.name.toLowerCase().includes(currentQuery)
         );
         const filtered = matches.filter(app => currentFilter === 'all' || app.category === currentFilter);
@@ -122,7 +122,7 @@ function filterByCategory(category) {
 function showRecentSearches() {
     resultsTitle.textContent = 'Recent Searches';
     const recent = JSON.parse(localStorage.getItem('dsbd_recent_searches') || '[]');
-    
+
     if (recent.length === 0) {
         searchResults.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#5f6368; padding:20px;">No recent searches. Start typing to search.</p>';
         return;
@@ -156,7 +156,7 @@ function renderResults(apps, title) {
         card.className = 'app-card';
         const initial = app.name.charAt(0).toUpperCase();
         let iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
-        
+
         card.innerHTML = `
             ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
             <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
@@ -214,13 +214,13 @@ function openVoiceUI() {
     document.getElementById('voiceModal').style.display = 'flex';
     document.getElementById('voiceStatusText').textContent = 'Listening...';
     document.getElementById('voicePartialText').textContent = 'Speak now';
-    
+
     const language = navigator.language.includes('bn') ? 'bn-BD' : 'en-US';
 
     // ১. মোবাইল (WebView) হলে AndroidVoice ব্যবহার
     if (window.AndroidVoice && window.AndroidVoice.startVoiceSearch) {
         window.AndroidVoice.startVoiceSearch(language);
-    } 
+    }
     // ২. ল্যাপটপ (Chrome) হলে Web Speech API ব্যবহার
     else if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -236,7 +236,7 @@ function openVoiceUI() {
         browserRecognition.onresult = function(event) {
             const transcript = event.results[0][0].transcript;
             document.getElementById('voicePartialText').textContent = transcript;
-            
+
             // ফাইনাল রেজাল্ট হলে সার্চ বক্সে বসানো
             if (event.results[0].isFinal) {
                 window.onVoiceResult(transcript);
@@ -257,7 +257,7 @@ function openVoiceUI() {
         };
 
         browserRecognition.start();
-    } 
+    }
     // ৩. কোনো সাপোর্ট নেই
     else {
         document.getElementById('voiceStatusText').textContent = 'Voice not supported';
@@ -268,11 +268,11 @@ function openVoiceUI() {
 // ভয়েস UI বন্ধ
 function closeVoiceUI() {
     document.getElementById('voiceModal').style.display = 'none';
-    
+
     if (window.AndroidVoice && window.AndroidVoice.stopVoiceSearch) {
         window.AndroidVoice.stopVoiceSearch();
     }
-    
+
     if (browserRecognition) {
         browserRecognition.stop();
         browserRecognition = null;

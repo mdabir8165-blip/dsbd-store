@@ -11,7 +11,7 @@
     :root { --primary: #2563eb; --bg: #f8fafc; --sidebar: #1e293b; --text: #1e293b; --text-muted: #64748b; --border: #e2e8f0; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { display: flex; background: var(--bg); min-height: 100vh; color: var(--text); }
-    
+
     /* সাইডবার */
     .sidebar { width: 260px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 1000; transition: transform 0.3s ease; }
     .sidebar-header { padding: 24px; font-size: 20px; font-weight: 800; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; color: #fff; }
@@ -22,17 +22,17 @@
     .sidebar-footer { padding: 20px; border-top: 1px solid #334155; }
     .logout-btn { width: 100%; padding: 14px; background: #ef4444; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
     .logout-btn:hover { background: #dc2626; }
-    
+
     /* মেইন কন্টেন্ট */
     .main-content { flex: 1; margin-left: 260px; padding: 40px; width: calc(100% - 260px); transition: all 0.3s; }
     .mobile-header { display: none; background: #fff; padding: 16px 20px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-    
+
     .page-header { margin-bottom: 30px; }
     .page-title { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
     .page-sub { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
-    
+
     .card { background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border); margin-bottom: 24px; }
-    
+
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .form-group { display: flex; flex-direction: column; }
     .form-group.full-width { grid-column: 1 / -1; }
@@ -41,11 +41,11 @@
     .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
     .form-group textarea { height: 120px; resize: vertical; }
     .file-input { padding: 12px; background: #fff; border: 1.5px dashed #cbd5e1; border-radius: 10px; cursor: pointer; font-size: 14px; }
-    
+
     .btn-primary { padding: 16px 32px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 10px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
     .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
-    
+
     /* টেবিল */
     .data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
     .data-table th, .data-table td { padding: 18px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
@@ -55,7 +55,7 @@
     .badge-pending { background: #fef08a; color: #854d0e; }
     .badge-approved { background: #bbf7d0; color: #166534; }
     .badge-rejected { background: #fecaca; color: #991b1b; }
-    
+
     .btn-action { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: opacity 0.2s; }
     .btn-approve { background: #10b981; color: #fff; margin-right: 8px; }
     .btn-reject { background: #ef4444; color: #fff; }
@@ -82,348 +82,359 @@
 </head>
 <body>
 
-  <!-- 🚨 লোডিং স্ক্রিন (সিকিউরিটি) -->
-  <div id="loader" style="position:fixed; inset:0; background:#f8fafc; display:flex; align-items:center; justify-content:center; z-index:9999;">
-    <div style="text-align:center;">
-      <span class="material-symbols-outlined" style="font-size:48px; color:#2563eb; animation: spin 1s linear infinite;">sync</span>
-      <p style="margin-top:12px; font-weight:600; color:#64748b;">Verifying Admin Access...</p>
+<!-- 🚨 লোডিং স্ক্রিন (সিকিউরিটি) -->
+<div id="loader" style="position:fixed; inset:0; background:#f8fafc; display:flex; align-items:center; justify-content:center; z-index:9999;">
+  <div style="text-align:center;">
+    <span class="material-symbols-outlined" style="font-size:48px; color:#2563eb; animation: spin 1s linear infinite;">sync</span>
+    <p style="margin-top:12px; font-weight:600; color:#64748b;">Verifying Admin Access...</p>
+  </div>
+</div>
+
+<script>
+  // সিকিউরিটি: টোকেন এবং রোল চেক
+  const token = localStorage.getItem('dsbd_token');
+  const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
+
+  if (!token || user.role !== 'admin') {
+    window.location.href = 'admin-login.html';
+  } else {
+    setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
+  }
+</script>
+
+<!-- সাইডবার -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="material-symbols-outlined">admin_panel_settings</span> DSBD Admin
+  </div>
+  <div class="sidebar-menu">
+    <div class="menu-item active" onclick="showPage('dashboard', this)">
+      <span class="material-symbols-outlined">dashboard</span> Dashboard
+    </div>
+    <div class="menu-item" onclick="showPage('upload', this)">
+      <span class="material-symbols-outlined">cloud_upload</span> Upload App
+    </div>
+    <div class="menu-item" onclick="showPage('pending', this)">
+      <span class="material-symbols-outlined">pending_actions</span> Pending Apps
+    </div>
+    <div class="menu-item" onclick="showPage('ad-requests', this)">
+      <span class="material-symbols-outlined">campaign</span> Ad Requests
+    </div>
+    <div class="menu-item" onclick="showPage('ad-store', this)">
+      <span class="material-symbols-outlined">storefront</span> Ad Store
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">
+      <span class="material-symbols-outlined">logout</span> Logout
+    </button>
+  </div>
+</div>
+
+<!-- মেইন কন্টেন্ট -->
+<div class="main-content">
+  <div class="mobile-header">
+    <span class="material-symbols-outlined" onclick="toggleSidebar()" style="cursor:pointer; font-size: 30px;">menu</span>
+    <span style="font-weight:800; color:#1e293b; font-size: 18px;">Admin</span>
+    <span style="width:30px;"></span>
+  </div>
+
+  <!-- পেজ ১: ড্যাশবোর্ড -->
+  <div id="page-dashboard">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard Overview</h1>
+      <p class="page-sub">Welcome back, Admin!</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="material-symbols-outlined stat-icon">apps</span>
+        <div class="stat-title">Total Apps</div>
+        <div class="stat-value" id="statApps">0</div>
+      </div>
+      <div class="stat-card">
+        <span class="material-symbols-outlined stat-icon">pending</span>
+        <div class="stat-title">Pending Approvals</div>
+        <div class="stat-value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <span class="material-symbols-outlined stat-icon">attach_money</span>
+        <div class="stat-title">Ad Revenue</div>
+        <div class="stat-value" id="statRevenue">$0.00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 16px; color: #1e293b;">Quick Actions</h3>
+      <button class="btn-primary" style="width:auto; margin:0;" onclick="showPage('upload', document.querySelectorAll('.menu-item')[1])">Upload New App</button>
     </div>
   </div>
 
-  <script>
-    // সিকিউরিটি: টোকেন এবং রোল চেক
-    const token = localStorage.getItem('dsbd_token');
-    const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
-    
-    if (!token || user.role !== 'admin') {
-      window.location.href = 'admin-login.html';
-    } else {
-      setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
-    }
-  </script>
-
-  <!-- সাইডবার -->
-  <div class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <span class="material-symbols-outlined">admin_panel_settings</span> DSBD Admin
+  <!-- পেজ ২: আপলোড -->
+  <div id="page-upload" style="display:none;">
+    <div class="page-header">
+      <h1 class="page-title">Direct App Upload</h1>
+      <p class="page-sub">Publish an app directly to the store. APK file is mandatory.</p>
     </div>
-    <div class="sidebar-menu">
-      <div class="menu-item active" onclick="showPage('dashboard', this)">
-        <span class="material-symbols-outlined">dashboard</span> Dashboard
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group"><label>App Name *</label><input type="text" id="name" placeholder="e.g. WhatsApp" /></div>
+        <div class="form-group"><label>Package Name *</label><input type="text" id="packageName" placeholder="com.example.app" /></div>
+        <div class="form-group"><label>Version</label><input type="text" id="version" value="1.0.0" /></div>
+        <div class="form-group"><label>Developer Name</label><input type="text" id="developerName" placeholder="Leave empty for your name" /></div>
+        <div class="form-group full-width"><label>App Description *</label><textarea id="description" placeholder="Describe the app features..."></textarea></div>
+        <div class="form-group"><label>App Icon (Image) *</label><input type="file" id="icon" accept="image/*" class="file-input" /></div>
+        <div class="form-group"><label>APK File *</label><input type="file" id="apk" accept=".apk" class="file-input" /></div>
+        <div class="form-group full-width"><label>App Screenshots (Max 5 Images, Optional)</label><input type="file" id="screenshots" accept="image/*" multiple class="file-input" /></div>
       </div>
-      <div class="menu-item" onclick="showPage('upload', this)">
-        <span class="material-symbols-outlined">cloud_upload</span> Upload App
-      </div>
-      <div class="menu-item" onclick="showPage('pending', this)">
-        <span class="material-symbols-outlined">pending_actions</span> Pending Apps
-      </div>
-      <div class="menu-item" onclick="showPage('ad-requests', this)">
-        <span class="material-symbols-outlined">campaign</span> Ad Requests
-      </div>
-      <div class="menu-item" onclick="showPage('ad-store', this)">
-        <span class="material-symbols-outlined">storefront</span> Ad Store
-      </div>
-    </div>
-    <div class="sidebar-footer">
-      <button class="logout-btn" onclick="logout()">
-        <span class="material-symbols-outlined">logout</span> Logout
-      </button>
+      <button class="btn-primary" id="uploadBtn" onclick="uploadApp()">Publish to Store</button>
+      <p id="msg" style="margin-top:16px; font-weight:600; text-align:center; font-size: 14px;"></p>
     </div>
   </div>
 
-  <!-- মেইন কন্টেন্ট -->
-  <div class="main-content">
-    <div class="mobile-header">
-      <span class="material-symbols-outlined" onclick="toggleSidebar()" style="cursor:pointer; font-size: 30px;">menu</span>
-      <span style="font-weight:800; color:#1e293b; font-size: 18px;">Admin</span>
-      <span style="width:30px;"></span>
+  <!-- পেজ ৩: পেন্ডিং অ্যাপ -->
+  <div id="page-pending" style="display:none;">
+    <div class="page-header">
+      <h1 class="page-title">Pending Apps</h1>
+      <p class="page-sub">Review apps submitted by developers.</p>
     </div>
-
-    <!-- পেজ ১: ড্যাশবোর্ড -->
-    <div id="page-dashboard">
-      <div class="page-header">
-        <h1 class="page-title">Dashboard Overview</h1>
-        <p class="page-sub">Welcome back, Admin!</p>
-      </div>
-      
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="material-symbols-outlined stat-icon">apps</span>
-          <div class="stat-title">Total Apps</div>
-          <div class="stat-value" id="statApps">0</div>
-        </div>
-        <div class="stat-card">
-          <span class="material-symbols-outlined stat-icon">pending</span>
-          <div class="stat-title">Pending Approvals</div>
-          <div class="stat-value" id="statPending">0</div>
-        </div>
-        <div class="stat-card">
-          <span class="material-symbols-outlined stat-icon">attach_money</span>
-          <div class="stat-title">Ad Revenue</div>
-          <div class="stat-value" id="statRevenue">$0.00</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom: 16px; color: #1e293b;">Quick Actions</h3>
-        <button class="btn-primary" style="width:auto; margin:0;" onclick="showPage('upload', document.querySelectorAll('.menu-item')[1])">Upload New App</button>
-      </div>
-    </div>
-
-    <!-- পেজ ২: আপলোড -->
-    <div id="page-upload" style="display:none;">
-      <div class="page-header">
-        <h1 class="page-title">Direct App Upload</h1>
-        <p class="page-sub">Publish an app directly to the store. APK file is mandatory.</p>
-      </div>
-      <div class="card">
-        <div class="form-grid">
-          <div class="form-group"><label>App Name *</label><input type="text" id="name" placeholder="e.g. WhatsApp" /></div>
-          <div class="form-group"><label>Package Name *</label><input type="text" id="packageName" placeholder="com.example.app" /></div>
-          <div class="form-group"><label>Version</label><input type="text" id="version" value="1.0.0" /></div>
-          <div class="form-group"><label>Developer Name</label><input type="text" id="developerName" placeholder="Leave empty for your name" /></div>
-          <div class="form-group full-width"><label>App Description *</label><textarea id="description" placeholder="Describe the app features..."></textarea></div>
-          <div class="form-group"><label>App Icon (Image) *</label><input type="file" id="icon" accept="image/*" class="file-input" /></div>
-          <div class="form-group"><label>APK File *</label><input type="file" id="apk" accept=".apk" class="file-input" /></div>
-          <div class="form-group full-width"><label>App Screenshots (Max 5 Images, Optional)</label><input type="file" id="screenshots" accept="image/*" multiple class="file-input" /></div>
-        </div>
-        <button class="btn-primary" id="uploadBtn" onclick="uploadApp()">Publish to Store</button>
-        <p id="msg" style="margin-top:16px; font-weight:600; text-align:center; font-size: 14px;"></p>
-      </div>
-    </div>
-
-    <!-- পেজ ৩: পেন্ডিং অ্যাপ -->
-    <div id="page-pending" style="display:none;">
-      <div class="page-header">
-        <h1 class="page-title">Pending Apps</h1>
-        <p class="page-sub">Review apps submitted by developers.</p>
-      </div>
-      <div id="pendingList"></div>
-    </div>
-
-    <!-- পেজ ৪: অ্যাড রিকোয়েস্ট -->
-    <div id="page-ad-requests" style="display:none;">
-      <div class="page-header">
-        <h1 class="page-title">Pending Ad Requests</h1>
-        <p class="page-sub">Approve ads requested by developers.</p>
-      </div>
-      <div id="adRequestsList"></div>
-    </div>
-
-    <!-- পেজ ৫: অ্যাড স্টোর -->
-    <div id="page-ad-store" style="display:none;">
-      <div class="page-header">
-        <h1 class="page-title">Ad Store & Revenue</h1>
-        <p class="page-sub">Manage all ads and track revenue.</p>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-title">Total Revenue</div>
-          <div class="stat-value" id="adRevenue">$0.00</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-title">Active Ads</div>
-          <div class="stat-value" id="activeAds">0</div>
-        </div>
-      </div>
-      <div id="adStoreList"></div>
-    </div>
-
+    <div id="pendingList"></div>
   </div>
 
-  <script>
-    const API_URL = 'https://dsbd-store.onrender.com';
-  
+  <!-- পেজ ৪: অ্যাড রিকোয়েস্ট -->
+  <div id="page-ad-requests" style="display:none;">
+    <div class="page-header">
+      <h1 class="page-title">Pending Ad Requests</h1>
+      <p class="page-sub">Approve ads requested by developers.</p>
+    </div>
+    <div id="adRequestsList"></div>
+  </div>
 
-    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-    function logout() { localStorage.removeItem('dsbd_token'); localStorage.removeItem('dsbd_user'); window.location.href = 'index.html'; }
+  <!-- পেজ ৫: অ্যাড স্টোর -->
+  <div id="page-ad-store" style="display:none;">
+    <div class="page-header">
+      <h1 class="page-title">Ad Store & Revenue</h1>
+      <p class="page-sub">Manage all ads and track revenue.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Total Revenue</div>
+        <div class="stat-value" id="adRevenue">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Active Ads</div>
+        <div class="stat-value" id="activeAds">0</div>
+      </div>
+    </div>
+    <div id="adStoreList"></div>
+  </div>
 
-    function showPage(page, el) {
-      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
-      if(el) el.classList.add('active');
-      
-      document.querySelectorAll('.main-content > div').forEach(p => {
-        if(p.id.startsWith('page-')) p.style.display = 'none';
+</div>
+
+<script>
+  const API_URL = 'https://dsbd-store.onrender.com';
+
+
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+  function logout() { localStorage.removeItem('dsbd_token'); localStorage.removeItem('dsbd_user'); window.location.href = 'index.html'; }
+
+  function showPage(page, el) {
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    if(el) el.classList.add('active');
+
+    document.querySelectorAll('.main-content > div').forEach(p => {
+      if(p.id.startsWith('page-')) p.style.display = 'none';
+    });
+
+    document.getElementById('page-' + page).style.display = 'block';
+
+    if (page === 'dashboard') loadDashboard();
+    if (page === 'pending') loadPendingApps();
+    if (page === 'ad-requests') loadAdRequests();
+    if (page === 'ad-store') loadAdStore();
+
+    if (window.innerWidth <= 992) toggleSidebar();
+  }
+
+  // ড্যাশবোর্ড লোড
+  function loadDashboard() {
+    // অ্যাপ লোড
+    fetch(`${API_URL}/api/apps`).then(r=>r.json()).then(data => {
+      document.getElementById('statApps').textContent = (data.apps || []).length;
+    });
+    // পেন্ডিং লোড
+    fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r=>r.json()).then(data => {
+        document.getElementById('statPending').textContent = (data.apps || []).length;
       });
-      
-      document.getElementById('page-' + page).style.display = 'block';
-      
-      if (page === 'dashboard') loadDashboard();
-      if (page === 'pending') loadPendingApps();
-      if (page === 'ad-requests') loadAdRequests();
-      if (page === 'ad-store') loadAdStore();
-      
-      if (window.innerWidth <= 992) toggleSidebar();
-    }
-
-    // ড্যাশবোর্ড লোড
-    function loadDashboard() {
-      // অ্যাপ লোড
-      fetch(`${API_URL}/api/apps`).then(r=>r.json()).then(data => {
-        document.getElementById('statApps').textContent = (data.apps || []).length;
+    // অ্যাড রেভিনিউ লোড
+    fetch(`${API_URL}/api/ads/admin/report`, { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r=>r.json()).then(data => {
+        document.getElementById('statRevenue').textContent = `$${(data.totalRevenue || 0).toFixed(2)}`;
       });
-      // পেন্ডিং লোড
-      fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r=>r.json()).then(data => {
-          document.getElementById('statPending').textContent = (data.apps || []).length;
-        });
-      // অ্যাড রেভিনিউ লোড
-      fetch(`${API_URL}/api/ads/admin/report`, { headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r=>r.json()).then(data => {
-          document.getElementById('statRevenue').textContent = `$${(data.totalRevenue || 0).toFixed(2)}`;
-        });
+  }
+
+  // অ্যাপ আপলোড
+  function uploadApp() {
+    const name = document.getElementById('name').value;
+    const packageName = document.getElementById('packageName').value;
+    const description = document.getElementById('description').value;
+    const apkFile = document.getElementById('apk').files[0];
+    const msg = document.getElementById('msg');
+
+    if(!name || !packageName || !description || !apkFile) {
+      msg.textContent = "Please fill required fields and upload APK.";
+      msg.style.color = "#ef4444";
+      return;
     }
 
-    // অ্যাপ আপলোড
-    function uploadApp() {
-      const name = document.getElementById('name').value;
-      const packageName = document.getElementById('packageName').value;
-      const description = document.getElementById('description').value;
-      const apkFile = document.getElementById('apk').files[0];
-      const msg = document.getElementById('msg');
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('packageName', packageName);
+    formData.append('description', description);
+    formData.append('version', document.getElementById('version').value);
+    formData.append('developerName', document.getElementById('developerName').value);
+    formData.append('apk', apkFile);
 
-      if(!name || !packageName || !description || !apkFile) {
-        msg.textContent = "Please fill required fields and upload APK.";
-        msg.style.color = "#ef4444";
-        return;
-      }
-
-      const formData = new FormData();
-      formData.append('name', name);
-      formData.append('packageName', packageName);
-      formData.append('description', description);
-      formData.append('version', document.getElementById('version').value);
-      formData.append('developerName', document.getElementById('developerName').value);
-      formData.append('apk', apkFile);
-      
       const iconFile = document.getElementById('icon').files[0];
-      if(iconFile) formData.append('icon', iconFile);
-
-      const ssFiles = document.getElementById('screenshots').files;
-      for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
-
-      const btn = document.getElementById('uploadBtn');
-      btn.textContent = "Uploading...";
-      btn.disabled = true;
-      msg.textContent = "";
-
-      fetch(`${API_URL}/api/apps/upload`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` },
-        body: formData
-      }).then(res => res.json()).then(data => {
-        btn.textContent = "Publish to Store";
-        btn.disabled = false;
-        if(data.message.includes('success') || data.message.includes('published')) {
-          msg.textContent = "App published successfully!";
-          msg.style.color = "#10b981";
-        } else {
-          msg.textContent = data.message || "Upload failed.";
-          msg.style.color = "#ef4444";
+    if(iconFile) {
+        // চেক করো আইকন ৫১২x৫১২ পিক্সেলের কিনা (তুমি চাইলে সাইজ চেঞ্জ করতে পারো)
+        const img = new Image();
+        img.src = window.URL.createObjectURL(iconFile);
+        img.onload = function() {
+            if (this.width !== 512 || this.height !== 512) {
+                alert("আইকন অবশ্যই 512x512 পিক্সেল হতে হবে!");
+                return; // আপলোড বন্ধ হয়ে যাবে
+            }
         }
-      }).catch(() => { btn.textContent = "Publish to Store"; btn.disabled = false; msg.textContent = "Server error."; msg.style.color = "#ef4444"; });
+        formData.append('icon', iconFile);
     }
 
-    // পেন্ডিং অ্যাপ
-    function loadPendingApps() {
-      const list = document.getElementById('pendingList');
-      list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
-      fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r=>r.json()).then(data => {
-          const apps = data.apps || [];
-          if(apps.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No pending apps found.</div>'; return; }
-          
-          let html = `<table class="data-table"><thead><tr><th>App</th><th>Developer</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-          apps.forEach(app => {
-            html += `<tr>
-              <td><b>${app.name}</b><br><small style="color:#64748b;">v${app.version}</small></td>
-              <td>${app.uploadedBy?.name || 'Unknown'}</td>
-              <td><span class="badge badge-pending">Pending</span></td>
-              <td>
-                <button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>
-                <button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>
-              </td>
-            </tr>`;
-          });
-          html += `</tbody></table>`;
-          list.innerHTML = html;
+    const ssFiles = document.getElementById('screenshots').files;
+    for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
+
+    const btn = document.getElementById('uploadBtn');
+    btn.textContent = "Uploading...";
+    btn.disabled = true;
+    msg.textContent = "";
+
+    fetch(`${API_URL}/api/apps/upload`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+      body: formData
+    }).then(res => res.json()).then(data => {
+      btn.textContent = "Publish to Store";
+      btn.disabled = false;
+      if(data.message.includes('success') || data.message.includes('published')) {
+        msg.textContent = "App published successfully!";
+        msg.style.color = "#10b981";
+      } else {
+        msg.textContent = data.message || "Upload failed.";
+        msg.style.color = "#ef4444";
+      }
+    }).catch(() => { btn.textContent = "Publish to Store"; btn.disabled = false; msg.textContent = "Server error."; msg.style.color = "#ef4444"; });
+  }
+
+  // পেন্ডিং অ্যাপ
+  function loadPendingApps() {
+    const list = document.getElementById('pendingList');
+    list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+    fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r=>r.json()).then(data => {
+        const apps = data.apps || [];
+        if(apps.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No pending apps found.</div>'; return; }
+
+        let html = `<table class="data-table"><thead><tr><th>App</th><th>Developer</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+        apps.forEach(app => {
+          html += `<tr>
+            <td><b>${app.name}</b><br><small style="color:#64748b;">v${app.version}</small></td>
+            <td>${app.uploadedBy?.name || 'Unknown'}</td>
+            <td><span class="badge badge-pending">Pending</span></td>
+            <td>
+              <button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>
+              <button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>
+            </td>
+          </tr>`;
         });
-    }
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
 
-    function appAction(id, type) {
-      fetch(`${API_URL}/api/apps/admin/${type}/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r => { if(r.ok) loadPendingApps(); });
-    }
+  function appAction(id, type) {
+    fetch(`${API_URL}/api/apps/admin/${type}/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r => { if(r.ok) loadPendingApps(); });
+  }
 
-    // অ্যাড রিকোয়েস্ট
-    function loadAdRequests() {
-      const list = document.getElementById('adRequestsList');
-      list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
-      fetch(`${API_URL}/api/ads/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r=>r.json()).then(data => {
-          const ads = data.ads || [];
-          if(ads.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No pending ad requests.</div>'; return; }
-          
-          let html = `<table class="data-table"><thead><tr><th>Ad Title</th><th>Developer</th><th>Budget</th><th>Action</th></tr></thead><tbody>`;
-          ads.forEach(ad => {
-            html += `<tr>
-              <td><b>${ad.title}</b><br><small style="color:#64748b;">App: ${ad.appId?.name || 'Unknown'}</small></td>
-              <td>${ad.developerId?.name || 'Unknown'}</td>
-              <td>$${ad.budget}</td>
-              <td>
-                <button class="btn-action btn-approve" onclick="adAction('${ad._id}', 'approved')">Approve</button>
-                <button class="btn-action btn-reject" onclick="adAction('${ad._id}', 'rejected')">Reject</button>
-              </td>
-            </tr>`;
-          });
-          html += `</tbody></table>`;
-          list.innerHTML = html;
+  // অ্যাড রিকোয়েস্ট
+  function loadAdRequests() {
+    const list = document.getElementById('adRequestsList');
+    list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+    fetch(`${API_URL}/api/ads/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r=>r.json()).then(data => {
+        const ads = data.ads || [];
+        if(ads.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No pending ad requests.</div>'; return; }
+
+        let html = `<table class="data-table"><thead><tr><th>Ad Title</th><th>Developer</th><th>Budget</th><th>Action</th></tr></thead><tbody>`;
+        ads.forEach(ad => {
+          html += `<tr>
+            <td><b>${ad.title}</b><br><small style="color:#64748b;">App: ${ad.appId?.name || 'Unknown'}</small></td>
+            <td>${ad.developerId?.name || 'Unknown'}</td>
+            <td>$${ad.budget}</td>
+            <td>
+              <button class="btn-action btn-approve" onclick="adAction('${ad._id}', 'approved')">Approve</button>
+              <button class="btn-action btn-reject" onclick="adAction('${ad._id}', 'rejected')">Reject</button>
+            </td>
+          </tr>`;
         });
-    }
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
 
-    function adAction(id, status) {
-      fetch(`${API_URL}/api/ads/admin/review/${id}`, { 
-        method: 'PUT', 
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: status })
-      }).then(r => { if(r.ok) loadAdRequests(); });
-    }
+  function adAction(id, status) {
+    fetch(`${API_URL}/api/ads/admin/review/${id}`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: status })
+    }).then(r => { if(r.ok) loadAdRequests(); });
+  }
 
-    // অ্যাড স্টোর
-    function loadAdStore() {
-      const list = document.getElementById('adStoreList');
-      list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
-      fetch(`${API_URL}/api/ads/admin/report`, { headers: { 'Authorization': `Bearer ${token}` }})
-        .then(r=>r.json()).then(data => {
-          const ads = data.ads || [];
-          const totalRevenue = data.totalRevenue || 0;
-          
-          document.getElementById('adRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
-          document.getElementById('activeAds').textContent = ads.filter(a => a.isActive).length;
-          
-          if(ads.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No ads found.</div>'; return; }
-          
-          let html = `<table class="data-table"><thead><tr><th>Ad</th><th>Status</th><th>Views</th><th>Clicks</th><th>Spent</th></tr></thead><tbody>`;
-          ads.forEach(ad => {
-            let badge = 'badge-pending';
-            if(ad.status === 'approved') badge = 'badge-approved';
-            if(ad.status === 'rejected') badge = 'badge-rejected';
-            
-            html += `<tr>
-              <td><b>${ad.title}</b></td>
-              <td><span class="badge ${badge}">${ad.status}</span></td>
-              <td>${ad.views}</td>
-              <td>${ad.clicks}</td>
-              <td>$${ad.totalSpent.toFixed(2)}</td>
-            </tr>`;
-          });
-          html += `</tbody></table>`;
-          list.innerHTML = html;
+  // অ্যাড স্টোর
+  function loadAdStore() {
+    const list = document.getElementById('adStoreList');
+    list.innerHTML = '<p style="text-align:center; color:#64748b;">Loading...</p>';
+    fetch(`${API_URL}/api/ads/admin/report`, { headers: { 'Authorization': `Bearer ${token}` }})
+      .then(r=>r.json()).then(data => {
+        const ads = data.ads || [];
+        const totalRevenue = data.totalRevenue || 0;
+
+        document.getElementById('adRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+        document.getElementById('activeAds').textContent = ads.filter(a => a.isActive).length;
+
+        if(ads.length === 0) { list.innerHTML = '<div class="card" style="text-align:center;">No ads found.</div>'; return; }
+
+        let html = `<table class="data-table"><thead><tr><th>Ad</th><th>Status</th><th>Views</th><th>Clicks</th><th>Spent</th></tr></thead><tbody>`;
+        ads.forEach(ad => {
+          let badge = 'badge-pending';
+          if(ad.status === 'approved') badge = 'badge-approved';
+          if(ad.status === 'rejected') badge = 'badge-rejected';
+
+          html += `<tr>
+            <td><b>${ad.title}</b></td>
+            <td><span class="badge ${badge}">${ad.status}</span></td>
+            <td>${ad.views}</td>
+            <td>${ad.clicks}</td>
+            <td>$${ad.totalSpent.toFixed(2)}</td>
+          </tr>`;
         });
-    }
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
 
-    // প্রথমে ড্যাশবোর্ড লোড
-    loadDashboard();
-  </script>
+  // প্রথমে ড্যাশবোর্ড লোড
+  loadDashboard();
+</script>
 </body>
 </html>

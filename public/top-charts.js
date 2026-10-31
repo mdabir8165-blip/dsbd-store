@@ -10,7 +10,7 @@ async function loadApps() {
         const res = await fetch(`${API_URL}/api/apps`);
         const data = await res.json();
         allApps = data.apps || [];
-        
+
         // ডিফল্টভাবে Top Free দেখানো
         renderChart('top-free');
     } catch (err) {
@@ -54,10 +54,10 @@ function renderChart(type) {
     filtered.slice(0, 20).forEach((app, index) => {
         const item = document.createElement('div');
         item.className = 'chart-item';
-        
+
         const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
         const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
-        
+
         let ratingHtml = '';
         if (app.rating) {
             ratingHtml = `<span><span class="material-symbols-outlined">star</span> ${Number(app.rating).toFixed(1)}</span>`;
