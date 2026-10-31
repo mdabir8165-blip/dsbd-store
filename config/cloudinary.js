@@ -12,7 +12,6 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: async (req, file) => {
-    // ফাইলের ধরন অনুযায়ী ফোল্ডার ঠিক করা
     let folderName = 'dsbd_uploads';
     let resourceType = 'auto';
 
@@ -21,13 +20,14 @@ const storage = new CloudinaryStorage({
       resourceType = 'image';
     } else if (file.fieldname === 'apk') {
       folderName = 'dsbd_apks';
-      resourceType = 'raw'; // APK ফাইলের জন্য raw প্রয়োজন
+      resourceType = 'raw'; // APK ফাইলের জন্য raw দরকার
     }
 
     return {
       folder: folderName,
       resource_type: resourceType,
-      public_id: `${Date.now()}-${file.originalname.split('.')[0]}`,
+      // ফাইলের নামের স্পেস বা স্পেশাল ক্যারেক্টার এড়াতে Date.now() ব্যবহার করা হলো
+      public_id: `${Date.now()}-${file.originalname.replace(/\s+/g, '_')}` 
     };
   }
 });
