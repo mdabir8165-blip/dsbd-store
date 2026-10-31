@@ -2,36 +2,75 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs');
 const App = require('../models/App');
 const auth = require('../middleware/auth');
-const { storage } = require('../config/cloudinary'); // নতুন Cloudinary স্টোরেজ
-const scanner = require('../utils/scanner'); // তোমার স্ক্যানার ফাংশন
+const { imageStorage } = require('../config/cloudinary'); 
 
-// Multer Setup (Cloudinary Storage ব্যবহার করে)
-const upload = multer({ 
-    storage: storage,
-    limits: { fileSize: 100 * 1024 * 1024 } // সর্বোচ্চ ১০০MB (APK এর জন্য)
+// APK ফাইল Render-এর ডিস্কে সেভ করার জন্য সেটআপ
+const apkStorage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        const dir = './uploads';
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+        cb(null, dir);
+    },
+    filename: function (req, file, cb) {
+        cb(null, `${Date.now()}-${file.originalname.replace(/\s+/g, '_')}`);
+    }
 });
 
-// অ্যাপ আপলোডের জন্য একাধিক ফিল্ড হ্যান্ডেল করা
+// আলাদা আলাদা স্টোরেজ ব্যবহার করে Multer কনফিগার
+const upload = multer({ 
+    storage: multer.diskStorage({}) // ডিফল্ট (পরের লাইনে ওভাররাইড হবে)
+});
+
+// ফাইল ফিল্ডের ওপর ভিত্তি করে স্টোরেজ ঠিক করা
 const cpUpload = upload.fields([
     { name: 'icon', maxCount: 1 },
-    { name: 'apk', maxCount: 1 },
-    { name: 'screenshots', maxCount: 5 }
+    { name: 'screenshots', maxCount: 5 },
+    { name: 'apk', maxCount: 1 }
 ]);
 
-// GET /api/apps (শুধুমাত্র approved অ্যাপগুলো দেখাবে)
+// কাস্টম স্টোরেজ ইঞ্জিন (ছবি ক্লাউডে, APK ডিস্কে)
+const customStorage = multer({
+    storage: {
+        _handleFile: function(req, file, cb) {
+            if (file.fieldname === 'apk') {
+                // APK হলে ডিস্কে সেভ করো
+                apkStorage._handleFile(req, file, cb);
+            } else {
+                // ছবি হলে Cloudinary-তে পাঠাও
+                imageStorage._handleFile(req, file, cb);
+            }
+        },
+        _removeFile: function(req, file, cb) {
+            if (file.fieldname === 'apk') {
+                apkStorage._removeFile(req, file, cb);
+            } else {
+                imageStorage._removeFile(req, file, cb);
+            }
+        }
+    }
+});
+
+const cpUploadReal = customStorage.fields([
+    { name: 'icon', maxCount: 1 },
+    { name: 'screenshots', maxCount: 5 },
+    { name: 'apk', maxCount: 1 }
+]);
+
+// GET /api/apps
 router.get('/', async (req, res) => {
     try {
         const apps = await App.find({ status: 'approved' }).sort({ createdAt: -1 });
         res.json({ apps });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error while fetching apps' });
+        res.status(500).json({ message: 'Server error' });
     }
 });
 
-// GET /api/apps/developer/my-apps (ডেভেলপারের নিজের অ্যাপ)
+// GET /api/apps/developer/my-apps
 router.get('/developer/my-apps', auth, async (req, res) => {
     try {
         const apps = await App.find({ uploadedBy: req.user.id }).sort({ createdAt: -1 });
@@ -41,7 +80,7 @@ router.get('/developer/my-apps', auth, async (req, res) => {
     }
 });
 
-// GET /api/apps/:id (একটি নির্দিষ্ট অ্যাপের ডিটেইলস)
+// GET /api/apps/:id
 router.get('/:id', async (req, res) => {
     try {
         const app = await App.findById(req.params.id);
@@ -52,39 +91,28 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// POST /api/apps/upload (নতুন অ্যাপ আপলোড)
-router.post('/upload', auth, cpUpload, async (req, res) => {
+// POST /api/apps/upload
+router.post('/upload', auth, cpUploadReal, async (req, res) => {
     try {
         const { name, description, version, packageName } = req.body;
         
-        if (!req.files || !req.files['apk'] || !req.files['icon']) {
-            return res.status(400).json({ message: 'APK and Icon are required' });
+        if (!req.files || !req.files['icon'] || !req.files['apk']) {
+            return res.status(400).json({ message: 'Icon and APK are required' });
         }
 
-        // Cloudinary থেকে লিংকগুলো নেওয়া হচ্ছে
         const iconUrl = req.files['icon'][0].path;
-        const apkUrl = req.files['apk'][0].path;
+        // APK ফাইল Render-এর /uploads ফোল্ডারে সেভ হবে
+        const apkUrl = `/uploads/${req.files['apk'][0].filename}`;
         
         const screenshots = req.files['screenshots'] ? req.files['screenshots'].map(file => file.path) : [];
+        const apkHash = crypto.randomBytes(32).toString('hex'); 
 
-        // APK এর হ্যাশ তৈরি (তোমার লজিক অনুযায়ী)
-        // নোট: এখানে সরাসরি হ্যাশ বের করা কঠিন কারণ ফাইলটা Cloudinary-তে গেছে। 
-        // আমরা আপাতত ফাইলের সাইজ বা ডামি হ্যাশ দিতে পারি, অথবা future-এ এটা ঠিক করব।
-        const apkHash = crypto.randomBytes(32).toString('hex'); // সাময়িক হ্যাশ
-
-        // Admin হলে সরাসরি Approved, নাহলে Pending
         const status = req.user.role === 'admin' ? 'approved' : 'pending';
         const scanResult = req.user.role === 'admin' ? 'clean' : 'pending';
 
-        // নতুন অ্যাপ তৈরি
         const newApp = new App({
-            name,
-            description,
-            version,
-            packageName,
-            iconUrl,
-            apkUrl,
-            screenshots,
+            name, description, version, packageName,
+            iconUrl, apkUrl, screenshots,
             developerName: req.user.name || 'Unknown Developer',
             uploadedBy: req.user.id,
             status: status,
@@ -93,12 +121,6 @@ router.post('/upload', auth, cpUpload, async (req, res) => {
         });
 
         await newApp.save();
-
-        // যদি Admin না হয়, তবে স্ক্যানার চালানোর চেষ্টা করবে (ভবিষ্যতের জন্য)
-        if (req.user.role !== 'admin') {
-            // scanner.scanApp(newApp._id); // তোমার ফাংশন
-        }
-
         res.status(201).json({ message: 'App uploaded successfully', app: newApp });
 
     } catch (error) {
@@ -107,7 +129,7 @@ router.post('/upload', auth, cpUpload, async (req, res) => {
     }
 });
 
-// GET /api/apps/admin/pending (অ্যাডমিন প্যানেলের জন্য)
+// GET /api/apps/admin/pending
 router.get('/admin/pending', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
