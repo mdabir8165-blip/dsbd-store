@@ -138,11 +138,16 @@ function renderAppDetails(app) {
     document.getElementById('statRating').innerHTML = `<span class="material-symbols-outlined" style="font-size: 16px; color: #fbbc04;">star</span> ${app.rating || '0'}`;
     document.getElementById('statDownloads').innerText = app.downloadsCount || '0';
 
-   // 🆕 সাইজ ফিক্স
+    // 🆕 সাইজ ফিক্স (Number() দিয়ে কনভার্ট করা হলো)
     let sizeText = 'Unknown';
     if (app.size && Number(app.size) > 0) {
-        // বাইট থেকে মেগাবাইটে কনভার্ট
-        sizeText = (Number(app.size) / (1024 * 1024)).toFixed(1) + ' MB';
+        let sizeInMB = Number(app.size) / (1024 * 1024);
+        // যদি ১ MB এর কম হয়, তবে KB তে দেখাবে
+        if (sizeInMB < 1) {
+            sizeText = (Number(app.size) / 1024).toFixed(1) + ' KB';
+        } else {
+            sizeText = sizeInMB.toFixed(1) + ' MB';
+        }
     }
     document.getElementById('statSize').innerText = sizeText;
 

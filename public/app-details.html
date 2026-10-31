@@ -310,12 +310,30 @@
         </div>
     </div>
 
+
+
     <!-- Install Button (INLINE) -->
     <div class="install-section">
         <button class="btn-install" id="btnInstall" onclick="downloadApp()">
             <span class="material-symbols-outlined">download</span>
             <span>Install</span>
         </button>
+    </div>
+
+        <!-- Install Button (INLINE) -->
+    <div class="install-section">
+        <button class="btn-install" id="btnInstall" onclick="downloadApp()">
+            <span class="material-symbols-outlined">download</span>
+            <span>Install</span>
+        </button>
+    </div>
+
+    <!-- 🆕 অ্যাড স্পেস (ইনস্টল বাটনের নিচে, ডিফল্ট হাইড) -->
+    <div class="details-section" id="detailsAdSpace" style="display: none; padding-top: 0; padding-bottom: 16px; border: none;">
+        <div style="background: var(--surface); border-radius: 12px; padding: 16px; text-align: center;">
+            <p style="color: var(--text-muted); font-size: 13px;">Advertisement</p>
+            <!-- এখানে ভবিষ্যতে অ্যাড কোড বসাবে -->
+        </div>
     </div>
 
     <!-- Screenshots -->
@@ -337,6 +355,16 @@
             <span class="material-symbols-outlined">arrow_forward</span>
         </div>
         <p style="font-size: 13px; color: var(--text-muted);">Ratings and reviews are verified and are from people who use the same type of device that you use.</p>
+    </div>
+
+         <!-- 🆕 Related Apps Section -->
+    <div class="details-section" style="border-top: none; padding-top: 0;">
+        <div class="section-header">
+            <h2>Related Apps</h2>
+        </div>
+        <div class="horizontal-scroll" id="relatedAppsGrid">
+            <!-- এখানে JS দিয়ে অ্যাপ লোড হবে -->
+        </div>
     </div>
 
     <!-- App Info -->
@@ -374,6 +402,8 @@
             </div>
         </div>
     </div>
+
+   
 </main>
 
 <script src="app-details.js"></script>
