@@ -6,315 +6,62 @@
     <title>Admin Login - DSBD Store</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <style>
-        :root {
-            --primary: #2563eb;
-            --bg: #f8fafc;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background: var(--bg);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        /* লগইন কার্ড */
-        .login-container {
-            background: #fff;
-            width: 100%;
-            max-width: 420px;
-            padding: 40px 32px;
-            border-radius: 24px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-            border: 1px solid var(--border);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .brand-logo {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 32px;
-        }
-
-        .brand-icon-wrap {
-            width: 64px;
-            height: 64px;
-            background: #eff6ff;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-        }
-
-        .brand-icon-wrap .material-symbols-outlined {
-            font-size: 36px;
-            color: var(--primary);
-        }
-
-        .brand-logo h1 {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .brand-logo p {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* ফর্ম ইনপুট */
-        .form-group {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .input-wrap .material-symbols-outlined {
-            position: absolute;
-            left: 14px;
-            color: var(--text-muted);
-            font-size: 22px;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 14px 16px 14px 44px;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            font-size: 15px;
-            outline: none;
-            background: #f8fafc;
-            transition: all 0.2s;
-            color: var(--text);
-        }
-
-        .form-group input:focus {
-            border-color: var(--primary);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 14px;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-size: 22px;
-        }
-
-        .forgot-link {
-            display: block;
-            text-align: right;
-            font-size: 13px;
-            color: var(--primary);
-            font-weight: 600;
-            text-decoration: none;
-            margin-top: 8px;
-            margin-bottom: 24px;
-        }
-
-        .forgot-link:hover {
-            text-decoration: underline;
-        }
-
-        /* বাটন */
-        .btn-login {
-            width: 100%;
-            padding: 16px;
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-login:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-login:disabled {
-            background: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        /* মেসেজ */
-        .msg-box {
-            margin-top: 16px;
-            font-size: 14px;
-            font-weight: 600;
-            text-align: center;
-            display: none;
-        }
-
-        /* OTP মডাল (ফরগেট পাসওয়ার্ডের জন্য) */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-
-        .modal-box {
-            background: #fff;
-            width: 100%;
-            max-width: 400px;
-            padding: 32px;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-box h2 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .modal-box p {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-
-        .btn-close {
-            background: #f1f5f9;
-            color: var(--text);
-            margin-top: 12px;
-        }
-        
-        .btn-close:hover {
-            background: #e2e8f0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-box { background: #fff; width: 100%; max-width: 400px; padding: 40px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; }
+        .logo { font-size: 48px; color: #2563eb; margin-bottom: 10px; }
+        h2 { color: #1e293b; margin-bottom: 8px; font-size: 24px; }
+        p.sub { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; transition: 0.2s; color: #1e293b; }
+        .input-group input:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .pass-wrap { position: relative; }
+        .pass-wrap input { padding-right: 45px; }
+        .eye-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8; font-size: 22px; user-select: none; }
+        .btn { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .msg { margin-top: 16px; font-size: 14px; font-weight: 600; display: none; }
     </style>
 </head>
 <body>
 
-    <div class="login-container">
-        <!-- লোগো -->
-        <div class="brand-logo">
-            <div class="brand-icon-wrap">
-                <span class="material-symbols-outlined">admin_panel_settings</span>
-            </div>
-            <h1>Admin Login</h1>
-            <p>Sign in to access the control room</p>
-        </div>
+    <div class="login-box">
+        <span class="material-symbols-outlined logo">admin_panel_settings</span>
+        <h2>Admin Login</h2>
+        <p class="sub">Access your secure control room</p>
 
-        <!-- লগইন ফর্ম -->
         <form id="loginForm" onsubmit="handleLogin(event)">
-            <div class="form-group">
+            <div class="input-group">
                 <label>Email Address</label>
-                <div class="input-wrap">
-                    <span class="material-symbols-outlined">mail</span>
-                    <input type="email" id="email" placeholder="admin@dsbdstore.com" required />
-                </div>
+                <input type="email" id="email" placeholder="admin@dsbdstore.com" required />
             </div>
-
-            <div class="form-group">
+            <div class="input-group pass-wrap">
                 <label>Password</label>
-                <div class="input-wrap">
-                    <span class="material-symbols-outlined">lock</span>
-                    <input type="password" id="password" placeholder="Enter your password" required />
-                    <span class="material-symbols-outlined toggle-password" onclick="togglePassword()">visibility_off</span>
-                </div>
-                <a href="#" class="forgot-link" onclick="openForgotModal(event)">Forgot Password?</a>
+                <input type="password" id="password" placeholder="Enter your secure password" required />
+                <span class="material-symbols-outlined eye-icon" onclick="togglePassword()">visibility_off</span>
             </div>
-
-            <button type="submit" class="btn-login" id="loginBtn">
-                <span class="material-symbols-outlined">login</span> Login
-            </button>
+            <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
-
-        <div class="msg-box" id="loginMsg"></div>
-    </div>
-
-    <!-- OTP মডাল -->
-    <div class="modal-overlay" id="forgotModal">
-        <div class="modal-box">
-            <h2>Reset Password</h2>
-            <p>We will send an OTP to your registered email.</p>
-            
-            <div class="form-group">
-                <label>Admin Email</label>
-                <input type="email" id="resetEmail" placeholder="Enter your admin email" style="padding-left: 16px;" />
-            </div>
-            <button class="btn-login" style="margin-bottom: 12px;" onclick="sendOTP()">Send OTP</button>
-            
-            <div id="otpSection" style="display: none;">
-                <div class="form-group">
-                    <label>Enter OTP</label>
-                    <input type="text" id="otpCode" placeholder="6-digit OTP" style="padding-left: 16px;" />
-                </div>
-                <div class="form-group">
-                    <label>New Password</label>
-                    <input type="password" id="newPassword" placeholder="New Password" style="padding-left: 16px;" />
-                </div>
-                <button class="btn-login" onclick="resetPassword()">Reset Password</button>
-            </div>
-
-            <p id="forgotMsg" style="margin-top: 16px; font-weight: 600; text-align: center;"></p>
-            <button class="btn-login btn-close" onclick="closeForgotModal()">Close</button>
-        </div>
+        <div class="msg" id="loginMsg"></div>
     </div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-        // পাসওয়ার্ড শো/হাইড
         function togglePassword() {
-            const passInput = document.getElementById('password');
-            const icon = document.querySelector('.toggle-password');
-            if (passInput.type === 'password') {
-                passInput.type = 'text';
+            const pass = document.getElementById('password');
+            const icon = document.querySelector('.eye-icon');
+            if (pass.type === 'password') {
+                pass.type = 'text';
                 icon.innerText = 'visibility';
             } else {
-                passInput.type = 'password';
+                pass.type = 'password';
                 icon.innerText = 'visibility_off';
             }
         }
 
-        // লগইন হ্যান্ডলার
         function handleLogin(e) {
             e.preventDefault();
             const email = document.getElementById('email').value;
@@ -322,11 +69,10 @@
             const btn = document.getElementById('loginBtn');
             const msg = document.getElementById('loginMsg');
 
-            btn.innerHTML = '<span class="material-symbols-outlined">sync</span> Logging in...';
+            btn.innerText = "Logging in...";
             btn.disabled = true;
             msg.style.display = 'none';
 
-            // ব্যাকএন্ডে admin-login এন্ডপয়েন্টে কল করা হচ্ছে
             fetch(`${API_URL}/api/auth/admin-login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -334,98 +80,31 @@
             })
             .then(res => res.json())
             .then(data => {
-                btn.innerHTML = '<span class="material-symbols-outlined">login</span> Login';
+                btn.innerText = "Login";
                 btn.disabled = false;
 
                 if (data.token && data.user && data.user.role === 'admin') {
-                    // টোকেন এবং ইউজার সেভ করা
-                    localStorage.setItem('dsbd_token', data.token);
-                    localStorage.setItem('dsbd_user', JSON.stringify(data.user));
+                    // 🆕 sessionStorage ব্যবহার করা হলো (ট্যাব বন্ধ হলে অটো লক)
+                    sessionStorage.setItem('dsbd_token', data.token);
+                    sessionStorage.setItem('dsbd_user', JSON.stringify(data.user));
                     
                     msg.style.color = '#10b981';
-                    msg.innerText = "Login successful! Redirecting...";
+                    msg.innerText = "Success! Redirecting...";
                     msg.style.display = 'block';
                     
-                    setTimeout(() => {
-                        window.location.href = 'admin-panel.html';
-                    }, 1000);
+                    setTimeout(() => window.location.replace('admin-panel.html'), 1000);
                 } else {
                     msg.style.color = '#ef4444';
-                    msg.innerText = data.message || "Access Denied: Not an Admin";
+                    msg.innerText = data.message || "Access Denied. Not an Admin.";
                     msg.style.display = 'block';
                 }
             })
-            .catch(err => {
-                btn.innerHTML = '<span class="material-symbols-outlined">login</span> Login';
+            .catch(() => {
+                btn.innerText = "Login";
                 btn.disabled = false;
                 msg.style.color = '#ef4444';
-                msg.innerText = "Server error. Please try again.";
+                msg.innerText = "Server error!";
                 msg.style.display = 'block';
-            });
-        }
-
-        // ফরগেট পাসওয়ার্ড মডাল
-        function openForgotModal(e) {
-            e.preventDefault();
-            document.getElementById('forgotModal').style.display = 'flex';
-        }
-
-        function closeForgotModal() {
-            document.getElementById('forgotModal').style.display = 'none';
-            document.getElementById('otpSection').style.display = 'none';
-            document.getElementById('forgotMsg').innerText = '';
-        }
-
-        // OTP পাঠানো
-        function sendOTP() {
-            const email = document.getElementById('resetEmail').value;
-            const msg = document.getElementById('forgotMsg');
-            if (!email) { msg.style.color = '#ef4444'; msg.innerText = "Please enter email."; return; }
-
-            fetch(`${API_URL}/api/auth/forgot-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
-            })
-            .then(() => {
-                document.getElementById('otpSection').style.display = 'block';
-                msg.style.color = '#10b981';
-                msg.innerText = "OTP sent successfully! Check your email.";
-            })
-            .catch(() => {
-                msg.style.color = '#ef4444';
-                msg.innerText = "Failed to send OTP.";
-            });
-        }
-
-        // পাসওয়ার্ড রিসেট
-        function resetPassword() {
-            const email = document.getElementById('resetEmail').value;
-            const otp = document.getElementById('otpCode').value;
-            const newPassword = document.getElementById('newPassword').value;
-            const msg = document.getElementById('forgotMsg');
-
-            if (!otp || !newPassword) { msg.style.color = '#ef4444'; msg.innerText = "Please fill all fields."; return; }
-
-            fetch(`${API_URL}/api/auth/reset-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, otp, newPassword })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    msg.style.color = '#10b981';
-                    msg.innerText = "Password reset successful! You can login now.";
-                    setTimeout(() => closeForgotModal(), 2000);
-                } else {
-                    msg.style.color = '#ef4444';
-                    msg.innerText = data.message || "Invalid OTP.";
-                }
-            })
-            .catch(() => {
-                msg.style.color = '#ef4444';
-                msg.innerText = "Failed to reset password.";
             });
         }
     </script>
