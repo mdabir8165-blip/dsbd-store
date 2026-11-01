@@ -67,12 +67,12 @@
 </head>
 <body>
 
-<!-- 🚨 ১. লোডিং স্ক্রিন -->
+<!-- ১. লোডিং স্ক্রিন -->
 <div id="loader" style="position:fixed; inset:0; background:#f1f5f9; display:flex; align-items:center; justify-content:center; z-index:9999;">
   <h2 style="color:#2563eb; font-weight:800;">Verifying Security...</h2>
 </div>
 
-<!-- 🚨 ২. সিকিউরিটি পিন মডাল (প্রথমবার সেটআপ ও ভেরিফাই) -->
+<!-- ২. সিকিউরিটি পিন মডাল -->
 <div id="pinModal" class="pin-modal">
   <div class="pin-box">
     <span class="material-symbols-outlined" style="font-size:48px; color:#2563eb;">lock</span>
@@ -87,14 +87,11 @@
 <script>
   const token = sessionStorage.getItem('dsbd_token'); 
   const API_URL = 'https://dsbd-store.onrender.com';
-  
-  // গ্লোবাল ভেরিয়েবল (পিন সেটআপ নাকি ভেরিফাই, সেটা ট্র্যাক করবে)
   window.isSettingUpPin = false; 
 
   if (!token) {
     window.location.replace('admin-login.html');
   } else {
-    // ১. অ্যাডমিন ভেরিফাই (ব্যাকএন্ডে চেক করছে টোকেন আসল কিনা)
     fetch(`${API_URL}/api/auth/admin/verify`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${token}` }
@@ -102,7 +99,6 @@
     .then(res => {
       if (res.ok) {
         document.getElementById('loader').style.display = 'none';
-        // ২. পিন ভেরিফাই বা সেটআপ
         if (!sessionStorage.getItem('admin_pin_verified')) {
             document.getElementById('pinModal').style.display = 'flex';
             setTimeout(() => document.getElementById('securityPin').focus(), 100);
@@ -118,7 +114,6 @@
     });
   }
 
-  // পিন অ্যাকশন (সেট করা অথবা ভেরিফাই করা)
   window.handlePinAction = function() {
     const pin = document.getElementById('securityPin').value;
     const errorEl = document.getElementById('pinError');
@@ -143,7 +138,6 @@
             sessionStorage.setItem('admin_pin_verified', 'true');
             document.getElementById('pinModal').style.display = 'none';
         } else if (data.message === 'PIN not set up yet') {
-            // যদি ডাটাবেসে পিন সেট না থাকে, তবে সেটআপ মোড দেখাও
             window.isSettingUpPin = true;
             document.getElementById('pinTitle').innerText = "Setup Security PIN";
             document.getElementById('pinSub').innerText = "Create your 8-digit Admin PIN";
@@ -170,7 +164,6 @@
     if (e.key === 'Enter') window.handlePinAction();
   });
 
-  // অটো লক (পেজ রিলোড বা বন্ধ করলে)
   window.addEventListener('beforeunload', function () {
       sessionStorage.removeItem('admin_pin_verified');
   });
@@ -191,6 +184,7 @@
     <div class="menu-item" onclick="showPage('pending', this)"><span class="material-symbols-outlined">pending_actions</span> Pending Apps</div>
     <div class="menu-item" onclick="showPage('manage-apps', this)"><span class="material-symbols-outlined">apps</span> Manage Apps</div>
     <div class="menu-item" onclick="showPage('users', this)"><span class="material-symbols-outlined">group</span> User Management</div>
+    <div class="menu-item" onclick="showPage('ad-requests', this)"><span class="material-symbols-outlined">campaign</span> Ad Requests</div>
     <div class="menu-item" onclick="showPage('settings', this)"><span class="material-symbols-outlined">settings</span> Console Settings</div>
     <div class="menu-item" onclick="showPage('security', this)"><span class="material-symbols-outlined">security</span> Security</div>
   </div>
@@ -243,6 +237,11 @@
     <div id="userList"></div>
   </div>
 
+  <div id="page-ad-requests" style="display:none;">
+    <div class="page-header"><h1 class="page-title">Ad Requests</h1></div>
+    <div class="card"><p>Ad requests module coming soon.</p></div>
+  </div>
+
   <div id="page-settings" style="display:none;">
     <div class="page-header"><h1 class="page-title">Console Settings</h1></div>
     <div class="card">
@@ -254,7 +253,6 @@
   <div id="page-security" style="display:none;">
     <div class="page-header"><h1 class="page-title">Security & Password</h1></div>
     
-    <!-- Password Change Card -->
     <div class="card">
       <h3 style="margin-bottom: 16px;">Change Admin Password</h3>
       <div class="form-group" style="margin-bottom: 16px;"><label>Current Password</label><input type="password" id="oldPassword" style="max-width: 400px;" /></div>
@@ -263,7 +261,6 @@
       <p id="passMsg" style="margin-top: 16px; font-weight: 600;"></p>
     </div>
 
-    <!-- PIN Change Card (নতুন) -->
     <div class="card">
       <h3 style="margin-bottom: 16px;">Change Security PIN</h3>
       <p style="color: #64748b; margin-bottom: 16px;">Update your 8-digit security PIN used for panel access.</p>
@@ -447,7 +444,6 @@
     });
   }
 
-  // 🆕 পিন আপডেট ফাংশন
   function updatePin() {
     const oldPin = document.getElementById('oldPin').value;
     const newPin = document.getElementById('newPin').value;
