@@ -8,6 +8,8 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['user', 'developer', 'admin'], default: 'user' },
     avatarUrl: { type: String, default: '' }, // 👈 এই লাইনটা নতুন যোগ করো
     resetOtp: { type: String, default: null },
+     securityPin: { type: String, default: null }, // ৮ ডিজিটের পিন সেভ হবে
+    isPinSet: { type: Boolean, default: false }, // পিন সেট করা আছে কিনা
     resetOtpExpiry: { type: Date, default: null },
     createdAt: { type: Date, default: Date.now }
 });
@@ -20,6 +22,17 @@ userSchema.pre('save', async function () {
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
+};
+
+userSchema.pre('save', async function () {
+    if (!this.isModified('securityPin') || !this.securityPin) return;
+    const salt = await bcrypt.genSalt(10);
+    this.securityPin = await bcrypt.hash(this.securityPin, salt);
+});
+
+userSchema.methods.comparePin = async function (candidatePin) {
+    if (!this.securityPin) return false;
+    return await bcrypt.compare(candidatePin, this.securityPin);
 };
 
 module.exports = mongoose.model('User', userSchema);

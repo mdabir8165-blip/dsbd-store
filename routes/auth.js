@@ -169,4 +169,51 @@ router.get('/admin/all-users', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// ১. অ্যাডমিন প্যানেল খোলার সময় পিন ভেরিফাই করা
+router.post('/verify-pin', auth, async (req, res) => {
+    try {
+        const { pin } = req.body;
+        const user = await User.findById(req.user._id);
+        
+        if (!user.isPinSet) return res.status(400).json({ success: false, message: 'PIN not set up yet' });
+        
+        const isMatch = await user.comparePin(pin);
+        if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid PIN' });
+        
+        res.json({ success: true, message: 'PIN verified' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// ২. প্রথমবার পিন সেট করা (যদি পিন সেট না থাকে)
+router.post('/set-pin', auth, async (req, res) => {
+    try {
+        const { pin } = req.body;
+        if (!pin || pin.length !== 8) return res.status(400).json({ message: 'PIN must be 8 digits' });
+        
+        const user = await User.findById(req.user._id);
+        if (user.isPinSet) return res.status(400).json({ message: 'PIN already set. Use update-pin.' });
+        
+        user.securityPin = pin;
+        user.isPinSet = true;
+        await user.save();
+        res.json({ success: true, message: 'PIN set successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// ৩. পিন পরিবর্তন করা (পাসওয়ার্ড চেঞ্জের সাথে)
+router.post('/update-pin', auth, async (req, res) => {
+    try {
+        const { oldPin, newPin } = req.body;
+        if (!newPin || newPin.length !== 8) return res.status(400).json({ message: 'New PIN must be 8 digits' });
+        
+        const user = await User.findById(req.user._id);
+        const isMatch = await user.comparePin(oldPin);
+        if (!isMatch) return res.status(400).json({ message: 'Current PIN is incorrect' });
+        
+        user.securityPin = newPin;
+        await user.save();
+        res.json({ success: true, message: 'PIN updated successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 module.exports = router;
