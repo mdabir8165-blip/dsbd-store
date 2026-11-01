@@ -160,4 +160,13 @@ router.post('/admin-login', async (req, res) => {
     }
 });
 
+// ইউজার লিস্ট দেখার জন্য (অ্যাডমিন)
+router.get('/admin/all-users', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const users = await User.find().select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 module.exports = router;
