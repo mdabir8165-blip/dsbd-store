@@ -135,4 +135,26 @@ router.put('/admin/reject/:id', auth, async (req, res) => {
     } catch (error) { res.status(500).json({ message: 'Server error' }); }
 });
 
+
+// 🆕 অ্যাডমিন সেশন ভেরিফাই (বারবার ঢুকে যাওয়া বন্ধ করতে)
+router.get('/admin/verify', auth, (req, res) => {
+    if (req.user.role === 'admin') {
+        res.json({ success: true });
+    } else {
+        res.status(403).json({ success: false, message: 'Access denied' });
+    }
+});
+
+// 🆕 অ্যাপ ডিলিট করার রাউট
+router.delete('/admin/delete/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const app = await App.findByIdAndDelete(req.params.id);
+        if (!app) return res.status(404).json({ message: 'App not found' });
+        res.json({ success: true, message: 'App deleted successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 module.exports = router;

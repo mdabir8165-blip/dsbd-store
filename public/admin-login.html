@@ -79,6 +79,8 @@
     <div class="error" id="errorMsg"></div>
 </div>
 
+<a href="#" onclick="resetPassword()" style="font-size: 13px; color: #64748b; text-align: right; display: block; margin-top: 8px;">Forgot Password?</a>
+
 <script>
     const API_URL = 'https://dsbd-store.onrender.com';
 
@@ -103,6 +105,16 @@
         error.textContent = 'Please fill all fields.';
         return;
       }
+
+      function resetPassword() {
+    const email = document.getElementById('email').value; // তোমার ইনপুট ফিল্ডের আইডি
+    if(!email) return alert("Please enter your email first.");
+    fetch(`${API_URL}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+    }).then(() => alert("OTP sent to your email! Check your inbox."));
+}
 
       const btn = document.querySelector('.btn');
       btn.textContent = 'Logging in...';

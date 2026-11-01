@@ -60,7 +60,7 @@ body {
 
 .brand-icon { color: var(--primary); font-size: 28px; }
 
-/* সার্চ বার (মাঝখানে থাকবে) */
+/* সার্চ বার */
 .search-container {
   flex: 1;
   display: flex;
@@ -82,19 +82,8 @@ body {
   border: 1px solid transparent;
 }
 
-.search-bar:hover {
-  background: #f1f3f4;
-  border-color: var(--border);
-}
-
 .search-icon { color: var(--text-muted); font-size: 22px; }
-
-.search-placeholder {
-  flex: 1;
-  color: var(--text-muted);
-  font-size: 15px;
-  font-weight: 400;
-}
+.search-placeholder { flex: 1; color: var(--text-muted); font-size: 15px; }
 
 .voice-icon {
   color: var(--primary);
@@ -103,8 +92,6 @@ body {
   padding: 4px;
   border-radius: 50%;
 }
-
-.voice-icon:hover { background: #e8f0fe; }
 
 .profile-btn {
   background: none;
@@ -117,7 +104,6 @@ body {
   border-radius: 50%;
   flex-shrink: 0;
 }
-
 .profile-btn .material-symbols-outlined { font-size: 32px; }
 
 /* ===== MAIN CONTENT ===== */
@@ -136,36 +122,18 @@ body {
   color: #fff;
   box-shadow: 0 10px 30px rgba(2, 132, 199, 0.2);
 }
-
-.banner-content h1 {
-  font-size: 36px;
-  font-weight: 800;
-  margin-bottom: 8px;
-  letter-spacing: -0.5px;
-}
-
-.banner-content p {
-  font-size: 16px;
-  opacity: 0.9;
-}
+.banner-content h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; }
+.banner-content p { font-size: 16px; opacity: 0.9; }
 
 /* ===== SECTION ===== */
 .app-section { margin-bottom: 48px; }
-
 .section-header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
-
-.section-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -0.3px;
-}
-
+.section-title { font-size: 22px; font-weight: 700; color: var(--text); }
 .see-all {
   color: var(--primary);
   font-size: 14px;
@@ -176,9 +144,7 @@ body {
   transition: background 0.2s;
 }
 
-.see-all:hover { background: var(--surface); }
-
-/* ===== CATEGORY HORIZONTAL SCROLL ===== */
+/* ===== CATEGORY SCROLL ===== */
 .category-scroll {
   display: flex;
   gap: 16px;
@@ -186,59 +152,34 @@ body {
   padding-bottom: 12px;
   scrollbar-width: none;
 }
-
 .category-scroll::-webkit-scrollbar { display: none; }
-
-.cat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  min-width: 80px;
-}
-
+.cat-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; min-width: 80px; }
 .cat-icon-wrap {
-  width: 64px;
-  height: 64px;
+  width: 64px; height: 64px;
   background: var(--surface);
   border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   transition: all 0.2s;
 }
+.cat-icon-wrap .material-symbols-outlined { font-size: 32px; color: var(--primary); }
+.cat-item span:last-child { font-size: 13px; font-weight: 600; color: var(--text); }
 
-.cat-item:hover .cat-icon-wrap {
-  background: #e8f0fe;
-  transform: translateY(-2px);
-}
-
-.cat-icon-wrap .material-symbols-outlined {
-  font-size: 32px;
-  color: var(--primary);
-}
-
-.cat-item span:last-child {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* ===== HORIZONTAL APP SCROLL (TRENDING) ===== */
+/* ===== HORIZONTAL APP SCROLL (ট্রেন্ডিং) ===== */
 .horizontal-scroll {
   display: flex;
-  gap: 24px;
+  gap: 16px;
   overflow-x: auto;
-  padding-bottom: 12px;
+  padding-bottom: 16px;
   scrollbar-width: none;
 }
-
 .horizontal-scroll::-webkit-scrollbar { display: none; }
 
 .horizontal-scroll .app-card {
   flex: 0 0 110px;
   padding: 8px;
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 
 /* ===== APP GRID ===== */
@@ -249,68 +190,43 @@ body {
 }
 
 .app-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  transition: transform 0.2s;
-  padding: 12px;
-  border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; transition: transform 0.2s;
+  padding: 12px; border-radius: 16px;
 }
 
-.app-card:hover {
-  transform: translateY(-4px);
-  background: var(--surface);
-}
-
-.app-icon {
-  width: 84px;
-  height: 84px;
+.app-icon, .app-icon-fallback {
+  width: 84px; height: 84px;
   border-radius: 20px;
   object-fit: cover;
   background: var(--surface);
   margin-bottom: 12px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.06);
 }
-
 .app-icon-fallback {
-  width: 84px;
-  height: 84px;
-  border-radius: 20px;
-  background: var(--primary);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  font-weight: bold;
-  margin-bottom: 12px;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: bold;
   box-shadow: 0 4px 12px rgba(1, 135, 95, 0.2);
 }
 
 .app-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text);
-  text-align: center;
-  line-height: 1.3;
+  font-size: 14px; font-weight: 500; color: var(--text);
+  text-align: center; line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
-  width: 100%;
+  overflow: hidden; width: 100%;
 }
 
 /* ===== SKELETON ===== */
 .skeleton-card {
-  height: 140px;
-  border-radius: 20px;
+  height: 140px; border-radius: 20px;
   background: linear-gradient(90deg, #f1f3f4 25%, #e8eaed 50%, #f1f3f4 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
-
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -318,80 +234,81 @@ body {
 
 /* ===== BOTTOM NAV ===== */
 .bottom-nav {
-  position: fixed;
-  bottom: 0; left: 0;
-  width: 100%;
-  height: var(--nav-h);
-  background: var(--bg);
+  position: fixed; bottom: 0; left: 0; width: 100%;
+  height: var(--nav-h); background: var(--bg);
   border-top: 1px solid var(--border);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 40px;
-  z-index: 100;
+  display: flex; justify-content: center; align-items: center;
+  gap: 40px; z-index: 100;
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
 }
 
 .nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-decoration: none;
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
-  padding: 8px 20px;
-  border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  text-decoration: none; color: var(--text-muted);
+  font-size: 11px; font-weight: 500;
+  padding: 8px 20px; border-radius: 12px;
   transition: all 0.2s;
 }
-
-.nav-item:hover { color: var(--primary); }
+.nav-item .material-symbols-outlined { font-size: 26px; }
 .nav-item.active { color: var(--primary); }
 
-.nav-item .material-symbols-outlined { font-size: 26px; }
+/* ===== DESKTOP HOVER EFFECTS ===== */
+@media (hover: hover) and (pointer: fine) {
+  .search-bar:hover { background: #f1f3f4; border-color: var(--border); }
+  .voice-icon:hover { background: #e8f0fe; }
+  .see-all:hover { background: var(--surface); }
+  .cat-item:hover .cat-icon-wrap { background: #e8f0fe; transform: translateY(-2px); }
+  .app-card:hover { transform: translateY(-4px); background: var(--surface); }
+  .nav-item:hover { color: var(--primary); }
+}
 
-/* ===== RESPONSIVE ===== */
+/* ===== MOBILE RESPONSIVE ===== */
 @media (max-width: 768px) {
   .header-inner { padding: 0 16px; gap: 12px; }
   .brand-text { display: none; }
   .hero-banner { padding: 32px 24px; border-radius: 20px; }
   .banner-content h1 { font-size: 24px; }
   .main-content { padding: 16px; }
-  .app-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px; }
-  .app-icon, .app-icon-fallback { width: 74px; height: 74px; border-radius: 16px; font-size: 24px; }
-  .app-name { font-size: 13px; }
+  
+  /* গ্রিড স্পেসিং */
+  .app-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 16px; }
+  .app-icon, .app-icon-fallback { width: 72px; height: 72px; border-radius: 18px; font-size: 28px; }
+  .app-name { font-size: 12px; }
+  
   .bottom-nav { gap: 0; justify-content: space-around; }
   .nav-item { padding: 8px; }
 
-  /* মোবাইলে ট্রেন্ডিং কার্ড আরও কাছাকাছি */
+  /* ট্রেন্ডিং কার্ডের পারফেক্ট স্পেসিং */
   .horizontal-scroll {
-    gap: 16px;
+    gap: 12px;
+    padding: 8px 16px 16px 16px;
+    margin: 0 -16px;
   }
   .horizontal-scroll .app-card {
     flex: 0 0 100px;
-    padding: 0px;
+    padding: 8px;
   }
 }
 
+/* ===== LAPTOP RESPONSIVE ===== */
 @media (min-width: 769px) {
   .bottom-nav { gap: 80px; }
   .app-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 
-/* মোবাইলে hover বন্ধ করে দেওয়া হলো (রঙ স্টাক হওয়া বন্ধ করবে) */
+/* ===== TOUCH DEVICES (মোবাইলে হোভার স্টাক বন্ধ) ===== */
 @media (hover: none) {
   .app-card:hover,
-  .cat-card:hover,
+  .cat-item:hover .cat-icon-wrap,
   .nav-item:hover,
   .search-bar:hover,
   .voice-icon:hover,
-  .see-all:hover,
-  .cat-item:hover .cat-icon-wrap {
+  .see-all:hover {
     transform: none !important;
     background: inherit !important;
     color: inherit !important;
-    box-shadow: inherit !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
   }
 }
