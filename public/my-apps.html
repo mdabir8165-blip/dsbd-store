@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>My Apps - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 80px; background: var(--bg); }
+        .page-header { padding: 24px 20px 10px; text-align: center; }
+        .page-title { font-size: 24px; font-weight: 800; color: var(--text); }
+        
+        .tabs { display: flex; justify-content: center; gap: 24px; margin: 20px 0; border-bottom: 1px solid var(--border); }
+        .tab { padding: 12px 16px; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        
+        .content-area { padding: 0 20px; max-width: 800px; margin: 0 auto; }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state .material-symbols-outlined { font-size: 64px; color: #cbd5e1; margin-bottom: 16px; }
+        
+        .app-list-item { display: flex; align-items: center; gap: 16px; background: #fff; padding: 16px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); cursor: pointer; }
+        .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--surface); }
+        .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .app-info { flex: 1; }
+        .app-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .app-dev { font-size: 13px; color: var(--text-muted); }
+        .btn-open { background: var(--surface); color: var(--primary); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <h1 class="page-title">My Apps</h1>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" id="tab-wishlist" onclick="switchTab('wishlist')">Wishlist</div>
+        <div class="tab" id="tab-history" onclick="switchTab('history')">Download History</div>
+    </div>
+
+    <div class="content-area" id="contentArea">
+        <!-- JS দিয়ে এখানে ডাটা লোড হবে -->
+    </div>
+
+    <!-- বটম নেভিগেশন -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item"><span class="material-symbols-outlined">home</span><span>Home</span></a>
+        <a href="top-charts.html" class="nav-item"><span class="material-symbols-outlined">leaderboard</span><span>Top Charts</span></a>
+        <a href="my-apps.html" class="nav-item active"><span class="material-symbols-outlined">apps</span><span>My Apps</span></a>
+        <a href="profile.html" class="nav-item"><span class="material-symbols-outlined">person</span><span>Profile</span></a>
+    </nav>
+
+    <script>
+        const API_URL = 'https://dsbd-store.onrender.com';
+        let currentTab = 'wishlist';
+
+        // চেক করা হচ্ছে ইউজার লগইন করা আছে কিনা
+        const token = localStorage.getItem('dsbd_token');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-wishlist').classList.remove('active');
+            document.getElementById('tab-history').classList.remove('active');
+            
+            if (tab === 'wishlist') {
+                document.getElementById('tab-wishlist').classList.add('active');
+                renderWishlist();
+            } else {
+                document.getElementById('tab-history').classList.add('active');
+                renderHistory();
+            }
+        }
+
+        // Wishlist রেন্ডার করা
+        function renderWishlist() {
+            const container = document.getElementById('contentArea');
+            const wishlist = JSON.parse(localStorage.getItem('dsbd_wishlist')) || [];
+            
+            if (wishlist.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">bookmark_border</span>
+                        <h3>No saved apps</h3>
+                        <p style="margin-top:8px; font-size:14px;">Apps you bookmark will appear here.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            wishlist.forEach(app => {
+                const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
+                let iconHtml = app.iconUrl 
+                    ? `<img src="${app.iconUrl.startsWith('http') ? app.iconUrl : API_URL + app.iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+                    : '';
+                iconHtml += `<div class="app-icon-fallback" style="display: ${app.iconUrl ? 'none' : 'flex'};">${initial}</div>`;
+
+                html += `
+                    <div class="app-list-item" onclick="location.href='app-details.html?id=${app._id}'">
+                        ${iconHtml}
+                        <div class="app-info">
+                            <div class="app-name">${app.name || 'Unknown App'}</div>
+                            <div class="app-dev">${app.developerName || 'Developer'}</div>
+                        </div>
+                        <button class="btn-open">View</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Download History রেন্ডার করা
+        function renderHistory() {
+            const container = document.getElementById('contentArea');
+            const history = JSON.parse(localStorage.getItem('dsbd_downloads')) || [];
+            
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">download_for_offline</span>
+                        <h3>No download history</h3>
+                        <p style="margin-top:8px; font-size:14px;">Apps you download will appear here.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            history.forEach(app => {
+                const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
+                let iconHtml = app.iconUrl 
+                    ? `<img src="${app.iconUrl.startsWith('http') ? app.iconUrl : API_URL + app.iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+                    : '';
+                iconHtml += `<div class="app-icon-fallback" style="display: ${app.iconUrl ? 'none' : 'flex'};">${initial}</div>`;
+
+                html += `
+                    <div class="app-list-item" onclick="location.href='app-details.html?id=${app._id}'">
+                        ${iconHtml}
+                        <div class="app-info">
+                            <div class="app-name">${app.name || 'Unknown App'}</div>
+                            <div class="app-dev">Downloaded: ${app.downloadDate || 'Recently'}</div>
+                        </div>
+                        <button class="btn-open">Install</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // পেজ লোড হলে ডিফল্ট Wishlist দেখাবে
+        renderWishlist();
+    </script>
+</body>
+</html>
