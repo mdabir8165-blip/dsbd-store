@@ -52,6 +52,16 @@
     .btn-reject { background: #ef4444; color: #fff; }
     .btn-delete { background: #dc2626; color: #fff; }
 
+    .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
+.slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: #10b981; }
+input:checked + .slider:before { transform: translateX(26px); }
+
+
+
+
     .pin-modal { position:fixed; inset:0; background:rgba(15,23,42,0.95); backdrop-filter: blur(5px); display:none; align-items:center; justify-content:center; z-index:9998; flex-direction:column; }
     .pin-box { background:#fff; padding:40px; border-radius:20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 90%; }
     .pin-input { padding:14px; font-size:24px; text-align:center; letter-spacing:8px; border:2px solid #cbd5e1; border-radius:12px; width:100%; outline:none; margin-top: 16px; }
@@ -186,6 +196,7 @@
     <div class="menu-item" onclick="showPage('users', this)"><span class="material-symbols-outlined">group</span> User Management</div>
     <div class="menu-item" onclick="showPage('ad-requests', this)"><span class="material-symbols-outlined">campaign</span> Ad Requests</div>
     <div class="menu-item" onclick="showPage('settings', this)"><span class="material-symbols-outlined">settings</span> Console Settings</div>
+    <div class="menu-item" onclick="showPage('fee-settings', this)"><span class="material-symbols-outlined">payments</span> Fee Settings</div>
     <div class="menu-item" onclick="showPage('security', this)"><span class="material-symbols-outlined">security</span> Security</div>
   </div>
   <div class="sidebar-footer">
@@ -216,6 +227,10 @@
         <div class="form-group full-width"><label>Description *</label><textarea id="description"></textarea></div>
         <div class="form-group"><label>App Icon *</label><input type="file" id="icon" accept="image/*" class="file-input" /></div>
         <div class="form-group"><label>APK File *</label><input type="file" id="apk" accept=".apk" class="file-input" /></div>
+        <div class="form-group full-width">
+    <label>App Screenshots (Max 5 Images)</label>
+    <input type="file" id="screenshots" accept="image/*" multiple class="file-input" />
+</div>
       </div>
       <button class="btn-primary" id="uploadBtn" onclick="uploadApp()">Publish to Store</button>
       <p id="msg" style="margin-top:16px; font-weight:600; text-align:center;"></p>
@@ -245,9 +260,23 @@
   <div id="page-settings" style="display:none;">
     <div class="page-header"><h1 class="page-title">Console Settings</h1></div>
     <div class="card">
-      <h3 style="margin-bottom: 16px;">Developer Registration Fee</h3>
-      <p style="color: #64748b; margin-bottom: 16px;">Current Fee: BDT 500</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px;">
+    <div>
+      <h3 style="font-size: 18px; margin-bottom: 4px;">Registration Fee Enabled</h3>
+      <p style="color: #64748b; font-size: 14px;">Turn off to allow free developer registrations.</p>
     </div>
+    <label class="switch">
+      <input type="checkbox" id="feeToggle" checked>
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="form-group">
+    <label>Registration Amount (BDT)</label>
+    <input type="number" id="feeAmount" value="500" style="max-width: 300px;" />
+  </div>
+  <button class="btn-primary" style="width: auto; margin-top: 16px;" onclick="saveFeeSettings()">Save Settings</button>
+  <p id="feeMsg" style="margin-top: 12px; font-weight: 600; color: #10b981;"></p>
+</div>
   </div>
 
   <div id="page-security" style="display:none;">
@@ -286,6 +315,7 @@
     if (page === 'pending') loadPendingApps();
     if (page === 'manage-apps') loadManageApps();
     if (page === 'users') loadUsers();
+    if (page === 'fee-settings') loadFeeSettings();
   }
 
   function loadDashboard() {
@@ -322,6 +352,8 @@
     formData.append('version', document.getElementById('version').value);
     formData.append('developerName', document.getElementById('developerName').value);
     formData.append('apk', apkFile);
+    const ssFiles = document.getElementById('screenshots').files;
+for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
 
     const iconFile = document.getElementById('icon').files[0];
     if(iconFile) formData.append('icon', iconFile);
