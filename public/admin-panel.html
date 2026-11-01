@@ -87,12 +87,14 @@
 <script>
   const token = sessionStorage.getItem('dsbd_token'); 
   const API_URL = 'https://dsbd-store.onrender.com';
-  let isSettingUpPin = false; // নতুন পিন সেট করছে কিনা ট্র্যাক করার জন্য
+  
+  // গ্লোবাল ভেরিয়েবল (পিন সেটআপ নাকি ভেরিফাই, সেটা ট্র্যাক করবে)
+  window.isSettingUpPin = false; 
 
   if (!token) {
     window.location.replace('admin-login.html');
   } else {
-    // টোকেন ভেরিফাই করা হচ্ছে
+    // ১. অ্যাডমিন ভেরিফাই (ব্যাকএন্ডে চেক করছে টোকেন আসল কিনা)
     fetch(`${API_URL}/api/auth/admin/verify`, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${token}` }
@@ -100,9 +102,10 @@
     .then(res => {
       if (res.ok) {
         document.getElementById('loader').style.display = 'none';
-        // যদি পিন ভেরিফাই না করা থাকে, তবে পিন মডাল দেখাও
+        // ২. পিন ভেরিফাই বা সেটআপ
         if (!sessionStorage.getItem('admin_pin_verified')) {
-            checkPinSetup();
+            document.getElementById('pinModal').style.display = 'flex';
+            setTimeout(() => document.getElementById('securityPin').focus(), 100);
         }
       } else {
         sessionStorage.clear();
@@ -110,35 +113,13 @@
       }
     })
     .catch(() => {
-      document.getElementById('loader').style.display = 'none';
-      document.getElementById('pinModal').style.display = 'flex';
+      sessionStorage.clear();
+      window.location.replace('admin-login.html');
     });
   }
 
-  // চেক করা হচ্ছে ইউজারের পিন সেট করা আছে কিনা
-  async function checkPinSetup() {
-      document.getElementById('pinModal').style.display = 'flex';
-      // আমরা ইউজারের ডাটা লোকাল স্টোরেজ থেকে চেক করতে পারি, তবে ব্যাকএন্ড থেকে চেক করা নিরাপদ
-      const user = JSON.parse(sessionStorage.getItem('dsbd_user') || '{}');
-      
-      // এখানে আমরা সরাসরি পিন সেটআপ দেখাবো, যদি ব্যাকএন্ড রেসপন্স দেয় (তোমার ব্যাকএন্ডে চেক থাকলে)
-      // যেহেতু আমরা /verify-pin এ চেক করছি, তাই আমরা ফ্রন্টএন্ড থেকে ধরতে পারি না পিন সেট আছে কিনা। 
-      // আপাতত আমরা ধরে নিচ্ছি ইউজার প্রথমবার ঢুকলে পিন সেট করবে। 
-      // তবে তোমার সুবিধার জন্য আমরা একটি ফ্ল্যাগ রাখছি।
-      
-      // নোট: এখানে আদর্শভাবে ব্যাকএন্ড থেকে `isPinSet` চেক করা উচিত। 
-      // কিন্তু আমরা ইনপুট সাইজের মাধ্যমে বুঝবো।
-      
-      // ডেমো হিসেবে ধরে নিচ্ছি পিন সেট করা আছে, যদি ইউজার ফ্রন্টএন্ড থেকে পিন না দেয় তবে ভেরিফাই চাইবে।
-      // তুমি যদি চাও প্রথমবার সেট করতে, তবে isSettingUpPin = true করে দাও।
-      isSettingUpPin = false; 
-      document.getElementById('pinTitle').innerText = "Security Check";
-      document.getElementById('pinSub').innerText = "Enter 8-digit Admin PIN";
-      document.getElementById('pinBtn').innerText = "Unlock Panel";
-  }
-
-  // পিন অ্যাকশন হ্যান্ডলার (সেট বা ভেরিফাই)
-  function handlePinAction() {
+  // পিন অ্যাকশন (সেট করা অথবা ভেরিফাই করা)
+  window.handlePinAction = function() {
     const pin = document.getElementById('securityPin').value;
     const errorEl = document.getElementById('pinError');
     errorEl.style.display = 'none';
@@ -149,57 +130,44 @@
         return;
     }
 
-    if (isSettingUpPin) {
-        // নতুন পিন সেট করা হচ্ছে
-        fetch(`${API_URL}/api/auth/set-pin`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pin })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                sessionStorage.setItem('admin_pin_verified', 'true');
-                document.getElementById('pinModal').style.display = 'none';
-            } else {
-                errorEl.innerText = data.message;
-                errorEl.style.display = 'block';
-            }
-        });
-    } else {
-        // পিন ভেরিফাই করা হচ্ছে
-        fetch(`${API_URL}/api/auth/verify-pin`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pin })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                sessionStorage.setItem('admin_pin_verified', 'true');
-                document.getElementById('pinModal').style.display = 'none';
-            } else if (data.message === 'PIN not set up yet') {
-                // যদি পিন সেট না থাকে, তবে সেটআপ মোডে নিয়ে যাও
-                isSettingUpPin = true;
-                document.getElementById('pinTitle').innerText = "Setup Security PIN";
-                document.getElementById('pinSub').innerText = "Create your 8-digit Admin PIN";
-                document.getElementById('pinBtn').innerText = "Save PIN & Unlock";
-                document.getElementById('securityPin').value = '';
-                errorEl.innerText = "Please set a new PIN.";
-                errorEl.style.color = "#2563eb";
-                errorEl.style.display = 'block';
-            } else {
-                errorEl.innerText = data.message || "Invalid PIN";
-                errorEl.style.color = "#ef4444";
-                errorEl.style.display = 'block';
-                document.getElementById('securityPin').value = '';
-            }
-        });
-    }
-  }
-  
+    const endpoint = window.isSettingUpPin ? 'set-pin' : 'verify-pin';
+
+    fetch(`${API_URL}/api/auth/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            sessionStorage.setItem('admin_pin_verified', 'true');
+            document.getElementById('pinModal').style.display = 'none';
+        } else if (data.message === 'PIN not set up yet') {
+            // যদি ডাটাবেসে পিন সেট না থাকে, তবে সেটআপ মোড দেখাও
+            window.isSettingUpPin = true;
+            document.getElementById('pinTitle').innerText = "Setup Security PIN";
+            document.getElementById('pinSub').innerText = "Create your 8-digit Admin PIN";
+            document.getElementById('pinBtn').innerText = "Save PIN & Unlock";
+            document.getElementById('securityPin').value = '';
+            errorEl.style.color = "#2563eb";
+            errorEl.innerText = "Please set a new PIN to continue.";
+            errorEl.style.display = 'block';
+        } else {
+            errorEl.innerText = data.message || "Invalid PIN";
+            errorEl.style.color = "#ef4444";
+            errorEl.style.display = 'block';
+            document.getElementById('securityPin').value = '';
+        }
+    })
+    .catch(() => {
+        errorEl.innerText = "Server error";
+        errorEl.style.color = "#ef4444";
+        errorEl.style.display = 'block';
+    });
+  };
+
   document.getElementById('securityPin')?.addEventListener('keypress', function (e) {
-    if (e.key === 'Enter') handlePinAction();
+    if (e.key === 'Enter') window.handlePinAction();
   });
 
   // অটো লক (পেজ রিলোড বা বন্ধ করলে)
@@ -207,7 +175,7 @@
       sessionStorage.removeItem('admin_pin_verified');
   });
 
-  function logout() { 
+  window.logout = function() { 
     sessionStorage.clear(); 
     localStorage.clear();
     window.location.replace('admin-login.html'); 

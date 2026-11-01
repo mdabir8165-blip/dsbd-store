@@ -160,6 +160,15 @@ router.post('/admin-login', async (req, res) => {
     }
 });
 
+// 🚨 অ্যাডমিন ভেরিফাই রাউট (এটা ছাড়া প্যানেল লোড হবে না)
+router.get('/admin/verify', auth, (req, res) => {
+    if (req.user && req.user.role === 'admin') {
+        res.json({ success: true });
+    } else {
+        res.status(403).json({ success: false, message: 'Access denied' });
+    }
+});
+
 // ইউজার লিস্ট দেখার জন্য (অ্যাডমিন)
 router.get('/admin/all-users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
