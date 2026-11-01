@@ -52,12 +52,7 @@
     .btn-reject { background: #ef4444; color: #fff; }
     .btn-delete { background: #dc2626; color: #fff; }
 
-    .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
-.slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-input:checked + .slider { background-color: #10b981; }
-input:checked + .slider:before { transform: translateX(26px); }
+
 
 
 
@@ -196,7 +191,7 @@ input:checked + .slider:before { transform: translateX(26px); }
     <div class="menu-item" onclick="showPage('users', this)"><span class="material-symbols-outlined">group</span> User Management</div>
     <div class="menu-item" onclick="showPage('ad-requests', this)"><span class="material-symbols-outlined">campaign</span> Ad Requests</div>
     <div class="menu-item" onclick="showPage('settings', this)"><span class="material-symbols-outlined">settings</span> Console Settings</div>
-    <div class="menu-item" onclick="showPage('fee-settings', this)"><span class="material-symbols-outlined">payments</span> Fee Settings</div>
+    
     <div class="menu-item" onclick="showPage('security', this)"><span class="material-symbols-outlined">security</span> Security</div>
   </div>
   <div class="sidebar-footer">
