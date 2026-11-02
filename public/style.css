@@ -343,3 +343,86 @@ body.dark-theme .details-top-bar {
 
 /* ===== GLOBAL THEME SCRIPT ===== */
 /* এই স্ক্রিপ্টটা প্রতিটা পেজে লোড হবে */
+
+/* ===== DARK MODE TEXT & BACKGROUND FIX (ADDED BELOW) ===== */
+body.dark-theme {
+  --bg: #121212;
+  --text: #e8eaed;
+  --text-muted: #9aa0a6;
+  --surface: #1e1e1e;
+  --border: #333333;
+}
+
+/* সব টেক্সট কালার ফিক্স */
+body.dark-theme h1, 
+body.dark-theme h2, 
+body.dark-theme h3, 
+body.dark-theme p, 
+body.dark-theme span:not(.material-symbols-outlined), 
+body.dark-theme div, 
+body.dark-theme a,
+body.dark-theme label {
+    color: var(--text);
+}
+
+body.dark-theme .text-muted,
+body.dark-theme .sub,
+body.dark-theme .app-dev,
+body.dark-theme .user-email,
+body.dark-theme .category-desc,
+body.dark-theme .info-label,
+body.dark-theme .search-placeholder,
+body.dark-theme .app-name {
+    color: var(--text-muted) !important;
+}
+
+/* ইনপুট ফিল্ড ফিক্স */
+body.dark-theme input,
+body.dark-theme textarea,
+body.dark-theme select {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
+}
+
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* কার্ড ও ব্যাকগ্রাউন্ড ফিক্স */
+body.dark-theme .top-header, 
+body.dark-theme .bottom-nav, 
+body.dark-theme .main-content,
+body.dark-theme .page-header,
+body.dark-theme .search-bar,
+body.dark-theme .category-row,
+body.dark-theme .menu-item,
+body.dark-theme .card,
+body.dark-theme .auth-box,
+body.dark-theme .profile-header,
+body.dark-theme .app-list-item,
+body.dark-theme .details-top-bar,
+body.dark-theme .details-header,
+body.dark-theme .details-stats,
+body.dark-theme .details-section,
+body.dark-theme .modal-content,
+body.dark-theme .pin-box,
+body.dark-theme .theme-options,
+body.dark-theme .safety-card,
+body.dark-theme .hero-banner {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+}
+
+/* বাটন ফিক্স */
+body.dark-theme .btn-primary,
+body.dark-theme .btn-install {
+    background: var(--primary) !important;
+    color: #fff !important;
+}
+
+body.dark-theme .btn-close {
+    background: var(--border) !important;
+    color: var(--text) !important;
+}
