@@ -426,3 +426,14 @@ body.dark-theme .btn-close {
     background: var(--border) !important;
     color: var(--text) !important;
 }
+
+/* ===== AVATAR EDIT BUTTON DARK MODE FIX ===== */
+body.dark-theme .edit-avatar-btn {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5) !important;
+}
+
+body.dark-theme .edit-avatar-btn .material-symbols-outlined {
+    color: var(--text) !important;
+}
