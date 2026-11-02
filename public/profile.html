@@ -94,7 +94,7 @@
             <div class="menu-item-left"><span class="material-symbols-outlined">lock</span> Change Password</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
-        <div class="menu-item" onclick="alert('Privacy settings coming soon!')">
+        <div class="menu-item" onclick="location.href='privacy-settings.html'">
             <div class="menu-item-left"><span class="material-symbols-outlined">shield</span> Privacy Settings</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
@@ -173,6 +173,23 @@
             } else {
                 document.getElementById('avatarInitial').innerText = (user.name || 'U').charAt(0).toUpperCase();
             }
+
+            // loadProfile() ফাংশনের ভেতরে সবার শেষে যোগ করো:
+if (user.role === 'developer') {
+    // "My Activity" সেকশনটাকে ডেভেলপারদের জন্য বদলে দাও
+    document.querySelector('.section-title').innerText = "Developer Panel";
+    const activityMenus = document.querySelector('.menu-list');
+    activityMenus.innerHTML = `
+        <div class="menu-item" onclick="location.href='developer-dashboard.html'">
+            <div class="menu-item-left"><span class="material-symbols-outlined">dashboard</span> Developer Dashboard</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="location.href='developer-my-apps.html'">
+            <div class="menu-item-left"><span class="material-symbols-outlined">apps</span> Manage My Apps</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+    `;
+}
         }
 
         // অ্যাভাটার আপলোড
