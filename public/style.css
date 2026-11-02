@@ -437,3 +437,35 @@ body.dark-theme .edit-avatar-btn {
 body.dark-theme .edit-avatar-btn .material-symbols-outlined {
     color: var(--text) !important;
 }
+
+
+/* ===== LAPTOP CONTENT CENTERING FIX ===== */
+@media (min-width: 769px) {
+  /* প্রোফাইল, সেটিংস, হেল্প, রিভিউ, সার্চ পেজের কন্টেইনার মাঝখানে আনতে */
+  .profile-header, 
+  .menu-list, 
+  .help-container, 
+  .reviews-container, 
+  .chart-container, 
+  .search-content,
+  .notif-list {
+    max-width: 800px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100%;
+  }
+
+  /* সেটিংস পেজের ভেতরের মেনুগুলো যাতে পুরো স্ক্রিনে ছড়িয়ে না যায় */
+  .page-header {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* প্রোফাইল পেজের হেডার কার্ডটা সুন্দর দেখানোর জন্য */
+  .profile-header {
+    background: var(--surface);
+    border-radius: 20px;
+    margin-top: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  }
+}

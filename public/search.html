@@ -12,14 +12,27 @@
         .search-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: var(--bg); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
         .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; }
         
-        .search-bar-wrap { flex: 1; display: flex; align-items: center; background: var(--surface); border-radius: 24px; padding: 0 16px; height: 48px; }
-        .search-bar-wrap .material-symbols-outlined { color: var(--text-muted); font-size: 22px; }
+        .search-bar-wrap { flex: 1; display: flex; align-items: center; background: var(--surface); border-radius: 24px; padding: 0 16px; height: 48px; position: relative; }
+        .search-bar-wrap .material-symbols-outlined.icon { color: var(--text-muted); font-size: 22px; }
         .search-bar-wrap input { flex: 1; border: none; background: transparent; outline: none; font-size: 15px; color: var(--text); padding: 0 12px; font-family: inherit; }
         .search-bar-wrap input::placeholder { color: var(--text-muted); }
+        .mic-icon { color: var(--primary); cursor: pointer; padding: 4px; }
 
-        .search-content { padding: 20px; max-width: var(--max-width); margin: 0 auto; }
-        .recent-title { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        /* সাজেশন ড্রপডাউন */
+        .suggestions { position: absolute; top: 60px; left: 0; right: 0; background: var(--surface); border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 99; display: none; max-height: 300px; overflow-y: auto; }
+        .suggestion-item { padding: 12px 20px; cursor: pointer; display: flex; align-items: center; gap: 12px; color: var(--text); border-bottom: 1px solid var(--border); }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: var(--bg); }
 
+        .search-content { padding: 20px; }
+        
+        /* ক্যাটাগরি */
+        .cat-title { font-size: 14px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; }
+        .category-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .chip { padding: 8px 16px; background: var(--surface); border-radius: 20px; font-size: 14px; color: var(--text); cursor: pointer; font-weight: 500; }
+        .chip:hover { background: var(--border); }
+
+        /* সার্চ রেজাল্ট */
         .app-list-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; }
         .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg); }
         .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
@@ -38,17 +51,36 @@
             <span class="material-symbols-outlined">arrow_back</span>
         </button>
         <div class="search-bar-wrap">
-            <span class="material-symbols-outlined">search</span>
+            <span class="material-symbols-outlined icon">search</span>
             <input type="text" id="searchInput" placeholder="Search apps & games..." autocomplete="off" />
+            <span class="material-symbols-outlined icon mic-icon" onclick="alert('Voice search coming soon!')">mic</span>
         </div>
+        <!-- সাজেশন বক্স -->
+        <div class="suggestions" id="suggestionBox"></div>
     </div>
 
-    <div class="search-content" id="searchResults">
-        <div class="empty-state">
-            <span class="material-symbols-outlined">search</span>
-            <h3>Search for apps</h3>
-            <p style="margin-top:8px; font-size:14px;">Type a name or developer to find apps.</p>
+    <div class="search-content" id="searchContent">
+        
+        <!-- ক্যাটাগরি চিপস (যখন কিছু সার্চ করা হবে না) -->
+        <div id="defaultView">
+            <div class="cat-title">Browse Categories</div>
+            <div class="category-chips">
+                <div class="chip" onclick="searchCategory('Games')">Games</div>
+                <div class="chip" onclick="searchCategory('Education')">Education</div>
+                <div class="chip" onclick="searchCategory('Productivity')">Productivity</div>
+                <div class="chip" onclick="searchCategory('Social')">Social</div>
+                <div class="chip" onclick="searchCategory('Tools')">Tools</div>
+            </div>
+            
+            <div class="empty-state" style="padding-top: 20px;">
+                <span class="material-symbols-outlined">search</span>
+                <h3>Search for apps</h3>
+                <p style="margin-top:8px; font-size:14px;">Type a name or developer to find apps.</p>
+            </div>
         </div>
+
+        <!-- সার্চ রেজাল্ট এরিয়া -->
+        <div id="resultsView" style="display: none;"></div>
     </div>
 
     <nav class="bottom-nav">
@@ -61,42 +93,71 @@
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
         const searchInput = document.getElementById('searchInput');
-        const resultsContainer = document.getElementById('searchResults');
+        const suggestionBox = document.getElementById('suggestionBox');
+        const defaultView = document.getElementById('defaultView');
+        const resultsView = document.getElementById('resultsView');
         let allApps = [];
         let debounceTimer;
 
-        // সব অ্যাপ একবার লোড করে রাখা
+        // সব অ্যাপ লোড করে রাখা
         fetch(`${API_URL}/api/apps`)
             .then(res => res.json())
             .then(data => { allApps = data.apps || []; })
             .catch(err => console.error("Failed to load apps:", err));
 
+        // ইনপুটে টাইপ করলে সাজেশন দেখানো
         searchInput.addEventListener('input', (e) => {
             clearTimeout(debounceTimer);
             const query = e.target.value.trim().toLowerCase();
 
             if (query === '') {
-                resultsContainer.innerHTML = `
-                    <div class="empty-state">
-                        <span class="material-symbols-outlined">search</span>
-                        <h3>Search for apps</h3>
-                        <p style="margin-top:8px; font-size:14px;">Type a name or developer to find apps.</p>
-                    </div>`;
+                suggestionBox.style.display = 'none';
+                defaultView.style.display = 'block';
+                resultsView.style.display = 'none';
                 return;
             }
 
+            // সাজেশন লজিক
+            const suggestions = allApps.filter(app => app.name && app.name.toLowerCase().includes(query)).slice(0, 5);
+            if (suggestions.length > 0) {
+                suggestionBox.innerHTML = suggestions.map(app => `
+                    <div class="suggestion-item" onclick="window.location.href='app-details.html?id=${app._id}'">
+                        <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-muted);">search</span> 
+                        ${app.name}
+                    </div>
+                `).join('');
+                suggestionBox.style.display = 'block';
+            } else {
+                suggestionBox.style.display = 'none';
+            }
+
+            // সার্চ রেজাল্ট (Debounce)
             debounceTimer = setTimeout(() => {
+                defaultView.style.display = 'none';
+                resultsView.style.display = 'block';
+                suggestionBox.style.display = 'none';
+                
                 const filtered = allApps.filter(app => 
                     (app.name && app.name.toLowerCase().includes(query)) || 
                     (app.developerName && app.developerName.toLowerCase().includes(query))
                 );
                 renderResults(filtered, query);
-            }, 300);
+            }, 400);
         });
+
+        // ক্যাটাগরি ক্লিক করলে সার্চ হবে
+        function searchCategory(cat) {
+            searchInput.value = cat;
+            defaultView.style.display = 'none';
+            resultsView.style.display = 'block';
+            
+            const filtered = allApps.filter(app => app.category === cat);
+            renderResults(filtered, cat);
+        }
 
         function renderResults(apps, query) {
             if (apps.length === 0) {
-                resultsContainer.innerHTML = `
+                resultsView.innerHTML = `
                     <div class="empty-state">
                         <span class="material-symbols-outlined">search_off</span>
                         <h3>No results found for "${query}"</h3>
@@ -121,7 +182,7 @@
                     </div>
                 `;
             });
-            resultsContainer.innerHTML = html;
+            resultsView.innerHTML = html;
         }
     </script>
 
