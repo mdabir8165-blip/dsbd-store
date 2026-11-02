@@ -45,35 +45,11 @@
         <span class="mark-read" onclick="markAllRead()">Mark all as read</span>
     </div>
 
-    <div class="notif-list" id="notifList">
-        <!-- ডামি ডাটা (পরে ব্যাকএন্ড থেকে আসবে) -->
-        <div class="notif-item unread" onclick="openNotif(this)">
-            <div class="notif-icon"><span class="material-symbols-outlined">system_update</span></div>
-            <div class="notif-content">
-                <div class="notif-title">App Update Available</div>
-                <div class="notif-desc">A new version of DSBD Protect is available. Update now for the latest features.</div>
-                <div class="notif-time">2 hours ago</div>
-            </div>
-        </div>
-
-        <div class="notif-item unread" onclick="openNotif(this)">
-            <div class="notif-icon"><span class="material-symbols-outlined">reviews</span></div>
-            <div class="notif-content">
-                <div class="notif-title">Review Reply</div>
-                <div class="notif-desc">MD Abir replied to your review on DSBD Protect.</div>
-                <div class="notif-time">5 hours ago</div>
-            </div>
-        </div>
-
-        <div class="notif-item" onclick="openNotif(this)">
-            <div class="notif-icon"><span class="material-symbols-outlined">payment</span></div>
-            <div class="notif-content">
-                <div class="notif-title">Payment Successful</div>
-                <div class="notif-desc">Your developer registration fee (BDT 500) was received successfully.</div>
-                <div class="notif-time">Yesterday</div>
-            </div>
-        </div>
+        <div class="notif-list" id="notifList">
+        <!-- ডাটা এখানে JS দিয়ে লোড হবে -->
     </div>
+
+
 
     <!-- বটম নেভিগেশন -->
     <nav class="bottom-nav">
@@ -83,32 +59,58 @@
         <a href="profile.html" class="nav-item active"><span class="material-symbols-outlined">person</span><span>Profile</span></a>
     </nav>
 
-    <script>
-        // সব নোটিফিকেশন রিড মার্ক করা
+        <script>
+        // 🆕 লোকাল স্টোরেজ থেকে নোটিফিকেশন লোড (ডামি ডাটা ছাড়া)
+        function loadNotifications() {
+            const list = document.getElementById('notifList');
+            
+            // এখানে ভবিষ্যতে লোকাল স্টোরেজ বা ব্যাকএন্ড থেকে ডাটা আসবে
+            // আপাতত কোনো ডাটা নেই, তাই Empty State দেখাবে
+            const notifications = []; // [] এর মানে হলো এখন কোনো নোটিফিকেশন নেই
+
+            if (notifications.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">notifications_off</span>
+                        <h3>No notifications yet</h3>
+                        <p style="margin-top:8px; font-size:14px;">When you get updates, they will appear here.</p>
+                    </div>
+                `;
+                document.querySelector('.mark-read').style.display = 'none'; // ডাটা না থাকলে বাটন লুকিয়ে যাবে
+                return;
+            }
+
+            let html = '';
+            notifications.forEach(notif => {
+                html += `
+                    <div class="notif-item ${notif.unread ? 'unread' : ''}" onclick="openNotif(this, '${notif.id}')">
+                        <div class="notif-icon"><span class="material-symbols-outlined">${notif.icon}</span></div>
+                        <div class="notif-content">
+                            <div class="notif-title">${notif.title}</div>
+                            <div class="notif-desc">${notif.desc}</div>
+                            <div class="notif-time">${notif.time}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        // সব রিড মার্ক করা
         function markAllRead() {
             const unreadItems = document.querySelectorAll('.notif-item.unread');
             unreadItems.forEach(item => item.classList.remove('unread'));
+            // ভবিষ্যতে ব্যাকএন্ডে API কল করে সব রিড মার্ক করা হবে
         }
 
-        // নোটিফিকেশনে ক্লিক করলে রিড হয়ে যাবে
-        function openNotif(el) {
+        // নোটিফিকেশনে ক্লিক
+        function openNotif(el, id) {
             el.classList.remove('unread');
-            // এখানে ভবিষ্যতে নির্দিষ্ট পেজে রিডাইরেক্ট করার লজিক বসবে
+            // ভবিষ্যতে নির্দিষ্ট পেজে রিডাইরেক্ট করবে
         }
-    </script>
 
-    <!-- গ্লোবাল থিম লজিক -->
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
-            if (savedTheme === 'dark') {
-                document.body.classList.add('dark-theme');
-            } else if (savedTheme === 'system') {
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.body.classList.add('dark-theme');
-                }
-            }
-        })();
+        // পেজ লোড হলে কল হবে
+        document.addEventListener('DOMContentLoaded', loadNotifications);
     </script>
 </body>
 </html>
