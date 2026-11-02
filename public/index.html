@@ -150,5 +150,18 @@
 </nav>
 
 <script src="app.js"></script>
+ <script>
+    (function() {
+        const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+        } else if (savedTheme === 'system') {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.body.classList.add('dark-theme');
+            }
+        }
+    })();
+</script>
+
 </body>
 </html>

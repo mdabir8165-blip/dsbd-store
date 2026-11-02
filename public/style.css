@@ -314,7 +314,7 @@ body {
 }
 
 
-/* ===== DARK THEME VARIABLES ===== */
+/* ===== GLOBAL DARK THEME SUPPORT ===== */
 body.dark-theme {
   --primary: #01875f;
   --bg: #121212;
@@ -324,11 +324,22 @@ body.dark-theme {
   --border: #333333;
 }
 
-/* ডার্ক থিমে হেডার, কার্ড, বটম নেভিগেশনের ব্যাকগ্রাউন্ড ঠিক করা */
 body.dark-theme .top-header { background: var(--bg); border-bottom: 1px solid var(--border); }
 body.dark-theme .bottom-nav { background: var(--bg); border-top: 1px solid var(--border); }
 body.dark-theme .search-bar { background: var(--surface); }
 body.dark-theme .app-card:hover { background: var(--surface); }
-body.dark-theme .menu-item, body.dark-theme .card, body.dark-theme .theme-options, body.dark-theme .profile-header { background: var(--surface); }
-body.dark-theme .hero-banner { box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-body.dark-theme .search-placeholder { color: var(--text-muted); }
+body.dark-theme .menu-item, 
+body.dark-theme .card, 
+body.dark-theme .theme-options, 
+body.dark-theme .profile-header,
+body.dark-theme .auth-box,
+body.dark-theme .app-list-item { 
+    background: var(--surface); 
+}
+body.dark-theme .app-detail-card,
+body.dark-theme .details-top-bar {
+    background: var(--bg);
+}
+
+/* ===== GLOBAL THEME SCRIPT ===== */
+/* এই স্ক্রিপ্টটা প্রতিটা পেজে লোড হবে */
