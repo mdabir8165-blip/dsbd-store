@@ -60,7 +60,6 @@ body {
 
 .brand-icon { color: var(--primary); font-size: 28px; }
 
-/* সার্চ বার */
 .search-container {
   flex: 1;
   display: flex;
@@ -271,7 +270,6 @@ body {
   .banner-content h1 { font-size: 24px; }
   .main-content { padding: 16px; }
   
-  /* গ্রিড স্পেসিং */
   .app-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 16px; }
   .app-icon, .app-icon-fallback { width: 72px; height: 72px; border-radius: 18px; font-size: 28px; }
   .app-name { font-size: 12px; }
@@ -279,7 +277,6 @@ body {
   .bottom-nav { gap: 0; justify-content: space-around; }
   .nav-item { padding: 8px; }
 
-  /* ট্রেন্ডিং কার্ডের পারফেক্ট স্পেসিং */
   .horizontal-scroll {
     gap: 12px;
     padding: 8px 16px 16px 16px;
@@ -313,8 +310,7 @@ body {
   }
 }
 
-
-/* ===== GLOBAL DARK THEME SUPPORT ===== */
+/* ===== DARK THEME VARIABLES ===== */
 body.dark-theme {
   --primary: #01875f;
   --bg: #121212;
@@ -328,32 +324,11 @@ body.dark-theme .top-header { background: var(--bg); border-bottom: 1px solid va
 body.dark-theme .bottom-nav { background: var(--bg); border-top: 1px solid var(--border); }
 body.dark-theme .search-bar { background: var(--surface); }
 body.dark-theme .app-card:hover { background: var(--surface); }
-body.dark-theme .menu-item, 
-body.dark-theme .card, 
-body.dark-theme .theme-options, 
-body.dark-theme .profile-header,
-body.dark-theme .auth-box,
-body.dark-theme .app-list-item { 
-    background: var(--surface); 
-}
-body.dark-theme .app-detail-card,
-body.dark-theme .details-top-bar {
-    background: var(--bg);
-}
+body.dark-theme .menu-item, body.dark-theme .card, body.dark-theme .theme-options, body.dark-theme .profile-header { background: var(--surface); }
+body.dark-theme .hero-banner { box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+body.dark-theme .search-placeholder { color: var(--text-muted); }
 
-/* ===== GLOBAL THEME SCRIPT ===== */
-/* এই স্ক্রিপ্টটা প্রতিটা পেজে লোড হবে */
-
-/* ===== DARK MODE TEXT & BACKGROUND FIX (ADDED BELOW) ===== */
-body.dark-theme {
-  --bg: #121212;
-  --text: #e8eaed;
-  --text-muted: #9aa0a6;
-  --surface: #1e1e1e;
-  --border: #333333;
-}
-
-/* সব টেক্সট কালার ফিক্স */
+/* ===== DARK MODE TEXT & BACKGROUND FIX ===== */
 body.dark-theme h1, 
 body.dark-theme h2, 
 body.dark-theme h3, 
@@ -376,7 +351,6 @@ body.dark-theme .app-name {
     color: var(--text-muted) !important;
 }
 
-/* ইনপুট ফিল্ড ফিক্স */
 body.dark-theme input,
 body.dark-theme textarea,
 body.dark-theme select {
@@ -390,7 +364,6 @@ body.dark-theme textarea::placeholder {
     color: var(--text-muted) !important;
 }
 
-/* কার্ড ও ব্যাকগ্রাউন্ড ফিক্স */
 body.dark-theme .top-header, 
 body.dark-theme .bottom-nav, 
 body.dark-theme .main-content,
@@ -415,7 +388,6 @@ body.dark-theme .hero-banner {
     border-color: var(--border) !important;
 }
 
-/* বাটন ফিক্স */
 body.dark-theme .btn-primary,
 body.dark-theme .btn-install {
     background: var(--primary) !important;
@@ -436,40 +408,4 @@ body.dark-theme .edit-avatar-btn {
 
 body.dark-theme .edit-avatar-btn .material-symbols-outlined {
     color: var(--text) !important;
-}
-
-
-/* ===== LAPTOP PROFILE & SETTINGS FIX (CENTERED) ===== */
-@media (min-width: 769px) {
-  .main-content, 
-  .profile-header, 
-  .menu-list,
-  .help-container, 
-  .reviews-container, 
-  .chart-container, 
-  .search-content,
-  .notif-list {
-    max-width: 800px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    width: 100%;
-  }
-
-  .section-title {
-    max-width: 800px !important;
-    margin: 24px auto 8px auto !important;
-    padding-left: 20px !important;
-    text-align: left;
-  }
-  
-  .profile-header {
-    margin-top: 30px !important;
-    border-radius: 20px !important;
-    background: var(--surface) !important;
-  }
-
-  .bottom-nav {
-    justify-content: center;
-    gap: 80px; 
-  }
 }
