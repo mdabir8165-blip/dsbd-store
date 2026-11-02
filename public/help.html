@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Help & Support - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 80px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+        .help-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        .section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin: 24px 0 8px; letter-spacing: 0.5px; }
+        
+        .menu-item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); padding: 16px 20px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+        .menu-item-left { display: flex; align-items: center; gap: 16px; font-weight: 500; color: var(--text); }
+        .menu-item-left .material-symbols-outlined { color: var(--primary); }
+        .menu-item .material-symbols-outlined.arrow { color: var(--text-muted); font-size: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Help & Support</h1>
+    </div>
+
+    <div class="help-container">
+        
+        <div class="section-title">Get Help</div>
+        <div class="menu-item" onclick="alert('FAQ page coming soon!')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">help_center</span> Frequently Asked Questions (FAQ)</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="location.href='mailto:support@dsbdstore.com'">
+            <div class="menu-item-left"><span class="material-symbols-outlined">support_agent</span> Contact Support</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Report system coming soon!')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">report_problem</span> Report a Problem</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+
+        <div class="section-title">Legal & Policies</div>
+        <div class="menu-item" onclick="alert('Privacy Policy page coming soon!')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">privacy_tip</span> Privacy Policy</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Terms of Service coming soon!')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">gavel</span> Terms of Service</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Community Guidelines coming soon!')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">groups</span> Community Guidelines</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item"><span class="material-symbols-outlined">home</span><span>Home</span></a>
+        <a href="top-charts.html" class="nav-item"><span class="material-symbols-outlined">leaderboard</span><span>Top Charts</span></a>
+        <a href="my-apps.html" class="nav-item"><span class="material-symbols-outlined">apps</span><span>My Apps</span></a>
+        <a href="profile.html" class="nav-item"><span class="material-symbols-outlined">person</span><span>Profile</span></a>
+    </nav>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>

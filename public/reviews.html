@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Reviews - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 80px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+        
+        .reviews-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        
+        /* রেটিং সামারি */
+        .rating-summary { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+        .big-rating { font-size: 48px; font-weight: 800; color: var(--text); line-height: 1; }
+        .stars-container { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+        .stars-container .material-symbols-outlined { color: #fbbc04; font-size: 20px; }
+        .rating-count { font-size: 13px; color: var(--text-muted); }
+
+        /* রিভিউ লিখার ফর্ম */
+        .write-review-box { background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 24px; }
+        .write-review-box h3 { font-size: 16px; margin-bottom: 12px; color: var(--text); }
+        .star-input { display: flex; gap: 8px; margin-bottom: 12px; cursor: pointer; }
+        .star-input .material-symbols-outlined { font-size: 28px; color: var(--border); transition: 0.2s; }
+        .star-input .material-symbols-outlined.active { color: #fbbc04; }
+        .write-review-box textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px; background: var(--bg); color: var(--text); outline: none; margin-bottom: 12px; resize: vertical; }
+        .btn-submit { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+        /* রিভিউ লিস্ট */
+        .review-item { margin-bottom: 20px; }
+        .review-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .reviewer-name { font-weight: 600; font-size: 14px; color: var(--text); }
+        .review-date { font-size: 12px; color: var(--text-muted); }
+        .review-stars { display: flex; gap: 2px; margin-bottom: 6px; }
+        .review-stars .material-symbols-outlined { font-size: 14px; color: #fbbc04; }
+        .review-text { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .empty-state .material-symbols-outlined { font-size: 48px; color: var(--border); margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Ratings & Reviews</h1>
+    </div>
+
+    <div class="reviews-container">
+        <!-- রেটিং সামারি -->
+        <div class="rating-summary">
+            <div>
+                <div class="big-rating" id="avgRating">0.0</div>
+                <div class="stars-container" id="avgStars"></div>
+                <div class="rating-count" id="totalReviews">0 reviews</div>
+            </div>
+        </div>
+
+        <!-- রিভিউ লিখার ফর্ম (লগইন থাকলেই দেখাবে) -->
+        <div class="write-review-box" id="writeReviewBox" style="display: none;">
+            <h3>Write a Review</h3>
+            <div class="star-input" id="starInput">
+                <span class="material-symbols-outlined" onclick="setRating(1)">star</span>
+                <span class="material-symbols-outlined" onclick="setRating(2)">star</span>
+                <span class="material-symbols-outlined" onclick="setRating(3)">star</span>
+                <span class="material-symbols-outlined" onclick="setRating(4)">star</span>
+                <span class="material-symbols-outlined" onclick="setRating(5)">star</span>
+            </div>
+            <textarea id="reviewText" rows="3" placeholder="Describe your experience with this app..."></textarea>
+            <button class="btn-submit" onclick="submitReview()">Submit Review</button>
+        </div>
+
+        <!-- রিভিউ লিস্ট -->
+        <div id="reviewList"></div>
+    </div>
+
+    <script>
+        const API_URL = 'https://dsbd-store.onrender.com';
+        const urlParams = new URLSearchParams(window.location.search);
+        const appId = urlParams.get('id');
+        const token = localStorage.getItem('dsbd_token');
+        let currentRating = 0;
+
+        if (!appId) {
+            document.getElementById('reviewList').innerHTML = '<div class="empty-state"><h3>App ID missing</h3></div>';
+        } else {
+            if (token) document.getElementById('writeReviewBox').style.display = 'block';
+            loadReviews();
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('#starInput .material-symbols-outlined');
+            stars.forEach((star, index) => {
+                if (index < rating) star.classList.add('active');
+                else star.classList.remove('active');
+            });
+        }
+
+        function loadReviews() {
+            // এখানে ব্যাকএন্ড থেকে রিভিউ লোড করার API কল হবে (ভবিষ্যতে)
+            // আপাতত ডাটা না থাকায় Empty State দেখাবে
+            const reviews = []; 
+            
+            if (reviews.length === 0) {
+                document.getElementById('reviewList').innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">rate_review</span>
+                        <h3>No reviews yet</h3>
+                        <p style="margin-top:8px; font-size:14px;">Be the first to review this app!</p>
+                    </div>`;
+                document.getElementById('avgRating').innerText = '0.0';
+                document.getElementById('totalReviews').innerText = '0 reviews';
+            }
+        }
+
+        function submitReview() {
+            const text = document.getElementById('reviewText').value;
+            if (currentRating === 0) return alert("Please select a star rating.");
+            if (!text.trim()) return alert("Please write a review.");
+
+            // ব্যাকএন্ডে API কল করে রিভিউ সেভ করার লজিক এখানে বসবে
+            alert("Review submitted successfully! (Backend connection pending)");
+            document.getElementById('reviewText').value = '';
+            setRating(0);
+        }
+    </script>
+
+    <!-- গ্লোবাল থিম লজিক -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>
