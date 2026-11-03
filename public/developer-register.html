@@ -7,62 +7,106 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="style.css" />
     <style>
-        body { padding-bottom: 80px; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        
-        .reg-container { background: var(--surface); width: 100%; max-width: 500px; padding: 40px 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin: 20px; }
+        body { padding-bottom: 20px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+        .form-container { padding: 20px; max-width: 600px; margin: 0 auto; }
         .header-logo { text-align: center; margin-bottom: 24px; }
-        .header-logo .material-symbols-outlined { font-size: 48px; color: var(--primary); }
-        .header-logo h1 { font-size: 24px; font-weight: 800; color: var(--text); margin-top: 12px; }
+        .header-logo .material-symbols-outlined { font-size: 56px; color: var(--primary); }
+        .header-logo h2 { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 12px; }
         .header-logo p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
 
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-        .form-group input { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: var(--bg); color: var(--text); }
-        .form-group input:focus { border-color: var(--primary); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: var(--surface); color: var(--text); font-family: inherit; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        
+        .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .row-grid { grid-template-columns: 1fr; gap: 0; } }
 
         .fee-box { background: rgba(1, 135, 95, 0.1); border: 1px solid var(--primary); padding: 16px; border-radius: 12px; margin: 24px 0; display: flex; justify-content: space-between; align-items: center; }
         .fee-title { font-size: 14px; font-weight: 600; color: var(--text); }
         .fee-amount { font-size: 20px; font-weight: 800; color: var(--primary); }
 
+        .agreement-box { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 24px; }
+        .agreement-box input { margin-top: 4px; accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; }
+        .agreement-box label { font-size: 13px; color: var(--text-muted); line-height: 1.5; cursor: pointer; }
+
         .btn { width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.2s; }
         .btn:disabled { background: var(--border); cursor: not-allowed; }
-        
-        .back-link { display: block; text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); text-decoration: none; }
     </style>
 </head>
 <body>
 
-    <div class="reg-container">
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Developer Registration</h1>
+    </div>
+
+    <div class="form-container">
         <div class="header-logo">
             <span class="material-symbols-outlined">code</span>
-            <h1>Developer Console</h1>
-            <p>Register as a developer to publish your apps on DSBD Store.</p>
+            <h2>Developer Console</h2>
+            <p>Provide accurate information for verification.</p>
         </div>
 
         <form id="devRegForm" onsubmit="handleRegister(event)">
             <div class="form-group">
-                <label>Developer Name</label>
-                <input type="text" id="devName" placeholder="Your Name or Company" required />
+                <label>Legal Full Name *</label>
+                <input type="text" id="devName" placeholder="Your official name" required />
             </div>
+            
             <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="devEmail" placeholder="you@example.com" required />
+                <label>Company/Developer Name *</label>
+                <input type="text" id="companyName" placeholder="e.g. DSBD Studio" required />
             </div>
 
-            <!-- ফি সেকশন (অ্যাডমিন প্যানেল থেকে এটি কন্ট্রোল হবে) -->
+            <div class="row-grid">
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" id="devEmail" placeholder="you@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" id="devPhone" placeholder="+880 1XXX-XXXXXX" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address *</label>
+                <textarea id="devAddress" rows="2" placeholder="Street, City, Country" required></textarea>
+            </div>
+
+            <div class="row-grid">
+                <div class="form-group">
+                    <label>National ID / Passport No *</label>
+                    <input type="text" id="devNid" placeholder="ID Number" required />
+                </div>
+                <div class="form-group">
+                    <label>Payment Method (Bkash/Nagad) *</label>
+                    <input type="text" id="devPayment" placeholder="Account Number" required />
+                </div>
+            </div>
+
+            <!-- ফি সেকশন -->
             <div class="fee-box">
                 <div class="fee-title">One-time Registration Fee</div>
                 <div class="fee-amount" id="feeAmount">BDT 500</div>
             </div>
 
-            <button type="submit" class="btn" id="regBtn">Pay & Register</button>
-        </form>
+            <!-- চুক্তি -->
+            <div class="agreement-box">
+                <input type="checkbox" id="devAgreement" required />
+                <label for="devAgreement">I agree to the <a href="#" style="color: var(--primary);">Developer Agreement</a> and confirm that all provided information is accurate.</label>
+            </div>
 
-        <a href="profile.html" class="back-link">← Back to Profile</a>
+            <button type="submit" class="btn" id="regBtn">Pay & Submit for Review</button>
+        </form>
     </div>
 
     <script>
-        const API_URL = 'https://dsbd-store.onrender.com';
         const token = localStorage.getItem('dsbd_token');
         const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
 
@@ -73,22 +117,28 @@
         function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
-            const devName = document.getElementById('devName').value;
-            const devEmail = document.getElementById('devEmail').value;
-
+            
             btn.innerText = "Processing Payment...";
             btn.disabled = true;
 
-            // পেমেন্ট গেটওয়ে এবং ডেভেলপার অ্যাকাউন্ট আপগ্রেডের ব্যাকএন্ড লজিক
-            // আপাতত সাকসেস মেসেজ দেখাবে
+            // ব্যাকএন্ডে ফর্ম ডাটা পাঠানোর লজিক এখানে বসবে
             setTimeout(() => {
-                alert("Registration request submitted! Backend payment integration is pending.");
-                // এখানে ভবিষ্যতে API কল হবে: fetch(`${API_URL}/api/auth/upgrade-developer`, ...)
-                btn.innerText = "Pay & Register";
-                btn.disabled = false;
+                alert("Registration submitted successfully! Your account is now pending admin verification.");
+                // ডেমো হিসেবে লোকাল স্টোরেজে রোল আপডেট (পরে ব্যাকএন্ড থেকে আসবে)
+                user.role = 'developer'; 
+                localStorage.setItem('dsbd_user', JSON.stringify(user));
+                
                 window.location.href = 'profile.html';
             }, 2000);
         }
+    </script>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
     </script>
 </body>
 </html>
