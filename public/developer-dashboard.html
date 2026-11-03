@@ -10,79 +10,101 @@
         body { padding-bottom: 80px; background: var(--bg); }
         
         /* ড্যাশবোর্ড হেডার */
-        .dash-header { background: var(--surface); padding: 24px 20px; border-bottom: 1px solid var(--border); }
-        .dash-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
-        .dash-sub { font-size: 14px; color: var(--text-muted); }
+        .dev-header { background: var(--surface); padding: 24px 20px; border-bottom: 1px solid var(--border); border-radius: 0 0 24px 24px; }
+        .dev-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .dev-avatar { width: 60px; height: 60px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .dev-info h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+        .dev-info p { font-size: 13px; color: var(--text-muted); }
+        .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(1, 135, 95, 0.1); color: var(--primary); padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-top: 4px; }
         
-        .main-container { padding: 20px; max-width: 800px; margin: 0 auto; }
-
         /* স্ট্যাটস গ্রিড */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
-        .stat-card { background: var(--surface); padding: 16px; border-radius: 16px; border: 1px solid var(--border); text-align: center; }
-        .stat-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
-        .stat-value { font-size: 24px; font-weight: 800; color: var(--text); }
-        .stat-value.pending { color: #f59e0b; }
-        .stat-value.approved { color: #10b981; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat-card { background: var(--bg); padding: 16px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+        .stat-value { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+        .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+
+        /* কুইক অ্যাকশন */
+        .dashboard-content { padding: 20px; max-width: 800px; margin: 0 auto; }
+        .section-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 12px; }
+        
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .action-card { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); padding: 20px; border-radius: 16px; cursor: pointer; text-align: center; border: 1px solid var(--border); }
+        .action-card .material-symbols-outlined { font-size: 32px; color: var(--primary); margin-bottom: 8px; }
+        .action-card span { font-size: 13px; font-weight: 600; color: var(--text); }
 
         /* অ্যাপ লিস্ট */
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .section-title { font-size: 18px; font-weight: 700; color: var(--text); }
-        .btn-add { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-
         .app-list-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
-        .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg); }
-        .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .app-icon { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+        .app-icon-fallback { width: 48px; height: 48px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
         .app-info { flex: 1; }
-        .app-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-        .app-meta { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-        .badge-approved { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-        .badge-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
-        .badge-rejected { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .app-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .app-status { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        .status-approved { background: #10b981; }
+        .status-pending { background: #f59e0b; }
+        .status-rejected { background: #ef4444; }
 
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); background: var(--surface); border-radius: 16px; border: 1px dashed var(--border); }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
         .empty-state .material-symbols-outlined { font-size: 48px; color: var(--border); margin-bottom: 12px; }
     </style>
 </head>
 <body>
 
-    <div class="dash-header">
-        <div class="dash-title">Developer Dashboard</div>
-        <div class="dash-sub">Manage your apps and track performance</div>
-    </div>
-
-    <div class="main-container">
+    <!-- হেডার -->
+    <div class="dev-header">
+        <div class="dev-profile">
+            <div class="dev-avatar" id="devInitial">D</div>
+            <div class="dev-info">
+                <h2 id="devName">Loading...</h2>
+                <p id="devEmail">Loading...</p>
+                <div class="verified-badge">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">verified</span> Verified Developer
+                </div>
+            </div>
+        </div>
+        
         <!-- স্ট্যাটস -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-title">Total Apps</div>
                 <div class="stat-value" id="totalApps">0</div>
+                <div class="stat-label">Total Apps</div>
             </div>
             <div class="stat-card">
-                <div class="stat-title">Pending</div>
-                <div class="stat-value pending" id="pendingApps">0</div>
+                <div class="stat-value" id="totalDownloads">0</div>
+                <div class="stat-label">Downloads</div>
             </div>
             <div class="stat-card">
-                <div class="stat-title">Approved</div>
-                <div class="stat-value approved" id="approvedApps">0</div>
+                <div class="stat-value" style="color: #f59e0b;" id="pendingApps">0</div>
+                <div class="stat-label">Pending</div>
             </div>
-        </div>
-
-        <!-- অ্যাপ লিস্ট -->
-        <div class="section-header">
-            <div class="section-title">My Apps</div>
-            <button class="btn-add" onclick="location.href='developer-upload.html'">
-                <span class="material-symbols-outlined" style="font-size:18px;">add</span> New App
-            </button>
-        </div>
-        
-        <div id="myAppsList">
-            <p style="text-align:center; padding: 20px; color: var(--text-muted);">Loading...</p>
         </div>
     </div>
 
+    <!-- মূল কন্টেন্ট -->
+    <div class="dashboard-content">
+        
+        <!-- কুইক অ্যাকশন -->
+        <div class="section-title">Quick Actions</div>
+        <div class="action-grid">
+            <div class="action-card" onclick="location.href='developer-upload.html'">
+                <span class="material-symbols-outlined">add_box</span>
+                <span>Upload New App</span>
+            </div>
+            <div class="action-card" onclick="location.href='profile.html'">
+                <span class="material-symbols-outlined">person</span>
+                <span>Account Settings</span>
+            </div>
+        </div>
+
+        <!-- আমার অ্যাপস -->
+        <div class="section-title">My Applications</div>
+        <div id="myAppsList">
+            <p style="text-align:center; color: var(--text-muted); padding: 20px;">Loading apps...</p>
+        </div>
+    </div>
+
+    <!-- বটম নেভিগেশন (শুধু ডেভেলপারের জন্য) -->
     <nav class="bottom-nav">
-        <a href="index.html" class="nav-item"><span class="material-symbols-outlined">home</span><span>Home</span></a>
         <a href="developer-dashboard.html" class="nav-item active"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
         <a href="developer-upload.html" class="nav-item"><span class="material-symbols-outlined">cloud_upload</span><span>Upload</span></a>
         <a href="profile.html" class="nav-item"><span class="material-symbols-outlined">person</span><span>Profile</span></a>
@@ -93,38 +115,43 @@
         const token = localStorage.getItem('dsbd_token');
         const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
 
-        // ডেভেলপার না হলে প্রোফাইলে পাঠিয়ে দেবে
-        if (!token || !user._id || user.role !== 'developer') {
-            alert("Access Denied. Developer account required.");
+        if (!token || !user._id) {
+            window.location.href = 'login.html';
+        } else if (user.role === 'user') {
+            alert("Access Denied: You are not a verified developer.");
             window.location.href = 'profile.html';
         } else {
-            loadMyApps();
+            // প্রোফাইল লোড
+            document.getElementById('devName').innerText = user.name || 'Developer';
+            document.getElementById('devEmail').innerText = user.email || 'No email';
+            document.getElementById('devInitial').innerText = (user.name || 'D').charAt(0).toUpperCase();
+            
+            loadDeveloperApps();
         }
 
-        async function loadMyApps() {
+        async function loadDeveloperApps() {
             try {
                 const res = await fetch(`${API_URL}/api/apps/developer/my-apps`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                
-                if (!res.ok) throw new Error("Failed to fetch");
-                
                 const data = await res.json();
                 const apps = data.apps || [];
-                
-                // স্ট্যাটস আপডেট
-                document.getElementById('totalApps').innerText = apps.length;
-                document.getElementById('pendingApps').innerText = apps.filter(a => a.status === 'pending').length;
-                document.getElementById('approvedApps').innerText = apps.filter(a => a.status === 'approved').length;
 
+                // স্ট্যাটস ক্যালকুলেট
+                document.getElementById('totalApps').innerText = apps.length;
+                const totalDownloads = apps.reduce((sum, app) => sum + (app.downloadsCount || 0), 0);
+                document.getElementById('totalDownloads').innerText = totalDownloads;
+                const pending = apps.filter(a => a.status === 'pending').length;
+                document.getElementById('pendingApps').innerText = pending;
+
+                // অ্যাপ লিস্ট রেন্ডার
                 const list = document.getElementById('myAppsList');
-                
                 if (apps.length === 0) {
                     list.innerHTML = `
                         <div class="empty-state">
                             <span class="material-symbols-outlined">apps</span>
-                            <h3>No apps yet</h3>
-                            <p style="margin-top:8px; font-size:14px;">Upload your first app to get started.</p>
+                            <h3>No apps uploaded yet</h3>
+                            <p style="margin-top:8px; font-size:14px;">Click "Upload New App" to publish your first app.</p>
                         </div>`;
                     return;
                 }
@@ -134,9 +161,10 @@
                     const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
                     const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
                     
-                    let badgeClass = 'badge-pending';
-                    if (app.status === 'approved') badgeClass = 'badge-approved';
-                    if (app.status === 'rejected') badgeClass = 'badge-rejected';
+                    let statusText = 'Pending Review';
+                    let statusClass = 'status-pending';
+                    if (app.status === 'approved') { statusText = 'Published'; statusClass = 'status-approved'; }
+                    else if (app.status === 'rejected') { statusText = 'Rejected'; statusClass = 'status-rejected'; }
 
                     html += `
                         <div class="app-list-item">
@@ -144,18 +172,17 @@
                             <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
                             <div class="app-info">
                                 <div class="app-name">${app.name}</div>
-                                <div class="app-meta">
-                                    <span class="badge ${badgeClass}">${app.status}</span>
-                                    <span>v${app.version || '1.0'}</span>
-                                </div>
+                                <div class="app-status"><span class="status-dot ${statusClass}"></span> ${statusText}</div>
                             </div>
+                            <span class="material-symbols-outlined" style="color: var(--text-muted); cursor: pointer;">edit</span>
                         </div>
                     `;
                 });
                 list.innerHTML = html;
 
-            } catch (error) {
-                document.getElementById('myAppsList').innerHTML = `<p style="text-align:center; color:#ef4444;">Failed to load apps.</p>`;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('myAppsList').innerHTML = '<p style="text-align:center; color: #ef4444;">Failed to load apps.</p>';
             }
         }
     </script>
