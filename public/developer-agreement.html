@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Developer Agreement - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 40px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+        .content-container { padding: 24px; max-width: 800px; margin: 0 auto; }
+        h2 { font-size: 18px; font-weight: 700; color: var(--text); margin: 24px 0 12px; }
+        p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px; }
+        ul { padding-left: 20px; margin-bottom: 16px; }
+        li { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Developer Agreement</h1>
+    </div>
+
+    <div class="content-container">
+        <p><strong>Last Updated:</strong> October 2023</p>
+        <p>Welcome to the DSBD Developer Console. By registering as a developer and publishing applications on DSBD Store, you agree to the following terms and conditions. Please read them carefully.</p>
+
+        <h2>1. Developer Obligations</h2>
+        <ul>
+            <li>You must provide accurate and complete legal information during registration.</li>
+            <li>You are solely responsible for the content, security, and functionality of the apps you upload.</li>
+            <li>You must not upload malware, spyware, or any malicious code.</li>
+            <li>You must not violate any copyright, trademark, or intellectual property rights.</li>
+        </ul>
+
+        <h2>2. App Review Process</h2>
+        <p>All applications submitted to DSBD Store are subject to a manual review process. We reserve the right to reject or remove any app that violates our policies without prior notice.</p>
+
+        <h2>3. Registration Fee</h2>
+        <p>The one-time developer registration fee (currently BDT 500) is non-refundable. This fee covers account verification and platform maintenance.</p>
+
+        <h2>4. Data & Privacy</h2>
+        <p>You agree to provide a clear privacy policy for your apps. DSBD Store is not responsible for how your apps collect or use user data.</p>
+
+        <h2>5. Account Suspension</h2>
+        <p>We reserve the right to suspend or permanently ban any developer account if found violating the terms of service, engaging in fraudulent activities, or distributing harmful apps.</p>
+
+        <h2>6. Revenue & Payments</h2>
+        <p>If your app includes in-app purchases or ads, you are responsible for complying with local tax laws and payment gateway regulations.</p>
+
+        <p style="margin-top: 32px;">By checking the agreement box on the registration page, you acknowledge that you have read, understood, and agreed to these terms.</p>
+    </div>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>
