@@ -183,18 +183,21 @@
                 document.getElementById('avatarInitial').innerText = (user.name || 'U').charAt(0).toUpperCase();
             }
 
-            // loadProfile() ফাংশনের ভেতরে সবার শেষে যোগ করো:
+          // 🆕 রোল চেক করে ডেভেলপার প্যানেল দেখানো
 if (user.role === 'developer') {
     // "My Activity" সেকশনটাকে ডেভেলপারদের জন্য বদলে দাও
-    document.querySelector('.section-title').innerText = "Developer Panel";
+    document.querySelector('.section-title').innerText = "DEVELOPER PANEL";
     const activityMenus = document.querySelector('.menu-list');
+    
+    // চেক করা হচ্ছে ইউজার ভেরিফাইড কিনা (তোমার ডেমো লজিক অনুযায়ী)
+    // আপাতত যেহেতু এডমিন এপ্রুভালের অপেক্ষায়, তাই আমরা অ্যালার্ট দেবো
     activityMenus.innerHTML = `
-        <div class="menu-item" onclick="location.href='developer-dashboard.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">dashboard</span> Developer Dashboard</div>
+        <div class="menu-item" onclick="alert('Your developer account is pending Admin approval. Please wait.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">dashboard</span> Developer Dashboard (Pending)</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
-        <div class="menu-item" onclick="location.href='developer-my-apps.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">apps</span> Manage My Apps</div>
+        <div class="menu-item" onclick="alert('Your developer account is pending Admin approval. Please wait.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">apps</span> Manage My Apps (Pending)</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
     `;
