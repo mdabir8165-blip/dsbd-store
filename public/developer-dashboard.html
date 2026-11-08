@@ -9,30 +9,29 @@
     <style>
         body { padding-bottom: 80px; background: var(--bg); }
         
-        /* ড্যাশবোর্ড হেডার */
         .dev-header { background: var(--surface); padding: 24px 20px; border-bottom: 1px solid var(--border); border-radius: 0 0 24px 24px; }
         .dev-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
         .dev-avatar { width: 60px; height: 60px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
         .dev-info h2 { font-size: 20px; font-weight: 700; color: var(--text); }
         .dev-info p { font-size: 13px; color: var(--text-muted); }
-        .verified-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(1, 135, 95, 0.1); color: var(--primary); padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-top: 4px; }
         
-        /* স্ট্যাটস গ্রিড */
+        /* ভেরিফাইড ব্যাজ (শুধু ভেরিফাইড হলে দেখাবে) */
+        .verified-badge { display: none; align-items: center; gap: 4px; background: rgba(1, 135, 95, 0.1); color: var(--primary); padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-top: 4px; }
+        .pending-badge { display: none; align-items: center; gap: 4px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-top: 4px; }
+
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .stat-card { background: var(--bg); padding: 16px; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
         .stat-value { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
         .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
 
-        /* কুইক অ্যাকশন */
         .dashboard-content { padding: 20px; max-width: 800px; margin: 0 auto; }
         .section-title { font-size: 16px; font-weight: 700; color: var(--text); margin: 24px 0 12px; }
         
-        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
         .action-card { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); padding: 20px; border-radius: 16px; cursor: pointer; text-align: center; border: 1px solid var(--border); }
         .action-card .material-symbols-outlined { font-size: 32px; color: var(--primary); margin-bottom: 8px; }
         .action-card span { font-size: 13px; font-weight: 600; color: var(--text); }
 
-        /* অ্যাপ লিস্ট */
         .app-list-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
         .app-icon { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--bg); }
         .app-icon-fallback { width: 48px; height: 48px; border-radius: 10px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; }
@@ -43,6 +42,10 @@
         .status-approved { background: #10b981; }
         .status-pending { background: #f59e0b; }
         .status-rejected { background: #ef4444; }
+        
+        .app-actions { display: flex; gap: 8px; }
+        .btn-icon { background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .btn-icon:hover { color: #ef4444; border-color: #ef4444; }
 
         .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
         .empty-state .material-symbols-outlined { font-size: 48px; color: var(--border); margin-bottom: 12px; }
@@ -50,20 +53,22 @@
 </head>
 <body>
 
-    <!-- হেডার -->
     <div class="dev-header">
         <div class="dev-profile">
             <div class="dev-avatar" id="devInitial">D</div>
             <div class="dev-info">
                 <h2 id="devName">Loading...</h2>
                 <p id="devEmail">Loading...</p>
-                <div class="verified-badge">
+                <!-- ভেরিফাইড স্ট্যাটাস (JS দিয়ে কন্ট্রোল হবে) -->
+                <div class="verified-badge" id="verifiedBadge">
                     <span class="material-symbols-outlined" style="font-size: 14px;">verified</span> Verified Developer
+                </div>
+                <div class="pending-badge" id="pendingBadge">
+                    <span class="material-symbols-outlined" style="font-size: 14px;">pending</span> Verification Pending
                 </div>
             </div>
         </div>
         
-        <!-- স্ট্যাটস -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-value" id="totalApps">0</div>
@@ -80,30 +85,27 @@
         </div>
     </div>
 
-    <!-- মূল কন্টেন্ট -->
     <div class="dashboard-content">
         
-        <!-- কুইক অ্যাকশন -->
         <div class="section-title">Quick Actions</div>
         <div class="action-grid">
             <div class="action-card" onclick="location.href='developer-upload.html'">
                 <span class="material-symbols-outlined">add_box</span>
                 <span>Upload New App</span>
             </div>
-            <div class="action-card" onclick="location.href='profile.html'">
-                <span class="material-symbols-outlined">person</span>
-                <span>Account Settings</span>
+            <!-- 🆕 অ্যাড রিকোয়েস্ট বাটন -->
+            <div class="action-card" onclick="requestAd()">
+                <span class="material-symbols-outlined">campaign</span>
+                <span>Request Ad Space</span>
             </div>
         </div>
 
-        <!-- আমার অ্যাপস -->
         <div class="section-title">My Applications</div>
         <div id="myAppsList">
             <p style="text-align:center; color: var(--text-muted); padding: 20px;">Loading apps...</p>
         </div>
     </div>
 
-    <!-- বটম নেভিগেশন (শুধু ডেভেলপারের জন্য) -->
     <nav class="bottom-nav">
         <a href="developer-dashboard.html" class="nav-item active"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
         <a href="developer-upload.html" class="nav-item"><span class="material-symbols-outlined">cloud_upload</span><span>Upload</span></a>
@@ -118,15 +120,32 @@
         if (!token || !user._id) {
             window.location.href = 'login.html';
         } else if (user.role === 'user') {
-            alert("Access Denied: You are not a verified developer.");
+            alert("Access Denied: You are not a developer.");
             window.location.href = 'profile.html';
         } else {
-            // প্রোফাইল লোড
             document.getElementById('devName').innerText = user.name || 'Developer';
             document.getElementById('devEmail').innerText = user.email || 'No email';
             document.getElementById('devInitial').innerText = (user.name || 'D').charAt(0).toUpperCase();
             
+            // 🆕 ভেরিফিকেশন চেক (টেস্টের জন্য ডেমো লজিক, পরে ব্যাকএন্ড থেকে আসবে)
+            // এখানে আমরা চেক করছি ইউজার ভেরিফাইড কিনা
+            if (user.isVerified === true) {
+                document.getElementById('verifiedBadge').style.display = 'inline-flex';
+            } else {
+                document.getElementById('pendingBadge').style.display = 'inline-flex';
+            }
+            
             loadDeveloperApps();
+        }
+
+        // 🆕 অ্যাড রিকোয়েস্ট ফাংশন
+        function requestAd() {
+            if (user.isVerified !== true) {
+                alert("Your account is not verified yet. Please wait for Admin approval to request ads.");
+                return;
+            }
+            // এখানে ভবিষ্যতে ব্যাকএন্ডে অ্যাড রিকোয়েস্ট পাঠানোর API কল হবে
+            alert("Ad Request feature will be available after backend integration.");
         }
 
         async function loadDeveloperApps() {
@@ -137,14 +156,12 @@
                 const data = await res.json();
                 const apps = data.apps || [];
 
-                // স্ট্যাটস ক্যালকুলেট
                 document.getElementById('totalApps').innerText = apps.length;
                 const totalDownloads = apps.reduce((sum, app) => sum + (app.downloadsCount || 0), 0);
                 document.getElementById('totalDownloads').innerText = totalDownloads;
                 const pending = apps.filter(a => a.status === 'pending').length;
                 document.getElementById('pendingApps').innerText = pending;
 
-                // অ্যাপ লিস্ট রেন্ডার
                 const list = document.getElementById('myAppsList');
                 if (apps.length === 0) {
                     list.innerHTML = `
@@ -174,7 +191,12 @@
                                 <div class="app-name">${app.name}</div>
                                 <div class="app-status"><span class="status-dot ${statusClass}"></span> ${statusText}</div>
                             </div>
-                            <span class="material-symbols-outlined" style="color: var(--text-muted); cursor: pointer;">edit</span>
+                            <!-- 🆕 ডিলিট বাটন -->
+                            <div class="app-actions">
+                                <button class="btn-icon" onclick="deleteApp('${app._id}')">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                                </button>
+                            </div>
                         </div>
                     `;
                 });
@@ -185,9 +207,18 @@
                 document.getElementById('myAppsList').innerHTML = '<p style="text-align:center; color: #ef4444;">Failed to load apps.</p>';
             }
         }
+
+        // 🆕 অ্যাপ ডিলিট করার ফাংশন
+        function deleteApp(id) {
+            if (confirm("Are you sure you want to delete this app permanently?")) {
+                // এখানে ভবিষ্যতে ব্যাকএন্ডে DELETE API কল হবে
+                alert("App deleted successfully! (Backend API pending)");
+                // ডেমো হিসেবে UI থেকে সরিয়ে দিচ্ছি
+                event.target.closest('.app-list-item').remove();
+            }
+        }
     </script>
 
-    <!-- গ্লোবাল থিম লজিক -->
     <script>
         (function() {
             const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
