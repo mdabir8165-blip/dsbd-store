@@ -114,23 +114,43 @@
             window.location.href = 'login.html';
         }
 
-        function handleRegister(e) {
+                function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
             
-            btn.innerText = "Processing Payment...";
+            btn.innerText = "Processing...";
             btn.disabled = true;
 
-            // ব্যাকএন্ডে ফর্ম ডাটা পাঠানোর লজিক এখানে বসবে
-            setTimeout(() => {
-                alert("Registration submitted successfully! Your account is now pending admin verification.");
-                // ডেমো হিসেবে লোকাল স্টোরেজে রোল আপডেট (পরে ব্যাকএন্ড থেকে আসবে)
-                user.role = 'developer'; 
-                localStorage.setItem('dsbd_user', JSON.stringify(user));
-                
-                window.location.href = 'profile.html';
-            }, 2000);
+            // 🆕 ব্যাকএন্ডে API কল করে রোল আপডেট
+            fetch(`${API_URL}/api/auth/upgrade-developer`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // লোকাল স্টোরেজেও রোল আপডেট
+                    user.role = 'developer';
+                    user.isVerified = false;
+                    localStorage.setItem('dsbd_user', JSON.stringify(user));
+                    
+                    alert("Registration submitted successfully! Pending admin verification.");
+                    window.location.href = 'developer-dashboard.html';
+                } else {
+                    alert(data.message || "Failed to register.");
+                    btn.innerText = "Pay & Submit for Review";
+                    btn.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert("Server error. Please try again.");
+                btn.innerText = "Pay & Submit for Review";
+                btn.disabled = false;
+            });
         }
+           
+       
+        
     </script>
 
     <script>

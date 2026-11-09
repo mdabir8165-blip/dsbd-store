@@ -225,4 +225,21 @@ router.post('/update-pin', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 ইউজারকে ডেভেলপার হিসেবে আপগ্রেড করা
+router.post('/upgrade-developer', auth, async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+        
+        user.role = 'developer'; // ডাটাবেসে রোল চেঞ্জ
+        user.isVerified = false; // এডমিন অ্যাপ্রুভালের অপেক্ষায়
+        await user.save();
+        
+        res.json({ success: true, message: 'Account upgraded to developer successfully!' });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 module.exports = router;

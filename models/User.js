@@ -11,7 +11,8 @@ const userSchema = new mongoose.Schema({
      securityPin: { type: String, default: null }, // ৮ ডিজিটের পিন সেভ হবে
     isPinSet: { type: Boolean, default: false }, // পিন সেট করা আছে কিনা
     resetOtpExpiry: { type: Date, default: null },
-    createdAt: { type: Date, default: Date.now }
+    createdAt: { type: Date, default: Date.now },
+    isVerified: { type: Boolean, default: false }
 });
 
 userSchema.pre('save', async function () {
