@@ -107,29 +107,29 @@
     </div>
 
     <script>
+               const API_URL = 'https://dsbd-store.onrender.com'; // 🆕 নিশ্চিত করা হলো
         const token = localStorage.getItem('dsbd_token');
         const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
 
-        if (!token || !user._id) {
-            window.location.href = 'login.html';
-        }
-
-                function handleRegister(e) {
+        function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
             
             btn.innerText = "Processing...";
             btn.disabled = true;
 
-            // 🆕 ব্যাকএন্ডে API কল করে রোল আপডেট
+            // 🆕 আসল API কল
             fetch(`${API_URL}/api/auth/upgrade-developer`, {
                 method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: { 
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    // লোকাল স্টোরেজেও রোল আপডেট
+                    // লোকাল স্টোরেজে রোল আপডেট
                     user.role = 'developer';
                     user.isVerified = false;
                     localStorage.setItem('dsbd_user', JSON.stringify(user));
@@ -142,7 +142,8 @@
                     btn.disabled = false;
                 }
             })
-            .catch(() => {
+            .catch((err) => {
+                console.error(err);
                 alert("Server error. Please try again.");
                 btn.innerText = "Pay & Submit for Review";
                 btn.disabled = false;
