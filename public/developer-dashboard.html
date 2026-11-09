@@ -160,6 +160,18 @@
             } else {
                 document.getElementById('pendingBadge').style.display = 'inline-flex';
             }
+
+                        // 🆕 ভেরিফাই না হলে আপলোড এবং অ্যাড রিকোয়েস্ট বন্ধ
+            if (user.isVerified !== true) {
+                document.querySelectorAll('.action-card').forEach(card => {
+                    if(card.innerText.includes('Upload') || card.innerText.includes('Ad')) {
+                        card.onclick = function(e) {
+                            e.preventDefault();
+                            alert("Your account is pending admin verification. You cannot upload apps or request ads yet.");
+                        };
+                    }
+                });
+            }
             
             loadDeveloperApps();
         }
