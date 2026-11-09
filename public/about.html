@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>About Us - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 40px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+        .content-container { padding: 24px; max-width: 800px; margin: 0 auto; text-align: center; }
+        .brand-logo { margin: 40px 0 24px; }
+        .brand-logo .material-symbols-outlined { font-size: 64px; color: var(--primary); }
+        .brand-logo h1 { font-size: 28px; font-weight: 800; color: var(--text); margin-top: 12px; }
+        .brand-logo p { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+        
+        .about-text { text-align: left; margin-top: 32px; }
+        .about-text h2 { font-size: 18px; font-weight: 700; color: var(--text); margin: 24px 0 12px; }
+        .about-text p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+        
+        .footer-text { margin-top: 40px; font-size: 13px; color: var(--text-muted); text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">About Us</h1>
+    </div>
+
+    <div class="content-container">
+        <div class="brand-logo">
+            <span class="material-symbols-outlined">storefront</span>
+            <h1>DSBD Store</h1>
+            <p>Your Secure Android App Market</p>
+        </div>
+
+                <div class="about-text" style="background: var(--surface); padding: 20px; border-radius: 12px; border-left: 4px solid var(--primary); margin-bottom: 24px;">
+            <p style="font-weight: 600; color: var(--text); font-style: italic;">
+                "হে যুবক, তুমি মসজিদকে ভুলে যেতে পারো... কিন্তু মসজিদ কখনো তোমাকে ভুলবে না! আজ তোমার সময়, তুমি মসজিদে যাও না... কিন্তু যেদিন মসজিদের সময় হবে, সেদিন মসজিদের খাটিয়া তোমার বাড়ির উঠানে যেতে এক বিন্দুও দেরি করবে না!"
+            </p>
+            <p style="font-weight: 600; color: var(--text); font-style: italic; margin-top: 12px;">
+                "O young man, you may forget the mosque... but the mosque will never forget you! Today is your time, you may not go to the mosque... but the day the mosque's time comes, the mosque's bed will not delay a single moment to come to your courtyard!"
+            </p>
+        </div>
+
+        <div class="about-text">
+            <h2>Our Mission</h2>
+            <p>DSBD Store was created with a single goal: to provide a safe, fast, and reliable platform for Android users to discover and download applications. We believe that app discovery should not compromise your privacy or security.</p>
+
+            <h2>What We Offer</h2>
+            <p>We host a curated selection of applications, ranging from productivity tools to games. Every app submitted to our store goes through a verification process to ensure it meets our community guidelines and security standards.</p>
+
+            <h2>For Developers</h2>
+            <p>DSBD Store empowers developers with a dedicated Developer Console. Here, creators can upload their apps, track analytics, and manage their presence in the store seamlessly.</p>
+
+            <h2>Security First</h2>
+            <p>We prioritize the safety of our users. Our platform includes features like auto-malware scanning and transparent privacy settings to give you complete control over your data.</p>
+        </div>
+
+        <div class="footer-text">
+            <p>&copy; 2024 DSBD Store. All rights reserved.</p>
+            <p>Founder: MD Abir</p>
+        </div>
+    </div>
+
+    <!-- গ্লোবাল থিম লজিক -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>
