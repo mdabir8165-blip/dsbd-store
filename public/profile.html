@@ -100,12 +100,14 @@
         </div>
     </div>
 
-        <!-- 🆕 Become a Developer Section -->
-    <div class="section-title" id="devSectionTitle" style="display: none;">Developer</div>
-    <div class="menu-list" id="devMenuList" style="display: none;">
-        <div class="menu-item" onclick="location.href='developer-register.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">code</span> Become a Developer</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
+      <!-- 🆕 Become a Developer Section -->
+    <div id="becomeDevSection" style="display: none;">
+        <div class="section-title">Developer Zone</div>
+        <div class="menu-list">
+            <div class="menu-item" onclick="location.href='developer-register.html'">
+                <div class="menu-item-left"><span class="material-symbols-outlined">code</span> Become a Developer</div>
+                <span class="material-symbols-outlined arrow">chevron_right</span>
+            </div>
         </div>
     </div>
 
@@ -170,7 +172,7 @@
             loadProfile();
         }
           
-                function loadProfile() {
+           function loadProfile() {
             document.getElementById('userName').innerText = user.name || 'User';
             document.getElementById('userEmail').innerText = user.email || 'No email';
             
@@ -183,14 +185,15 @@
                 document.getElementById('avatarInitial').innerText = (user.name || 'U').charAt(0).toUpperCase();
             }
 
-            // 🆕 রোল চেক করে সরাসরি ড্যাশবোর্ডে পাঠানো
-            if (user.role === 'admin') {
-                window.location.replace('admin-panel.html');
+            // 🆕 রোল চেক লজিক (বাটন শো করা এবং রিডাইরেক্ট করা)
+            if (user.role === 'user') {
+                // সাধারণ ইউজার হলে বাটন দেখাবে
+                document.getElementById('becomeDevSection').style.display = 'block';
             } else if (user.role === 'developer') {
+                // ডেভেলপার হলে সরাসরি ড্যাশবোর্ডে পাঠাবে
                 window.location.replace('developer-dashboard.html');
             }
         }
-
 
         // অ্যাভাটার আপলোড
         function uploadAvatar(event) {
