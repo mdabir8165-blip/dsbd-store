@@ -409,3 +409,14 @@ body.dark-theme .edit-avatar-btn {
 body.dark-theme .edit-avatar-btn .material-symbols-outlined {
     color: var(--text) !important;
 }
+
+/* 🆕 ক্যাটাগরি আইকন ফিক্স */
+.category-icon {
+    background: rgba(1, 135, 95, 0.1) !important;
+}
+body.dark-theme .category-icon {
+    background: rgba(1, 135, 95, 0.2) !important;
+}
+.category-icon .material-symbols-outlined {
+    color: var(--primary) !important;
+}
