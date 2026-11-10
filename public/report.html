@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Report a Problem - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 40px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+        .content-container { padding: 24px; max-width: 600px; margin: 0 auto; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+        .form-group select, .form-group textarea { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--text); font-family: inherit; }
+        .btn { width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Report a Problem</h1>
+    </div>
+    <div class="content-container">
+        <div class="form-group">
+            <label>What are you reporting?</label>
+            <select>
+                <option>App not working</option>
+                <option>Inappropriate content</option>
+                <option>Copyright violation</option>
+                <option>Payment issue</option>
+                <option>Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Describe the issue</label>
+            <textarea rows="4" placeholder="Please provide details..."></textarea>
+        </div>
+        <button class="btn" onclick="alert('Report submitted successfully! Our team will review it.')">Submit Report</button>
+    </div>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>

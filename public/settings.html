@@ -156,15 +156,22 @@
             localStorage.setItem('dsbd_prefs', JSON.stringify(prefs));
         }
 
-        function logout() {
-            localStorage.removeItem('dsbd_token');
-            localStorage.removeItem('dsbd_user');
-            window.location.href = 'login.html';
+         function logout() {
+            if (confirm("Are you sure you want to log out?")) {
+                localStorage.removeItem('dsbd_token');
+                localStorage.removeItem('dsbd_user');
+                window.location.href = 'login.html';
+            }
         }
 
         function deleteAccount() {
             if (confirm("Are you sure you want to permanently delete your account? This action cannot be undone.")) {
-                alert("Account deletion request submitted to backend. (Pending API integration)");
+                // ব্যাকএন্ডে ডিলিট API কল হবে (ভবিষ্যতে)
+                alert("Account deletion request submitted. (Backend API pending)");
+                // ডেমো হিসেবে লগআউট করে দেওয়া
+                localStorage.removeItem('dsbd_token');
+                localStorage.removeItem('dsbd_user');
+                window.location.href = 'login.html';
             }
         }
     </script>
