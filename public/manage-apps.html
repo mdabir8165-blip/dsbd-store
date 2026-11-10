@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Manage Apps - DSBD Store</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        body { padding-bottom: 40px; background: var(--bg); }
+        .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
+        .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
+
+        .tabs { display: flex; border-bottom: 1px solid var(--border); }
+        .tab { flex: 1; text-align: center; padding: 16px; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        .app-list { padding: 20px; max-width: 800px; margin: 0 auto; }
+        .app-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg); }
+        .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+        .app-info { flex: 1; }
+        .app-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        .app-dev { font-size: 13px; color: var(--text-muted); }
+        .btn-action { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
+        .btn-update { background: var(--primary); color: #fff; }
+        .btn-uninstall { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-state .material-symbols-outlined { font-size: 64px; color: var(--border); margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
+        <h1 class="page-title">Manage Apps</h1>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('updates')" id="tabUpdates">Updates</div>
+        <div class="tab" onclick="switchTab('installed')" id="tabInstalled">Installed</div>
+    </div>
+
+    <div class="app-list" id="appListContainer">
+        <!-- JS দিয়ে ডাটা লোড হবে -->
+    </div>
+
+    <script>
+        const API_URL = 'https://dsbd-store.onrender.com';
+        
+        // ডেমো হিসেবে লোকাল স্টোরেজে ইনস্টল করা অ্যাপ রাখছি (ভবিষ্যতে অ্যান্ড্রয়েড WebView ব্রিজ দিয়ে আসল ইনস্টল লিস্ট আসবে)
+        function getInstalledApps() {
+            return JSON.parse(localStorage.getItem('dsbd_installed_apps')) || [];
+        }
+
+        function switchTab(tab) {
+            document.getElementById('tabUpdates').classList.remove('active');
+            document.getElementById('tabInstalled').classList.remove('active');
+            
+            if (tab === 'updates') {
+                document.getElementById('tabUpdates').classList.add('active');
+                renderUpdates();
+            } else {
+                document.getElementById('tabInstalled').classList.add('active');
+                renderInstalled();
+            }
+        }
+
+        function renderUpdates() {
+            const container = document.getElementById('appListContainer');
+            // আপাতত কোনো আপডেট নেই (কারণ ব্যাকএন্ডে ভার্সন চেকিং লাগবে)
+            container.innerHTML = `
+                <div class="empty-state">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <h3>All apps are up to date</h3>
+                    <p style="margin-top:8px; font-size:14px;">No updates available at the moment.</p>
+                </div>`;
+        }
+
+        function renderInstalled() {
+            const container = document.getElementById('appListContainer');
+            const installedApps = getInstalledApps();
+
+            if (installedApps.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">android</span>
+                        <h3>No installed apps</h3>
+                        <p style="margin-top:8px; font-size:14px;">Apps you install will appear here.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            installedApps.forEach(app => {
+                const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
+                const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
+
+                html += `
+                    <div class="app-item">
+                        ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+                        <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
+                        <div class="app-info">
+                            <div class="app-name">${app.name}</div>
+                            <div class="app-dev">Installed</div>
+                        </div>
+                        <button class="btn-action btn-uninstall" onclick="uninstallApp('${app._id}')">Uninstall</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function uninstallApp(id) {
+            if (confirm("Are you sure you want to uninstall this app?")) {
+                let installedApps = getInstalledApps();
+                // আনইনস্টল করলে Installed থেকে মুছে ফেলা
+                installedApps = installedApps.filter(a => a._id !== id);
+                localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
+                
+                // 🆕 আনইনস্টল করলে Not Installed লিস্টে চলে যাবে (ডেমো)
+                let notInstalled = JSON.parse(localStorage.getItem('dsbd_not_installed_apps')) || [];
+                if (!notInstalled.find(a => a._id === id)) {
+                    const appToMove = getInstalledApps().find(a => a._id === id);
+                    if (appToMove) {
+                        notInstalled.push(appToMove);
+                        localStorage.setItem('dsbd_not_installed_apps', JSON.stringify(notInstalled));
+                    }
+                }
+                
+                renderInstalled();
+            }
+        }
+
+        // পেজ লোড হলে ডিফল্ট Updates দেখাবে
+        renderUpdates();
+    </script>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+        })();
+    </script>
+</body>
+</html>

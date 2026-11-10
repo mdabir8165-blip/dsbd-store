@@ -25,8 +25,6 @@ async function fetchAppDetails(id) {
 
         renderAppDetails(currentApp);
         checkIfSaved(currentApp._id);
-
-        // রিলেটেড অ্যাপ লোড করা (একই ডেভেলপারের অন্য অ্যাপ)
         loadRelatedApps(currentApp._id);
 
     } catch (error) {
@@ -36,18 +34,16 @@ async function fetchAppDetails(id) {
     }
 }
 
-// 🆕 রিলেটেড অ্যাপ লোড করার ফাংশন
 async function loadRelatedApps(currentId) {
     try {
-        const response = await fetch(`${API_URL}/api/apps`); // সব অ্যাপ আনছি
+        const response = await fetch(`${API_URL}/api/apps`);
         const data = await response.json();
-
         let apps = data.apps || data || [];
-
-        // বর্তমান অ্যাপটা বাদ দিয়ে বাকিগুলো নেওয়া হচ্ছে
         let related = apps.filter(app => app._id !== currentId).slice(0, 5);
 
         const container = document.getElementById('relatedAppsGrid');
+        if (!container) return; // যদি এই ডিভ না থাকে তবে ক্র্যাশ করবে না
+
         container.innerHTML = '';
 
         if (related.length === 0) {
@@ -58,7 +54,7 @@ async function loadRelatedApps(currentId) {
         related.forEach(app => {
             const card = document.createElement('div');
             card.className = 'app-card';
-            card.style.flex = '0 0 100px'; // ছোট কার্ড
+            card.style.flex = '0 0 100px';
 
             const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
             let iconHtml = app.iconUrl && app.iconUrl.trim() !== ''
@@ -82,16 +78,17 @@ async function loadRelatedApps(currentId) {
     }
 }
 
-// 🆕 অ্যাড লোড করার ফাংশন (Backend থেকে র‍্যান্ডম অ্যাড আসবে)
 async function fetchAd() {
     try {
         const response = await fetch(`${API_URL}/api/ads/random`);
-        if (!response.ok) return; // অ্যাড না থাকলে চুপচাপ বাদ
+        if (!response.ok) return;
 
         const ad = await response.json();
         if (!ad || !ad._id) return;
 
         const adContainer = document.getElementById('adContainer');
+        if (!adContainer) return;
+        
         adContainer.style.display = 'block';
 
         document.getElementById('adTitle').innerText = ad.title || 'Sponsored App';
@@ -103,9 +100,8 @@ async function fetchAd() {
             img.style.display = 'block';
         }
 
-        // ক্লিক করলে অ্যাডের লিংকে নিয়ে যাবে
         window.handleAdClick = function() {
-            fetch(`${API_URL}/api/ads/${ad._id}/click`, { method: 'POST' }); // ক্লিক কাউন্ট
+            fetch(`${API_URL}/api/ads/${ad._id}/click`, { method: 'POST' });
             window.open(ad.targetUrl, '_blank');
         };
 
@@ -115,11 +111,9 @@ async function fetchAd() {
 }
 
 function renderAppDetails(app) {
-    // Basic Info
     document.getElementById('appName').innerText = app.name || 'Unknown App';
     document.getElementById('appDev').innerText = app.developerName || 'Unknown Developer';
 
-    // Icon
     const iconEl = document.getElementById('appIcon');
     const fallbackEl = document.getElementById('fallbackIcon');
 
@@ -134,34 +128,23 @@ function renderAppDetails(app) {
         fallbackEl.innerText = app.name ? app.name.charAt(0).toUpperCase() : 'A';
     }
 
-    // Stats
     document.getElementById('statRating').innerHTML = `<span class="material-symbols-outlined" style="font-size: 16px; color: #fbbc04;">star</span> ${app.rating || '0'}`;
     document.getElementById('statDownloads').innerText = app.downloadsCount || '0';
 
-    // 🆕 সাইজ ফিক্স (Number() দিয়ে কনভার্ট করা হলো)
     let sizeText = 'Unknown';
     if (app.size && Number(app.size) > 0) {
         let sizeInMB = Number(app.size) / (1024 * 1024);
-        // যদি ১ MB এর কম হয়, তবে KB তে দেখাবে
-        if (sizeInMB < 1) {
-            sizeText = (Number(app.size) / 1024).toFixed(1) + ' KB';
-        } else {
-            sizeText = sizeInMB.toFixed(1) + ' MB';
-        }
+        sizeText = sizeInMB < 1 ? (Number(app.size) / 1024).toFixed(1) + ' KB' : sizeInMB.toFixed(1) + ' MB';
     }
     document.getElementById('statSize').innerText = sizeText;
 
-    // Description
     document.getElementById('appDesc').innerText = app.description || 'No description available.';
-
-    // App Info
     document.getElementById('infoVersion').innerText = app.version || '1.0.0';
     document.getElementById('infoPackage').innerText = app.packageName || 'Unknown';
 
     const date = new Date(app.createdAt);
     document.getElementById('infoUpdated').innerText = isNaN(date.getTime()) ? 'Recently' : date.toLocaleDateString('en-GB');
 
-    // Screenshots
     const screenshotContainer = document.getElementById('screenshotsContainer');
     screenshotContainer.innerHTML = '';
 
@@ -182,11 +165,9 @@ function renderAppDetails(app) {
         }
     }
 
-    // Safety Card
     const safetyIcon = document.getElementById('safetyIcon');
     const safetyTitle = document.getElementById('safetyTitle');
     const safetyDesc = document.getElementById('safetyDesc');
-
     safetyIcon.className = 'material-symbols-outlined safety-icon';
 
     if (app.scanResult === 'clean') {
@@ -206,20 +187,60 @@ function renderAppDetails(app) {
     }
 }
 
+// 🆕 ডাউনলোড এবং ইনস্টল লজিক (ফাইনাল)
 function downloadApp() {
-    if (!currentApp || !currentApp.apkUrl) { alert("APK file is not available for this app."); return; }
+    if (!currentApp || !currentApp.apkUrl) { 
+        alert("APK file is not available for this app."); 
+        return; 
+    }
+
+    // ১. ডাউনলোড হিস্ট্রি সেভ করা (যদি ইউজার টগল অন রাখে)
+    const privacyPrefs = JSON.parse(localStorage.getItem('dsbd_privacy')) || { saveHistory: true };
+    if (privacyPrefs.saveHistory !== false) {
+        let history = JSON.parse(localStorage.getItem('dsbd_downloads')) || [];
+        history = history.filter(a => a._id !== currentApp._id); // ডুপ্লিকেট বাদ
+        history.unshift({
+            _id: currentApp._id,
+            name: currentApp.name,
+            iconUrl: currentApp.iconUrl,
+            developerName: currentApp.developerName || 'Developer',
+            downloadDate: new Date().toLocaleDateString()
+        });
+        localStorage.setItem('dsbd_downloads', JSON.stringify(history));
+    }
+
+    // ২. ইনস্টল করা অ্যাপের লিস্টে সেভ করা (Manage Apps পেজের জন্য)
+    let installedApps = JSON.parse(localStorage.getItem('dsbd_installed_apps')) || [];
+    if (!installedApps.find(a => a._id === currentApp._id)) {
+        installedApps.push({
+            _id: currentApp._id,
+            name: currentApp.name,
+            iconUrl: currentApp.iconUrl,
+            developerName: currentApp.developerName
+        });
+        localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
+    }
+
+    // ৩. APK ডাউনলোড শুরু করা
     const apkUrl = currentApp.apkUrl.startsWith('http') ? currentApp.apkUrl : `${API_URL}${currentApp.apkUrl}`;
     const btn = document.getElementById('btnInstall');
     btn.innerHTML = '<span class="material-symbols-outlined">downloading</span> <span>Downloading...</span>';
     btn.disabled = true;
+    
     window.location.href = apkUrl;
-    setTimeout(() => { btn.innerHTML = '<span class="material-symbols-outlined">download</span> <span>Install</span>'; btn.disabled = false; }, 5000);
+    
+    setTimeout(() => { 
+        btn.innerHTML = '<span class="material-symbols-outlined">download</span> <span>Install</span>'; 
+        btn.disabled = false; 
+    }, 5000);
 }
 
 function shareApp() {
     if (navigator.share) {
         navigator.share({ title: currentApp ? currentApp.name : 'DSBD Store App', text: 'Check out this app on DSBD Store!', url: window.location.href }).catch(console.error);
-    } else { alert("Sharing is not supported."); }
+    } else { 
+        alert("Sharing is not supported on this browser."); 
+    }
 }
 
 function toggleSave() {
@@ -229,7 +250,12 @@ function toggleSave() {
     const saveBtnIcon = document.getElementById('saveIcon');
 
     if (index === -1) {
-        wishlist.push({ _id: currentApp._id, name: currentApp.name, iconUrl: currentApp.iconUrl, developerName: currentApp.developerName });
+        wishlist.push({ 
+            _id: currentApp._id, 
+            name: currentApp.name, 
+            iconUrl: currentApp.iconUrl, 
+            developerName: currentApp.developerName 
+        });
         saveBtnIcon.innerText = 'bookmark';
         saveBtnIcon.parentElement.classList.add('active');
         alert("Added to Wishlist");
@@ -246,9 +272,15 @@ function checkIfSaved(appId) {
     let wishlist = JSON.parse(localStorage.getItem('dsbd_wishlist')) || [];
     const isSaved = wishlist.some(item => item._id === appId);
     const saveBtnIcon = document.getElementById('saveIcon');
-    if (isSaved) { saveBtnIcon.innerText = 'bookmark'; saveBtnIcon.parentElement.classList.add('active'); }
+    if (isSaved) { 
+        saveBtnIcon.innerText = 'bookmark'; 
+        saveBtnIcon.parentElement.classList.add('active'); 
+    }
 }
 
 function reportApp() {
-    if (confirm("Are you sure you want to report this app for review?")) { alert("Thank you. Your report has been submitted."); }
+    if (confirm("Are you sure you want to report this app for review?")) { 
+        // এখানে ভবিষ্যতে ব্যাকএন্ডে রিপোর্ট পাঠানোর API কল হবে
+        alert("Thank you. Your report has been submitted."); 
+    }
 }
