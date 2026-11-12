@@ -13,11 +13,11 @@
         .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
 
         .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 60px; z-index: 99; }
-        .tab { flex: 1; text-align: center; padding: 16px; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab { flex: 1; text-align: center; padding: 16px; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
         .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 
         .app-list { padding: 20px; max-width: 800px; margin: 0 auto; }
-        .app-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .app-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); position: relative; }
         .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg); }
         .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
         .app-info { flex: 1; }
@@ -26,7 +26,14 @@
         
         .btn-action { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
         .btn-update { background: var(--primary); color: #fff; }
-        .btn-uninstall { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+        .btn-delete { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+        .btn-installed { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+        /* ড্রপডাউন মেনু */
+        .dropdown { position: absolute; right: 16px; top: 50px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; z-index: 10; }
+        .dropdown.show { display: block; }
+        .dropdown-item { padding: 12px 20px; font-size: 14px; color: #ef4444; font-weight: 600; cursor: pointer; border-radius: 8px; }
+        .dropdown-item:hover { background: var(--bg); }
 
         .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
         .empty-state .material-symbols-outlined { font-size: 64px; color: var(--border); margin-bottom: 16px; }
@@ -42,68 +49,57 @@
     <div class="tabs">
         <div class="tab active" id="tabUpdates" onclick="switchTab('updates')">Updates</div>
         <div class="tab" id="tabInstalled" onclick="switchTab('installed')">Installed</div>
+        <div class="tab" id="tabUninstalled" onclick="switchTab('uninstalled')">Uninstalled</div>
     </div>
 
     <div class="app-list" id="appListContainer"></div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
-        let allSystemApps = []; // ব্যাকএন্ড থেকে সব অ্যাপ এখানে জমা হবে
+        let allSystemApps = [];
 
-        // লোকাল স্টোরেজ থেকে ইনস্টল করা অ্যাপের লিস্ট
         function getInstalledApps() {
             return JSON.parse(localStorage.getItem('dsbd_installed_apps')) || [];
         }
 
-        // ব্যাকএন্ড থেকে অ্যাপ ডাটা লোড করে Updates চেক করা
+        function getUninstalledApps() {
+            return JSON.parse(localStorage.getItem('dsbd_uninstalled_apps')) || [];
+        }
+
         async function initPage() {
             try {
                 const res = await fetch(`${API_URL}/api/apps`);
                 const data = await res.json();
                 allSystemApps = data.apps || [];
-                renderUpdates(); // ডিফল্টভাবে Updates ট্যাব দেখাবে
+                renderUpdates();
             } catch (err) {
                 document.getElementById('appListContainer').innerHTML = '<p style="text-align:center; color: #ef4444;">Failed to connect to server.</p>';
             }
         }
 
         function switchTab(tab) {
-            document.getElementById('tabUpdates').classList.remove('active');
-            document.getElementById('tabInstalled').classList.remove('active');
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
             
-            if (tab === 'updates') {
-                document.getElementById('tabUpdates').classList.add('active');
-                renderUpdates();
-            } else {
-                document.getElementById('tabInstalled').classList.add('active');
-                renderInstalled();
-            }
+            if (tab === 'updates') renderUpdates();
+            else if (tab === 'installed') renderInstalled();
+            else renderUninstalled();
         }
 
-        // ১. আপডেট চেক লজিক (নতুন ভার্সন এলে দেখাবে)
         function renderUpdates() {
             const container = document.getElementById('appListContainer');
             const installedApps = getInstalledApps();
             let updateList = [];
 
-            // চেক করা হচ্ছে ইউজারের ইনস্টল করা অ্যাপের চেয়ে ডাটাবেসে বড় ভার্সন আছে কিনা
             installedApps.forEach(installedApp => {
                 const systemApp = allSystemApps.find(a => a._id === installedApp._id);
-                if (systemApp) {
-                    // যদি ডাটাবেসের ভার্সন ইনস্টলের চেয়ে আলাদা/বড় হয়
-                    if (systemApp.version !== installedApp.version) {
-                        updateList.push(systemApp);
-                    }
+                if (systemApp && systemApp.version !== installedApp.version) {
+                    updateList.push(systemApp);
                 }
             });
 
             if (updateList.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <span class="material-symbols-outlined">check_circle</span>
-                        <h3>All apps are up to date</h3>
-                        <p style="margin-top:8px; font-size:14px;">No updates available at the moment.</p>
-                    </div>`;
+                container.innerHTML = `<div class="empty-state"><span class="material-symbols-outlined">check_circle</span><h3>All apps are up to date</h3><p style="margin-top:8px; font-size:14px;">No updates available at the moment.</p></div>`;
                 return;
             }
 
@@ -114,18 +110,12 @@
             container.innerHTML = html;
         }
 
-        // ২. ইনস্টল করা অ্যাপ রেন্ডার
         function renderInstalled() {
             const container = document.getElementById('appListContainer');
             const installedApps = getInstalledApps();
 
             if (installedApps.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <span class="material-symbols-outlined">android</span>
-                        <h3>No installed apps</h3>
-                        <p style="margin-top:8px; font-size:14px;">Apps you install will appear here.</p>
-                    </div>`;
+                container.innerHTML = `<div class="empty-state"><span class="material-symbols-outlined">android</span><h3>No installed apps</h3></div>`;
                 return;
             }
 
@@ -136,20 +126,45 @@
             container.innerHTML = html;
         }
 
-        // কমন HTML জেনারেটর
+        function renderUninstalled() {
+            const container = document.getElementById('appListContainer');
+            const uninstalledApps = getUninstalledApps();
+
+            if (uninstalledApps.length === 0) {
+                container.innerHTML = `<div class="empty-state"><span class="material-symbols-outlined">delete_sweep</span><h3>No uninstalled apps</h3></div>`;
+                return;
+            }
+
+            let html = '';
+            uninstalledApps.forEach(app => {
+                html += generateAppHTML(app, 'uninstalled');
+            });
+            container.innerHTML = html;
+        }
+
         function generateAppHTML(app, type) {
             const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
             const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
             
             let btnHTML = '';
+            let dropdownHTML = '';
+
             if (type === 'update') {
                 btnHTML = `<button class="btn-action btn-update" onclick="updateApp('${app._id}')">Update</button>`;
             } else if (type === 'installed') {
-                btnHTML = `<button class="btn-action btn-uninstall" onclick="uninstallApp('${app._id}')">Uninstall</button>`;
+                // 🆕 Installed বাটনে ক্লিক করলে ড্রপডাউন
+                btnHTML = `<button class="btn-action btn-installed" onclick="toggleDropdown('${app._id}', event)">Installed ▾</button>`;
+                dropdownHTML = `
+                    <div class="dropdown" id="dropdown-${app._id}">
+                        <div class="dropdown-item" onclick="uninstallApp('${app._id}')">Uninstall</div>
+                    </div>
+                `;
+            } else if (type === 'uninstalled') {
+                btnHTML = `<button class="btn-action btn-delete" onclick="deleteUninstalled('${app._id}')">Delete</button>`;
             }
 
             return `
-                <div class="app-item">
+                <div class="app-item" style="overflow: visible;">
                     ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
                     <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
                     <div class="app-info">
@@ -157,36 +172,64 @@
                         <div class="app-dev">Version: ${app.version || '1.0.0'}</div>
                     </div>
                     ${btnHTML}
+                    ${dropdownHTML}
                 </div>
             `;
         }
 
-        // 🆕 অ্যাপ আপডেট বাটনে ক্লিক করলে
+        // 🆕 ড্রপডাউন টগল
+        function toggleDropdown(id, event) {
+            event.stopPropagation(); // পেজে অন্য জায়গায় ক্লিক করলে বন্ধ হবে
+            const dropdown = document.getElementById('dropdown-' + id);
+            // অন্যসব ড্রপডাউন বন্ধ করা
+            document.querySelectorAll('.dropdown').forEach(d => { if(d !== dropdown) d.classList.remove('show'); });
+            dropdown.classList.toggle('show');
+        }
+
+        // বাইরে ক্লিক করলে ড্রপডাউন বন্ধ
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+        });
+
         function updateApp(id) {
             const systemApp = allSystemApps.find(a => a._id === id);
             if (!systemApp) return;
 
             let installedApps = getInstalledApps();
-            // পুরানো অ্যাপটি বাদ দিয়ে নতুন ভার্সন সেভ করা
             installedApps = installedApps.filter(a => a._id !== id);
             installedApps.push(systemApp);
             localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
 
             alert("App updated successfully!");
-            renderUpdates(); // আপডেট লিস্ট রিফ্রেশ হবে (এখন আর দেখাবে না)
+            renderUpdates();
         }
 
-        // 🆕 আনইনস্টল বাটনে ক্লিক করলে (শুধু Installed থেকে মুছে ফেলবে)
+        // 🆕 আনইনস্টল করলে Installed থেকে বাদ যাবে এবং Uninstalled-এ জমা হবে
         function uninstallApp(id) {
-            if (confirm("Are you sure you want to uninstall this app?")) {
-                let installedApps = getInstalledApps();
+            let installedApps = getInstalledApps();
+            const appToMove = installedApps.find(a => a._id === id);
+            
+            if (appToMove) {
                 installedApps = installedApps.filter(a => a._id !== id);
                 localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
+                
+                let uninstalledApps = getUninstalledApps();
+                if (!uninstalledApps.find(a => a._id === id)) {
+                    uninstalledApps.push(appToMove);
+                    localStorage.setItem('dsbd_uninstalled_apps', JSON.stringify(uninstalledApps));
+                }
                 renderInstalled(); // লিস্ট রিফ্রেশ
             }
         }
 
-        // পেজ লোড হলে শুরু
+        // 🆕 Uninstalled থেকে পার্মানেন্টলি ডিলিট
+        function deleteUninstalled(id) {
+            let uninstalledApps = getUninstalledApps();
+            uninstalledApps = uninstalledApps.filter(a => a._id !== id);
+            localStorage.setItem('dsbd_uninstalled_apps', JSON.stringify(uninstalledApps));
+            renderUninstalled();
+        }
+
         initPage();
     </script>
 

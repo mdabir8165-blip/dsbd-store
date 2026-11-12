@@ -433,3 +433,14 @@ body.dark-theme .horizontal-scroll .app-card {
 body.dark-theme .app-name {
     color: var(--text) !important; /* অ্যাপের নাম স্পষ্ট করতে */
 }
+
+/* 🆕 হোমপেজের নিচের বাড়তি কালো দাগ ফিক্স */
+body {
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)) !important;
+    margin: 0;
+    overflow-x: hidden;
+}
+.bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+    margin-bottom: 0;
+}
