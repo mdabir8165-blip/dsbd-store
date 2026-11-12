@@ -420,3 +420,16 @@ body.dark-theme .category-icon {
 .category-icon .material-symbols-outlined {
     color: var(--primary) !important;
 }
+
+/* 🆕 ডার্ক মোডে অ্যাপ কার্ড ফিক্স */
+body.dark-theme .app-card {
+    background: transparent !important; /* বাড়তি কালো জায়গা দূর করতে */
+    box-shadow: none !important;
+}
+body.dark-theme .horizontal-scroll .app-card {
+    background: var(--surface) !important; /* ট্রেন্ডিং সেকশনে সুন্দর দেখানোর জন্য */
+    border: 1px solid var(--border);
+}
+body.dark-theme .app-name {
+    color: var(--text) !important; /* অ্যাপের নাম স্পষ্ট করতে */
+}

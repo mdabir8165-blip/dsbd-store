@@ -185,14 +185,21 @@
                 document.getElementById('avatarInitial').innerText = (user.name || 'U').charAt(0).toUpperCase();
             }
 
-            // 🆕 রোল চেক লজিক (বাটন শো করা এবং রিডাইরেক্ট করা)
-            if (user.role === 'user') {
-                // সাধারণ ইউজার হলে বাটন দেখাবে
-                document.getElementById('becomeDevSection').style.display = 'block';
-            } else if (user.role === 'developer') {
-                // ডেভেলপার হলে সরাসরি ড্যাশবোর্ডে পাঠাবে
-                window.location.replace('developer-dashboard.html');
-            }
+                   // 🆕 রোল চেক লজিক (ইউজার সব ফিচার পাবে, শুধু বাটন চেঞ্জ হবে)
+        const devSectionTitle = document.getElementById('devSectionTitle'); // এখানে Developer Zone লেখা থাকবে
+        const devBtnText = document.querySelector('#becomeDevSection .menu-item-left span:last-child'); // বাটনের টেক্সট
+
+        if (user.role === 'user') {
+            document.getElementById('becomeDevSection').style.display = 'block';
+            devSectionTitle.innerText = "Developer Zone";
+            devBtnText.innerText = "Become a Developer";
+            document.querySelector('#becomeDevSection .menu-item').onclick = () => location.href = 'developer-register.html';
+        } else if (user.role === 'developer') {
+            document.getElementById('becomeDevSection').style.display = 'block';
+            devSectionTitle.innerText = "Developer Zone";
+            devBtnText.innerText = "Developer Panel";
+            document.querySelector('#becomeDevSection .menu-item').onclick = () => location.href = 'developer-dashboard.html';
+        }
         }
 
         // অ্যাভাটার আপলোড

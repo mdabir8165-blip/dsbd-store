@@ -74,6 +74,11 @@
             <span class="menu-value" id="currentLanguage">English</span>
         </div>
 
+                <div class="menu-item" onclick="checkForUpdates()">
+            <div class="menu-item-left"><span class="material-symbols-outlined">system_update</span> Check for Updates</div>
+            <span class="menu-value" id="updateStatus">v1.0.0</span>
+        </div>
+
      <!-- Update & Manage Apps -->
         <div class="menu-item" onclick="location.href='manage-apps.html'">
             <div class="menu-item-left"><span class="material-symbols-outlined">system_update</span> Update & Manage Apps</div>
@@ -266,6 +271,19 @@
             const savedLang = localStorage.getItem('dsbd_lang') || 'en';
             document.getElementById('currentLanguage').innerText = savedLang === 'en' ? 'English' : 'বাংলা';
         });
+
+                function checkForUpdates() {
+            const statusEl = document.getElementById('updateStatus');
+            statusEl.innerText = "Checking...";
+            statusEl.style.color = "var(--primary)";
+            
+            // এখানে API কল করে আপডেট চেক করার লজিক বসবে (ভবিষ্যতে)
+            setTimeout(() => {
+                statusEl.innerText = "Up to date";
+                statusEl.style.color = "#10b981";
+                setTimeout(() => { statusEl.innerText = "v1.0.0"; statusEl.style.color = "var(--text-muted)"; }, 3000);
+            }, 1500);
+        }
 
     </script>
 </body>

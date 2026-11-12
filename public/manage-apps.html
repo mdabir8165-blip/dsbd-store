@@ -12,7 +12,7 @@
         .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
         .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
 
-        .tabs { display: flex; border-bottom: 1px solid var(--border); }
+        .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 60px; z-index: 99; }
         .tab { flex: 1; text-align: center; padding: 16px; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; }
         .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 
@@ -23,6 +23,7 @@
         .app-info { flex: 1; }
         .app-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
         .app-dev { font-size: 13px; color: var(--text-muted); }
+        
         .btn-action { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
         .btn-update { background: var(--primary); color: #fff; }
         .btn-uninstall { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
@@ -32,26 +33,38 @@
     </style>
 </head>
 <body>
+
     <div class="page-header">
         <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
         <h1 class="page-title">Manage Apps</h1>
     </div>
 
     <div class="tabs">
-        <div class="tab active" onclick="switchTab('updates')" id="tabUpdates">Updates</div>
-        <div class="tab" onclick="switchTab('installed')" id="tabInstalled">Installed</div>
+        <div class="tab active" id="tabUpdates" onclick="switchTab('updates')">Updates</div>
+        <div class="tab" id="tabInstalled" onclick="switchTab('installed')">Installed</div>
     </div>
 
-    <div class="app-list" id="appListContainer">
-        <!-- JS দিয়ে ডাটা লোড হবে -->
-    </div>
+    <div class="app-list" id="appListContainer"></div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
-        
-        // ডেমো হিসেবে লোকাল স্টোরেজে ইনস্টল করা অ্যাপ রাখছি (ভবিষ্যতে অ্যান্ড্রয়েড WebView ব্রিজ দিয়ে আসল ইনস্টল লিস্ট আসবে)
+        let allSystemApps = []; // ব্যাকএন্ড থেকে সব অ্যাপ এখানে জমা হবে
+
+        // লোকাল স্টোরেজ থেকে ইনস্টল করা অ্যাপের লিস্ট
         function getInstalledApps() {
             return JSON.parse(localStorage.getItem('dsbd_installed_apps')) || [];
+        }
+
+        // ব্যাকএন্ড থেকে অ্যাপ ডাটা লোড করে Updates চেক করা
+        async function initPage() {
+            try {
+                const res = await fetch(`${API_URL}/api/apps`);
+                const data = await res.json();
+                allSystemApps = data.apps || [];
+                renderUpdates(); // ডিফল্টভাবে Updates ট্যাব দেখাবে
+            } catch (err) {
+                document.getElementById('appListContainer').innerHTML = '<p style="text-align:center; color: #ef4444;">Failed to connect to server.</p>';
+            }
         }
 
         function switchTab(tab) {
@@ -67,17 +80,41 @@
             }
         }
 
+        // ১. আপডেট চেক লজিক (নতুন ভার্সন এলে দেখাবে)
         function renderUpdates() {
             const container = document.getElementById('appListContainer');
-            // আপাতত কোনো আপডেট নেই (কারণ ব্যাকএন্ডে ভার্সন চেকিং লাগবে)
-            container.innerHTML = `
-                <div class="empty-state">
-                    <span class="material-symbols-outlined">check_circle</span>
-                    <h3>All apps are up to date</h3>
-                    <p style="margin-top:8px; font-size:14px;">No updates available at the moment.</p>
-                </div>`;
+            const installedApps = getInstalledApps();
+            let updateList = [];
+
+            // চেক করা হচ্ছে ইউজারের ইনস্টল করা অ্যাপের চেয়ে ডাটাবেসে বড় ভার্সন আছে কিনা
+            installedApps.forEach(installedApp => {
+                const systemApp = allSystemApps.find(a => a._id === installedApp._id);
+                if (systemApp) {
+                    // যদি ডাটাবেসের ভার্সন ইনস্টলের চেয়ে আলাদা/বড় হয়
+                    if (systemApp.version !== installedApp.version) {
+                        updateList.push(systemApp);
+                    }
+                }
+            });
+
+            if (updateList.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <h3>All apps are up to date</h3>
+                        <p style="margin-top:8px; font-size:14px;">No updates available at the moment.</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            updateList.forEach(app => {
+                html += generateAppHTML(app, 'update');
+            });
+            container.innerHTML = html;
         }
 
+        // ২. ইনস্টল করা অ্যাপ রেন্ডার
         function renderInstalled() {
             const container = document.getElementById('appListContainer');
             const installedApps = getInstalledApps();
@@ -94,47 +131,63 @@
 
             let html = '';
             installedApps.forEach(app => {
-                const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
-                const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
-
-                html += `
-                    <div class="app-item">
-                        ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-                        <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
-                        <div class="app-info">
-                            <div class="app-name">${app.name}</div>
-                            <div class="app-dev">Installed</div>
-                        </div>
-                        <button class="btn-action btn-uninstall" onclick="uninstallApp('${app._id}')">Uninstall</button>
-                    </div>
-                `;
+                html += generateAppHTML(app, 'installed');
             });
             container.innerHTML = html;
         }
 
+        // কমন HTML জেনারেটর
+        function generateAppHTML(app, type) {
+            const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
+            const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
+            
+            let btnHTML = '';
+            if (type === 'update') {
+                btnHTML = `<button class="btn-action btn-update" onclick="updateApp('${app._id}')">Update</button>`;
+            } else if (type === 'installed') {
+                btnHTML = `<button class="btn-action btn-uninstall" onclick="uninstallApp('${app._id}')">Uninstall</button>`;
+            }
+
+            return `
+                <div class="app-item">
+                    ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+                    <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
+                    <div class="app-info">
+                        <div class="app-name">${app.name}</div>
+                        <div class="app-dev">Version: ${app.version || '1.0.0'}</div>
+                    </div>
+                    ${btnHTML}
+                </div>
+            `;
+        }
+
+        // 🆕 অ্যাপ আপডেট বাটনে ক্লিক করলে
+        function updateApp(id) {
+            const systemApp = allSystemApps.find(a => a._id === id);
+            if (!systemApp) return;
+
+            let installedApps = getInstalledApps();
+            // পুরানো অ্যাপটি বাদ দিয়ে নতুন ভার্সন সেভ করা
+            installedApps = installedApps.filter(a => a._id !== id);
+            installedApps.push(systemApp);
+            localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
+
+            alert("App updated successfully!");
+            renderUpdates(); // আপডেট লিস্ট রিফ্রেশ হবে (এখন আর দেখাবে না)
+        }
+
+        // 🆕 আনইনস্টল বাটনে ক্লিক করলে (শুধু Installed থেকে মুছে ফেলবে)
         function uninstallApp(id) {
             if (confirm("Are you sure you want to uninstall this app?")) {
                 let installedApps = getInstalledApps();
-                // আনইনস্টল করলে Installed থেকে মুছে ফেলা
                 installedApps = installedApps.filter(a => a._id !== id);
                 localStorage.setItem('dsbd_installed_apps', JSON.stringify(installedApps));
-                
-                // 🆕 আনইনস্টল করলে Not Installed লিস্টে চলে যাবে (ডেমো)
-                let notInstalled = JSON.parse(localStorage.getItem('dsbd_not_installed_apps')) || [];
-                if (!notInstalled.find(a => a._id === id)) {
-                    const appToMove = getInstalledApps().find(a => a._id === id);
-                    if (appToMove) {
-                        notInstalled.push(appToMove);
-                        localStorage.setItem('dsbd_not_installed_apps', JSON.stringify(notInstalled));
-                    }
-                }
-                
-                renderInstalled();
+                renderInstalled(); // লিস্ট রিফ্রেশ
             }
         }
 
-        // পেজ লোড হলে ডিফল্ট Updates দেখাবে
-        renderUpdates();
+        // পেজ লোড হলে শুরু
+        initPage();
     </script>
 
     <script>

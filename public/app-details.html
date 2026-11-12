@@ -337,9 +337,11 @@
     <div class="details-section">
         <div class="section-header">
             <h2>About this app</h2>
-            <span class="material-symbols-outlined">arrow_forward</span>
         </div>
-        <p class="app-description" id="appDesc">Loading description...</p>
+        <div id="appDesc" class="app-description" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+            Loading description...
+        </div>
+        <span id="readMoreBtn" onclick="toggleDescription()" style="color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; display: none; margin-top: 8px; display: inline-block;">Read more</span>
     </div>
 
     <!-- Ratings & Reviews -->

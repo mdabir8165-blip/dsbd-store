@@ -138,7 +138,19 @@ function renderAppDetails(app) {
     }
     document.getElementById('statSize').innerText = sizeText;
 
-    document.getElementById('appDesc').innerText = app.description || 'No description available.';
+
+    // About this app (Read more logic)
+    const descEl = document.getElementById('appDesc');
+    const readMoreBtn = document.getElementById('readMoreBtn');
+    descEl.innerText = app.description || 'No description available.';
+    
+    // যদি লেখা ১৫০ অক্ষরের বেশি হয়, তবে Read More দেখাবে
+    if ((app.description || '').length > 150) {
+        readMoreBtn.style.display = 'inline-block';
+    } else {
+        readMoreBtn.style.display = 'none';
+    }
+
     document.getElementById('infoVersion').innerText = app.version || '1.0.0';
     document.getElementById('infoPackage').innerText = app.packageName || 'Unknown';
 
@@ -282,5 +294,21 @@ function reportApp() {
     if (confirm("Are you sure you want to report this app for review?")) { 
         // এখানে ভবিষ্যতে ব্যাকএন্ডে রিপোর্ট পাঠানোর API কল হবে
         alert("Thank you. Your report has been submitted."); 
+    }
+}
+
+// 🆕 Read More টগল ফাংশন
+function toggleDescription() {
+    const descEl = document.getElementById('appDesc');
+    const btn = document.getElementById('readMoreBtn');
+    
+    if (descEl.style.webkitLineClamp === '3') {
+        descEl.style.webkitLineClamp = 'unset';
+        descEl.style.display = 'block';
+        btn.innerText = 'Read less';
+    } else {
+        descEl.style.webkitLineClamp = '3';
+        descEl.style.display = '-webkit-box';
+        btn.innerText = 'Read more';
     }
 }
