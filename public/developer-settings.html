@@ -39,14 +39,13 @@
 
     <div class="settings-container">
         
-        <!-- Switch to User Profile -->
+        <!-- ১. অ্যাকাউন্ট ও প্রোফাইল -->
         <div class="section-title">Account</div>
         <div class="menu-item" onclick="location.href='profile.html'">
             <div class="menu-item-left"><span class="material-symbols-outlined">person</span> Switch to User Store</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
-        <!-- Developer Profile & Settings -->
         <div class="section-title">Developer Profile</div>
         <div class="menu-item" onclick="alert('Edit Developer Info coming soon.')">
             <div class="menu-item-left"><span class="material-symbols-outlined">badge</span> Edit Developer Profile</div>
@@ -57,21 +56,36 @@
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
-        <!-- Developer Preferences -->
-        <div class="section-title">Preferences</div>
+        <!-- ২. পেমেন্ট ও পেআউট -->
+        <div class="section-title">Payments & Finance</div>
+        <div class="menu-item" onclick="alert('Payment settings coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">payments</span> Payment Methods & Payouts</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Transaction history coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">receipt_long</span> Transaction History</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+
+        <!-- ৩. নোটিফিকেশন প্রেফারেন্স -->
+        <div class="section-title">Notification Preferences</div>
         <div class="menu-item">
-            <div class="menu-item-left"><span class="material-symbols-outlined">notifications</span> Email Notifications</div>
+            <div class="menu-item-left"><span class="material-symbols-outlined">notifications_active</span> App Review Alerts</div>
             <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
         <div class="menu-item">
-            <div class="menu-item-left"><span class="material-symbols-outlined">cloud_upload</span> Auto-Publish Apps</div>
-            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            <div class="menu-item-left"><span class="material-symbols-outlined">campaign</span> Ad & Promotion Alerts</div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
 
-        <!-- Security -->
-        <div class="section-title">Security</div>
+        <!-- ৪. সিকিউরিটি ও এপিআই -->
+        <div class="section-title">Security & API</div>
         <div class="menu-item" onclick="alert('API Keys & Integration coming soon.')">
             <div class="menu-item-left"><span class="material-symbols-outlined">key</span> API Keys & Integration</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Account activity logs coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">history</span> Activity & Audit Logs</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
