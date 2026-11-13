@@ -172,7 +172,7 @@
             loadProfile();
         }
           
-           function loadProfile() {
+                  function loadProfile() {
             document.getElementById('userName').innerText = user.name || 'User';
             document.getElementById('userEmail').innerText = user.email || 'No email';
             
@@ -185,21 +185,26 @@
                 document.getElementById('avatarInitial').innerText = (user.name || 'U').charAt(0).toUpperCase();
             }
 
-                   // 🆕 রোল চেক লজিক (ইউজার সব ফিচার পাবে, শুধু বাটন চেঞ্জ হবে)
-        const devSectionTitle = document.getElementById('devSectionTitle'); // এখানে Developer Zone লেখা থাকবে
-        const devBtnText = document.querySelector('#becomeDevSection .menu-item-left span:last-child'); // বাটনের টেক্সট
+            // 🆕 রোল চেক এবং বাটন চেঞ্জ
+            const devSection = document.getElementById('becomeDevSection');
+            if (devSection) {
+                const btnText = devSection.querySelector('.menu-item-left span:last-child');
+                const menuItem = devSection.querySelector('.menu-item');
 
-        if (user.role === 'user') {
-            document.getElementById('becomeDevSection').style.display = 'block';
-            devSectionTitle.innerText = "Developer Zone";
-            devBtnText.innerText = "Become a Developer";
-            document.querySelector('#becomeDevSection .menu-item').onclick = () => location.href = 'developer-register.html';
-        } else if (user.role === 'developer') {
-            document.getElementById('becomeDevSection').style.display = 'block';
-            devSectionTitle.innerText = "Developer Zone";
-            devBtnText.innerText = "Developer Panel";
-            document.querySelector('#becomeDevSection .menu-item').onclick = () => location.href = 'developer-dashboard.html';
-        }
+                if (user.role === 'developer' || user.role === 'admin') {
+                    // ডেভেলপার হলে ডেভেলপার প্যানেল দেখাবে
+                    devSection.style.display = 'block';
+                    devSection.querySelector('.section-title').innerText = "Developer Zone";
+                    btnText.innerText = "Developer Panel";
+                    menuItem.onclick = () => location.href = 'developer-dashboard.html';
+                } else {
+                    // সাধারণ ইউজার হলে Become a Developer দেখাবে
+                    devSection.style.display = 'block';
+                    devSection.querySelector('.section-title').innerText = "Developer Zone";
+                    btnText.innerText = "Become a Developer";
+                    menuItem.onclick = () => location.href = 'developer-register.html';
+                }
+            }
         }
 
         // অ্যাভাটার আপলোড
