@@ -16,9 +16,17 @@
         .section-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin: 24px 0 8px; letter-spacing: 0.5px; }
         
         .menu-item { display: flex; align-items: center; justify-content: space-between; background: var(--surface); padding: 16px 20px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; border: 1px solid var(--border); }
-        .menu-item-left { display: flex; align-items: center; gap: 16px; font-weight: 500; color: var(--text); }
+        .menu-item-left { display: flex; align-items: center; gap: 16px; font-weight: 500; color: var(--text); font-size: 15px; }
         .menu-item-left .material-symbols-outlined { color: var(--primary); }
         .menu-item .material-symbols-outlined.arrow { color: var(--text-muted); font-size: 20px; }
+        
+        /* টগল সুইচ */
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
         
         .btn-danger { width: 100%; padding: 14px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
     </style>
@@ -32,40 +40,31 @@
 
     <div class="settings-container">
         
-        <!-- 🆕 ইউজার প্রোফাইলে ফেরার বাটন -->
+        <!-- 🆕 ইউজার প্রোফাইলে ফেরার বাটন (শুধু এই একটাই থাকবে) -->
         <div class="section-title">Account</div>
         <div class="menu-item" onclick="location.href='profile.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">person</span> My User Profile</div>
+            <div class="menu-item-left"><span class="material-symbols-outlined">person</span> Switch to User Profile</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
-        <!-- ডেভেলপার সেটিংস -->
+        <!-- ডেভেলপারদের আসল টুলস -->
         <div class="section-title">Developer Preferences</div>
-        <div class="menu-item" onclick="alert('Developer Profile Edit coming soon!')">
-            <div class="menu-item-left"><span class="material-symbols-outlined">badge</span> Edit Developer Info</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
+        
+        <div class="menu-item">
+            <div class="menu-item-left"><span class="material-symbols-outlined">notifications_active</span> App Update Alerts</div>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
-        <div class="menu-item" onclick="alert('Payment Settings coming soon!')">
-            <div class="menu-item-left"><span class="material-symbols-outlined">payments</span> Payment & Payout Methods</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
+        
+        <div class="menu-item">
+            <div class="menu-item-left"><span class="material-symbols-outlined">cloud_upload</span> Auto-Publish Apps</div>
+            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
         </div>
-        <div class="menu-item" onclick="alert('API Keys coming soon!')">
-            <div class="menu-item-left"><span class="material-symbols-outlined">key</span> API Keys & Integration</div>
+
+        <div class="menu-item" onclick="alert('Developer verification status: Pending.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">verified_user</span> Verification Status</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
-        <!-- অ্যাপ সেটিংস -->
-        <div class="section-title">App Preferences</div>
-        <div class="menu-item" onclick="location.href='settings.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">settings</span> General App Settings</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-        <div class="menu-item" onclick="location.href='privacy-settings.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">shield</span> Privacy & Security</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-
-        <!-- লগআউট -->
         <button class="btn-danger" onclick="logout()">
             <span class="material-symbols-outlined">logout</span> Logout
         </button>
