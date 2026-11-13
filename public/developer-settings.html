@@ -20,7 +20,6 @@
         .menu-item-left .material-symbols-outlined { color: var(--primary); }
         .menu-item .material-symbols-outlined.arrow { color: var(--text-muted); font-size: 20px; }
         
-        /* টগল সুইচ */
         .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 34px; }
@@ -40,28 +39,39 @@
 
     <div class="settings-container">
         
-        <!-- 🆕 ইউজার প্রোফাইলে ফেরার বাটন (শুধু এই একটাই থাকবে) -->
+        <!-- Switch to User Profile -->
         <div class="section-title">Account</div>
         <div class="menu-item" onclick="location.href='profile.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">person</span> Switch to User Profile</div>
+            <div class="menu-item-left"><span class="material-symbols-outlined">person</span> Switch to User Store</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 
-        <!-- ডেভেলপারদের আসল টুলস -->
-        <div class="section-title">Developer Preferences</div>
-        
+        <!-- Developer Profile & Settings -->
+        <div class="section-title">Developer Profile</div>
+        <div class="menu-item" onclick="alert('Edit Developer Info coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">badge</span> Edit Developer Profile</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+        <div class="menu-item" onclick="alert('Team Management coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">group</span> Team Management</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
+
+        <!-- Developer Preferences -->
+        <div class="section-title">Preferences</div>
         <div class="menu-item">
-            <div class="menu-item-left"><span class="material-symbols-outlined">notifications_active</span> App Update Alerts</div>
+            <div class="menu-item-left"><span class="material-symbols-outlined">notifications</span> Email Notifications</div>
             <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
         </div>
-        
         <div class="menu-item">
             <div class="menu-item-left"><span class="material-symbols-outlined">cloud_upload</span> Auto-Publish Apps</div>
             <label class="switch"><input type="checkbox"><span class="slider"></span></label>
         </div>
 
-        <div class="menu-item" onclick="alert('Developer verification status: Pending.')">
-            <div class="menu-item-left"><span class="material-symbols-outlined">verified_user</span> Verification Status</div>
+        <!-- Security -->
+        <div class="section-title">Security</div>
+        <div class="menu-item" onclick="alert('API Keys & Integration coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">key</span> API Keys & Integration</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
 

@@ -5,35 +5,40 @@ const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     password: { type: String, required: true },
-    role: { type: String, enum: ['user', 'developer', 'admin'], default: 'user' },
-    avatarUrl: { type: String, default: '' }, // 👈 এই লাইনটা নতুন যোগ করো
+    role: { type: String, enum: ['user', 'developer', 'admin', 'moderator', 'support'], default: 'user' },
+    avatarUrl: { type: String, default: '' },
+    
+    // 🆕 ডেভেলপার স্ট্যাটাস এবং প্রোফাইল ফিল্ড
+    developerStatus: { type: String, enum: ['none', 'pending', 'approved', 'rejected', 'suspended'], default: 'none' },
+    developerType: { type: String, enum: ['personal', 'organization'], default: 'personal' },
+    developerProfile: {
+        companyName: { type: String, default: '' },
+        website: { type: String, default: '' },
+        supportEmail: { type: String, default: '' },
+        description: { type: String, default: '' }
+    },
+    
+    // 🆕 টিম ম্যানেজমেন্টের জন্য ফিল্ড
+    teamMembers: [{
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        role: { type: String, enum: ['admin', 'release_manager', 'analyst', 'support'] }
+    }],
+
     resetOtp: { type: String, default: null },
-     securityPin: { type: String, default: null }, // ৮ ডিজিটের পিন সেভ হবে
-    isPinSet: { type: Boolean, default: false }, // পিন সেট করা আছে কিনা
     resetOtpExpiry: { type: Date, default: null },
-    createdAt: { type: Date, default: Date.now },
-    isVerified: { type: Boolean, default: false }
+    createdAt: { type: Date, default: Date.now }
 });
 
+// পাসওয়ার্ড হ্যাশিং (সেভ হওয়ার আগে)
 userSchema.pre('save', async function () {
     if (!this.isModified('password')) return;
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
 });
 
+// পাসওয়ার্ড চেক করার মেথড
 userSchema.methods.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
-};
-
-userSchema.pre('save', async function () {
-    if (!this.isModified('securityPin') || !this.securityPin) return;
-    const salt = await bcrypt.genSalt(10);
-    this.securityPin = await bcrypt.hash(this.securityPin, salt);
-});
-
-userSchema.methods.comparePin = async function (candidatePin) {
-    if (!this.securityPin) return false;
-    return await bcrypt.compare(candidatePin, this.securityPin);
 };
 
 module.exports = mongoose.model('User', userSchema);

@@ -111,40 +111,45 @@
         const token = localStorage.getItem('dsbd_token');
         const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
 
-        function handleRegister(e) {
+              function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
             
-            btn.innerText = "Processing...";
+            btn.innerText = "Submitting Application...";
             btn.disabled = true;
 
-            // 🆕 আসল API কল
-            fetch(`${API_URL}/api/auth/upgrade-developer`, {
+            // 🆕 ডেভেলপার অ্যাপ্লিকেশন সাবমিট
+            fetch(`${API_URL}/api/auth/apply-developer`, {
                 method: 'POST',
                 headers: { 
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
-                }
+                },
+                body: JSON.stringify({
+                    developerType: 'personal', // আপাতত পার্সোনাল
+                    companyName: document.getElementById('companyName').value,
+                    website: '', 
+                    supportEmail: document.getElementById('devEmail').value,
+                    description: 'New developer application'
+                })
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    // লোকাল স্টোরেজে রোল আপডেট
-                    user.role = 'developer';
-                    user.isVerified = false;
+                    // লোকাল স্টোরেজে স্ট্যাটাস আপডেট
+                    user.developerStatus = 'pending';
                     localStorage.setItem('dsbd_user', JSON.stringify(user));
                     
-                    alert("Registration submitted successfully! Pending admin verification.");
-                    window.location.href = 'developer-dashboard.html';
+                    alert("Application submitted! Please wait for Admin approval.");
+                    window.location.href = 'profile.html';
                 } else {
-                    alert(data.message || "Failed to register.");
+                    alert(data.message || "Submission failed.");
                     btn.innerText = "Pay & Submit for Review";
                     btn.disabled = false;
                 }
             })
-            .catch((err) => {
-                console.error(err);
-                alert("Server error. Please try again.");
+            .catch(() => {
+                alert("Server error.");
                 btn.innerText = "Pay & Submit for Review";
                 btn.disabled = false;
             });

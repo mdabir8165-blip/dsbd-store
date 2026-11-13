@@ -242,4 +242,70 @@ router.post('/upgrade-developer', auth, async (req, res) => {
     }
 });
 
+// 🆕 ১. ডেভেলপার অ্যাপ্লিকেশন সাবমিট (স্ট্যাটাস Pending হবে)
+router.post('/apply-developer', auth, async (req, res) => {
+    try {
+        const { developerType, companyName, website, supportEmail, description } = req.body;
+        const user = await User.findById(req.user._id);
+        
+        if (user.developerStatus === 'pending' || user.developerStatus === 'approved') {
+            return res.status(400).json({ message: 'Application already pending or approved.' });
+        }
+
+        user.developerStatus = 'pending';
+        user.developerType = developerType || 'personal';
+        user.developerProfile = { companyName, website, supportEmail, description };
+        
+        await user.save();
+        res.json({ success: true, message: 'Developer application submitted. Pending Admin approval.' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// 🆕 ২. অ্যাডমিন ডেভেলপার অ্যাপ্লিকেশন অ্যাপ্রুভ করা
+router.put('/admin/approve-developer/:id', auth, async (req, res) => {
+    try {
+        if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+        
+        const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        user.developerStatus = 'approved';
+        user.role = 'developer'; // রোল আপডেট
+        await user.save();
+
+        res.json({ success: true, message: 'Developer approved successfully.' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// 🆕 ৩. অ্যাডমিন ডেভেলপার রিজেক্ট করা
+router.put('/admin/reject-developer/:id', auth, async (req, res) => {
+    try {
+        if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+        
+        const user = await User.findById(req.params.id);
+        user.developerStatus = 'rejected';
+        user.role = 'user'; // আবার সাধারণ ইউজার
+        await user.save();
+
+        res.json({ success: true, message: 'Developer rejected.' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// 🆕 ৪. অ্যাডমিন পেন্ডিং ডেভেলপার লিস্ট দেখার জন্য
+router.get('/admin/pending-developers', auth, async (req, res) => {
+    try {
+        if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+        const users = await User.find({ developerStatus: 'pending' }).select('-password');
+        res.json({ users });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 module.exports = router;

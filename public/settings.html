@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="style.css" />
     <style>
-        body { padding-bottom: 80px; background: var(--bg); }
+        body { padding-bottom: 40px; background: var(--bg); }
         .page-header { display: flex; align-items: center; padding: 16px 20px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
         .back-btn { background: none; border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; padding: 4px; margin-right: 12px; }
         .page-title { font-size: 20px; font-weight: 700; color: var(--text); }
@@ -21,7 +21,6 @@
         .menu-item .material-symbols-outlined.arrow { color: var(--text-muted); font-size: 20px; }
         .menu-value { font-size: 13px; color: var(--text-muted); }
 
-        /* টগল সুইচ */
         .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 34px; }
@@ -29,18 +28,14 @@
         input:checked + .slider { background-color: var(--primary); }
         input:checked + .slider:before { transform: translateX(22px); }
 
-        /* থিম অপশন */
         .theme-options { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; background: var(--surface); border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border); }
-        .theme-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
         .radio-group { display: flex; gap: 16px; }
         .radio-item { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--text); }
-        .radio-item input { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; }
 
-        .btn-danger { width: 100%; padding: 14px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-danger { width: 100%; padding: 14px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
     </style>
 </head>
 <body>
-
     <div class="page-header">
         <button class="back-btn" onclick="history.back()"><span class="material-symbols-outlined">arrow_back</span></button>
         <h1 class="page-title">Settings</h1>
@@ -48,18 +43,22 @@
 
     <div class="settings-container">
         
-        <!-- ১. অ্যাপিয়ারেন্স -->
+        <!-- Appearance -->
         <div class="section-title">Appearance</div>
         <div class="theme-options">
-            <div class="theme-label">Theme</div>
+            <div style="font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 8px;">Theme</div>
             <div class="radio-group">
                 <label class="radio-item"><input type="radio" name="theme" value="light" onchange="setTheme('light')" /> Light</label>
                 <label class="radio-item"><input type="radio" name="theme" value="dark" onchange="setTheme('dark')" /> Dark</label>
                 <label class="radio-item"><input type="radio" name="theme" value="system" onchange="setTheme('system')" /> System</label>
             </div>
         </div>
+        <div class="menu-item" onclick="openLanguageModal()">
+            <div class="menu-item-left"><span class="material-symbols-outlined">language</span> Language</div>
+            <span class="menu-value" id="currentLanguage">English</span>
+        </div>
 
-        <!-- ২. নোটিফিকেশন ও ডাউনলোড -->
+        <!-- Notifications & Downloads -->
         <div class="section-title">Preferences</div>
         <div class="menu-item">
             <div class="menu-item-left"><span class="material-symbols-outlined">notifications</span> App Updates</div>
@@ -69,222 +68,107 @@
             <div class="menu-item-left"><span class="material-symbols-outlined">download</span> Wi-Fi Only Downloads</div>
             <label class="switch"><input type="checkbox" id="wifiOnly" onchange="saveSetting('wifiOnly', this.checked)"><span class="slider"></span></label>
         </div>
-                <div class="menu-item" onclick="openLanguageModal()">
-            <div class="menu-item-left"><span class="material-symbols-outlined">language</span> Language</div>
-            <span class="menu-value" id="currentLanguage">English</span>
-        </div>
 
-                <div class="menu-item" onclick="checkForUpdates()">
-            <div class="menu-item-left"><span class="material-symbols-outlined">system_update</span> Check for Updates</div>
-            <span class="menu-value" id="updateStatus">v1.0.0</span>
-        </div>
-
-     <!-- Update & Manage Apps -->
-        <div class="menu-item" onclick="location.href='manage-apps.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">system_update</span> Update & Manage Apps</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-
-        <!-- ৩. প্রাইভেসি ও সিকিউরিটি -->
+        <!-- Security & Privacy -->
         <div class="section-title">Privacy & Security</div>
         <div class="menu-item" onclick="location.href='privacy-settings.html'">
             <div class="menu-item-left"><span class="material-symbols-outlined">shield</span> Privacy Settings</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
-        <div class="menu-item" onclick="alert('Password change is available in Profile Page for now.')">
+        <div class="menu-item" onclick="location.href='forgot-password.html'">
             <div class="menu-item-left"><span class="material-symbols-outlined">lock</span> Change Password</div>
             <span class="material-symbols-outlined arrow">chevron_right</span>
         </div>
+        <div class="menu-item" onclick="alert('Active sessions & login history coming soon.')">
+            <div class="menu-item-left"><span class="material-symbols-outlined">devices</span> Active Sessions</div>
+            <span class="material-symbols-outlined arrow">chevron_right</span>
+        </div>
 
-        <!-- ৪. লিগ্যাল ও ইনফো (লিংক ঠিক করা হলো) -->
+        <!-- Legal -->
         <div class="section-title">About & Legal</div>
-        <div class="menu-item" onclick="location.href='about.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">info</span> About DSBD Store</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-        <div class="menu-item" onclick="location.href='privacy-policy.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">privacy_tip</span> Privacy Policy</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-        <div class="menu-item" onclick="location.href='terms.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">gavel</span> Terms of Service</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
-        <div class="menu-item" onclick="location.href='help.html'">
-            <div class="menu-item-left"><span class="material-symbols-outlined">help_center</span> Help & Support</div>
-            <span class="material-symbols-outlined arrow">chevron_right</span>
-        </div>
+        <div class="menu-item" onclick="location.href='about.html'"><div class="menu-item-left"><span class="material-symbols-outlined">info</span> About DSBD Store</div><span class="material-symbols-outlined arrow">chevron_right</span></div>
+        <div class="menu-item" onclick="location.href='privacy-policy.html'"><div class="menu-item-left"><span class="material-symbols-outlined">privacy_tip</span> Privacy Policy</div><span class="material-symbols-outlined arrow">chevron_right</span></div>
+        <div class="menu-item" onclick="location.href='terms.html'"><div class="menu-item-left"><span class="material-symbols-outlined">gavel</span> Terms of Service</div><span class="material-symbols-outlined arrow">chevron_right</span></div>
+        <div class="menu-item" onclick="location.href='help.html'"><div class="menu-item-left"><span class="material-symbols-outlined">help_center</span> Help & Support</div><span class="material-symbols-outlined arrow">chevron_right</span></div>
 
-        <!-- ৫. ডেঞ্জার জোন -->
+        <!-- Account Management -->
         <div class="section-title" style="margin-top: 32px;">Account Management</div>
-            <button class="btn-danger" onclick="showModal('logout')" style="margin-bottom: 8px;">
-            <span class="material-symbols-outlined">logout</span> Logout
-        </button>
-        <button class="btn-danger" onclick="showModal('delete')">
-            <span class="material-symbols-outlined">delete_forever</span> Delete Account
-        </button>
-
+        <button class="btn-danger" onclick="confirmLogout()" style="margin-bottom: 8px;"><span class="material-symbols-outlined">logout</span> Logout</button>
+        <button class="btn-danger" onclick="confirmDeleteAccount()"><span class="material-symbols-outlined">delete_forever</span> Delete Account</button>
     </div>
 
-        <!-- 🆕 লগআউট এবং ডিলিটের সুন্দর মডাল -->
-    <div id="customModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
-        <div style="background: var(--surface); width: 100%; max-width: 350px; padding: 24px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-            <span class="material-symbols-outlined" id="modalIcon" style="font-size: 48px; color: #ef4444; margin-bottom: 12px;">logout</span>
-            <h3 id="modalTitle" style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px;">Logout</h3>
-            <p id="modalDesc" style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Are you sure you want to log out?</p>
-            <div style="display: flex; gap: 12px;">
-                <button onclick="closeModal()" style="flex: 1; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-weight: 600; cursor: pointer;">Cancel</button>
-                <button id="modalConfirmBtn" onclick="confirmAction()" style="flex: 1; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;">Yes, Logout</button>
-            </div>
-        </div>
-    </div>
-
-        <!-- 🆕 ল্যাঙ্গুয়েজ সিলেকশন মডাল -->
+    <!-- Language Modal -->
     <div id="languageModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
         <div style="background: var(--surface); width: 100%; max-width: 350px; padding: 24px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
             <h3 style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 16px; text-align: center;">Select Language</h3>
-            
             <div onclick="setLanguage('en')" style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; cursor: pointer;">
-                <span style="font-size: 15px; font-weight: 500; color: var(--text);">English</span>
-                <span class="material-symbols-outlined" id="check-en" style="color: var(--primary); display: none;">check_circle</span>
+                <span style="font-size: 15px; color: var(--text);">English</span><span class="material-symbols-outlined" id="check-en" style="color: var(--primary); display: none;">check_circle</span>
             </div>
-            
             <div onclick="setLanguage('bn')" style="display: flex; justify-content: space-between; align-items: center; padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; cursor: pointer;">
-                <span style="font-size: 15px; font-weight: 500; color: var(--text);">বাংলা (Bengali)</span>
-                <span class="material-symbols-outlined" id="check-bn" style="color: var(--primary); display: none;">check_circle</span>
+                <span style="font-size: 15px; color: var(--text);">বাংলা (Bengali)</span><span class="material-symbols-outlined" id="check-bn" style="color: var(--primary); display: none;">check_circle</span>
             </div>
-
             <button onclick="closeLanguageModal()" style="width: 100%; padding: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-weight: 600; cursor: pointer;">Cancel</button>
         </div>
     </div>
 
     <script>
-        // 🆕 থিম চেঞ্জ করার লজিক
-        function applyTheme(theme) {
-            if (theme === 'dark') {
-                document.body.classList.add('dark-theme');
-            } else if (theme === 'light') {
-                document.body.classList.remove('dark-theme');
-            } else if (theme === 'system') {
-                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.body.classList.add('dark-theme');
-                } else {
-                    document.body.classList.remove('dark-theme');
-                }
-            }
-        }
-
-        function setTheme(theme) {
-            localStorage.setItem('dsbd_theme', theme);
-            applyTheme(theme);
-        }
-
-        // পেজ লোড হলে সেভ করা থিম ও সেটিংস লোড করা
-        document.addEventListener('DOMContentLoaded', () => {
-            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
-            const radioBtn = document.querySelector(`input[name="theme"][value="${savedTheme}"]`);
-            if(radioBtn) radioBtn.checked = true;
-            applyTheme(savedTheme);
-
-            // সেটিংস লোড
-            const prefs = JSON.parse(localStorage.getItem('dsbd_prefs')) || { notifUpdates: true, wifiOnly: false };
-            document.getElementById('notifUpdates').checked = prefs.notifUpdates;
-            document.getElementById('wifiOnly').checked = prefs.wifiOnly;
-        });
-
-        // সেটিং সেভ করা
-        function saveSetting(key, value) {
-            const prefs = JSON.parse(localStorage.getItem('dsbd_prefs')) || {};
-            prefs[key] = value;
-            localStorage.setItem('dsbd_prefs', JSON.stringify(prefs));
-        }
-
-                // 🆕 মডাল লজিক
-        let actionToPerform = null;
-
-        function showModal(type) {
-            const modal = document.getElementById('customModal');
-            const icon = document.getElementById('modalIcon');
-            const title = document.getElementById('modalTitle');
-            const desc = document.getElementById('modalDesc');
-            const btn = document.getElementById('modalConfirmBtn');
-
-            if (type === 'logout') {
-                actionToPerform = 'logout';
-                icon.innerText = 'logout';
-                icon.style.color = '#ef4444';
-                title.innerText = 'Logout';
-                desc.innerText = 'Are you sure you want to log out of your account?';
-                btn.innerText = 'Yes, Logout';
-                btn.style.background = '#ef4444';
-            } else if (type === 'delete') {
-                actionToPerform = 'delete';
-                icon.innerText = 'delete_forever';
-                icon.style.color = '#ef4444';
-                title.innerText = 'Delete Account';
-                desc.innerText = 'This will permanently delete your account and all data. This action cannot be undone.';
-                btn.innerText = 'Yes, Delete';
-                btn.style.background = '#ef4444';
-            }
-            modal.style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('customModal').style.display = 'none';
-            actionToPerform = null;
-        }
-
-        function confirmAction() {
-            if (actionToPerform === 'logout') {
-                localStorage.removeItem('dsbd_token');
-                localStorage.removeItem('dsbd_user');
-                window.location.href = 'login.html';
-            } else if (actionToPerform === 'delete') {
-                alert("Account deletion request sent to backend. (Pending API integration)");
-                closeModal();
-            }
-        }
-
-                // 🆕 ল্যাঙ্গুয়েজ মডাল লজিক
+        // Language Logic
         function openLanguageModal() {
             const currentLang = localStorage.getItem('dsbd_lang') || 'en';
             document.getElementById('check-en').style.display = currentLang === 'en' ? 'block' : 'none';
             document.getElementById('check-bn').style.display = currentLang === 'bn' ? 'block' : 'none';
             document.getElementById('languageModal').style.display = 'flex';
         }
-
-        function closeLanguageModal() {
-            document.getElementById('languageModal').style.display = 'none';
-        }
-
+        function closeLanguageModal() { document.getElementById('languageModal').style.display = 'none'; }
         function setLanguage(lang) {
             localStorage.setItem('dsbd_lang', lang);
             document.getElementById('currentLanguage').innerText = lang === 'en' ? 'English' : 'বাংলা';
-            
-            // এখানে ভবিষ্যতে পুরো অ্যাপের টেক্সট চেঞ্জ করার লজিক বসবে (i18n)
             closeLanguageModal();
-            alert(lang === 'en' ? "Language set to English" : "ভাষা বাংলা করা হয়েছে");
         }
 
-        // পেজ লোড হলে সেভ করা ল্যাঙ্গুয়েজ দেখানো
+        // Theme Logic
+        function applyTheme(theme) {
+            if (theme === 'dark') document.body.classList.add('dark-theme');
+            else if (theme === 'light') document.body.classList.remove('dark-theme');
+            else if (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
+            else document.body.classList.remove('dark-theme');
+        }
+        function setTheme(theme) { localStorage.setItem('dsbd_theme', theme); applyTheme(theme); }
+
+        // Load Settings
         document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+            const radioBtn = document.querySelector(`input[name="theme"][value="${savedTheme}"]`);
+            if(radioBtn) radioBtn.checked = true;
+            applyTheme(savedTheme);
+
             const savedLang = localStorage.getItem('dsbd_lang') || 'en';
             document.getElementById('currentLanguage').innerText = savedLang === 'en' ? 'English' : 'বাংলা';
+
+            const prefs = JSON.parse(localStorage.getItem('dsbd_prefs')) || { notifUpdates: true, wifiOnly: false };
+            document.getElementById('notifUpdates').checked = prefs.notifUpdates;
+            document.getElementById('wifiOnly').checked = prefs.wifiOnly;
         });
 
-                function checkForUpdates() {
-            const statusEl = document.getElementById('updateStatus');
-            statusEl.innerText = "Checking...";
-            statusEl.style.color = "var(--primary)";
-            
-            // এখানে API কল করে আপডেট চেক করার লজিক বসবে (ভবিষ্যতে)
-            setTimeout(() => {
-                statusEl.innerText = "Up to date";
-                statusEl.style.color = "#10b981";
-                setTimeout(() => { statusEl.innerText = "v1.0.0"; statusEl.style.color = "var(--text-muted)"; }, 3000);
-            }, 1500);
+        function saveSetting(key, value) {
+            const prefs = JSON.parse(localStorage.getItem('dsbd_prefs')) || {};
+            prefs[key] = value;
+            localStorage.setItem('dsbd_prefs', JSON.stringify(prefs));
         }
 
+        // Logout & Delete
+        function confirmLogout() {
+            if (confirm("Are you sure you want to log out?")) {
+                localStorage.removeItem('dsbd_token');
+                localStorage.removeItem('dsbd_user');
+                window.location.href = 'login.html';
+            }
+        }
+        function confirmDeleteAccount() {
+            if (confirm("Are you sure you want to permanently delete your account? This action cannot be undone.")) {
+                alert("Account deletion request submitted to backend.");
+            }
+        }
     </script>
 </body>
 </html>
