@@ -18,14 +18,18 @@
         .header-logo h2 { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 12px; }
         .header-logo p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
 
+        /* 🆕 অ্যাকাউন্ট টাইপ সিলেকশন */
+        .type-selection { display: flex; gap: 12px; margin-bottom: 24px; }
+        .type-card { flex: 1; background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .type-card.active { border-color: var(--primary); background: rgba(1, 135, 95, 0.05); }
+        .type-card .material-symbols-outlined { font-size: 32px; color: var(--primary); margin-bottom: 8px; }
+        .type-card span { font-size: 14px; font-weight: 600; color: var(--text); display: block; }
+
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: var(--surface); color: var(--text); font-family: inherit; }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-group input, .form-group textarea { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: var(--surface); color: var(--text); font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
         
-        .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        @media (max-width: 600px) { .row-grid { grid-template-columns: 1fr; gap: 0; } }
-
         .fee-box { background: rgba(1, 135, 95, 0.1); border: 1px solid var(--primary); padding: 16px; border-radius: 12px; margin: 24px 0; display: flex; justify-content: space-between; align-items: center; }
         .fee-title { font-size: 14px; font-weight: 600; color: var(--text); }
         .fee-amount { font-size: 20px; font-weight: 800; color: var(--primary); }
@@ -52,48 +56,55 @@
             <p>Provide accurate information for verification.</p>
         </div>
 
+        <!-- 🆕 অ্যাকাউন্ট টাইপ -->
+        <div class="type-selection">
+            <div class="type-card active" id="typePersonal" onclick="selectType('personal')">
+                <span class="material-symbols-outlined">person</span>
+                <span>Personal</span>
+            </div>
+            <div class="type-card" id="typeOrganization" onclick="selectType('organization')">
+                <span class="material-symbols-outlined">business</span>
+                <span>Organization</span>
+            </div>
+        </div>
+
         <form id="devRegForm" onsubmit="handleRegister(event)">
             <div class="form-group">
-                <label>Legal Full Name *</label>
+                <label id="nameLabel">Full Name *</label>
                 <input type="text" id="devName" placeholder="Your official name" required />
             </div>
             
             <div class="form-group">
-                <label>Company/Developer Name *</label>
+                <label id="companyLabel">Public Developer Name *</label>
                 <input type="text" id="companyName" placeholder="e.g. DSBD Studio" required />
             </div>
 
-            <div class="row-grid">
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="devEmail" placeholder="you@example.com" required />
+            </div>
+
+            <!-- অর্গানাইজেশনের জন্য বাড়তি ফিল্ড (ডিফল্টভাবে হাইড থাকবে) -->
+            <div id="orgFields" style="display: none;">
                 <div class="form-group">
-                    <label>Email Address *</label>
-                    <input type="email" id="devEmail" placeholder="you@example.com" required />
+                    <label>Organization Website</label>
+                    <input type="url" id="orgWebsite" placeholder="https://yourcompany.com" />
                 </div>
                 <div class="form-group">
-                    <label>Phone Number *</label>
-                    <input type="tel" id="devPhone" placeholder="+880 1XXX-XXXXXX" required />
+                    <label>Authorized Representative Name</label>
+                    <input type="text" id="orgRep" placeholder="Representative Name" />
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Full Address *</label>
-                <textarea id="devAddress" rows="2" placeholder="Street, City, Country" required></textarea>
-            </div>
-
-            <div class="row-grid">
-                <div class="form-group">
-                    <label>National ID / Passport No *</label>
-                    <input type="text" id="devNid" placeholder="ID Number" required />
-                </div>
-                <div class="form-group">
-                    <label>Payment Method (Bkash/Nagad) *</label>
-                    <input type="text" id="devPayment" placeholder="Account Number" required />
-                </div>
+                <label>Developer Description *</label>
+                <textarea id="devDesc" rows="3" placeholder="Describe what kind of apps you build..." required></textarea>
             </div>
 
             <!-- ফি সেকশন -->
             <div class="fee-box">
                 <div class="fee-title">One-time Registration Fee</div>
-                <div class="fee-amount" id="feeAmount">Determined by DSBD Store</div>
+                <div class="fee-amount">Determined by DSBD Store</div>
             </div>
 
             <!-- চুক্তি -->
@@ -102,61 +113,84 @@
                 <label for="devAgreement">I agree to the <a href="developer-agreement.html" target="_blank" style="color: var(--primary);">Developer Agreement</a> and confirm that all provided information is accurate.</label>
             </div>
 
-            <button type="submit" class="btn" id="regBtn">Pay & Submit for Review</button>
+            <button type="submit" class="btn" id="regBtn">Submit Application</button>
         </form>
     </div>
 
     <script>
-               const API_URL = 'https://dsbd-store.onrender.com'; // 🆕 নিশ্চিত করা হলো
+        const API_URL = 'https://dsbd-store.onrender.com';
         const token = localStorage.getItem('dsbd_token');
         const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
+        let currentType = 'personal';
 
-              function handleRegister(e) {
+        if (!token || !user._id) {
+            window.location.href = 'login.html';
+        }
+
+        // 🆕 টাইপ সিলেকশন লজিক
+        function selectType(type) {
+            currentType = type;
+            document.getElementById('typePersonal').classList.remove('active');
+            document.getElementById('typeOrganization').classList.remove('active');
+            
+            if (type === 'personal') {
+                document.getElementById('typePersonal').classList.add('active');
+                document.getElementById('orgFields').style.display = 'none';
+                document.getElementById('nameLabel').innerText = "Full Name *";
+                document.getElementById('companyLabel').innerText = "Public Developer Name *";
+            } else {
+                document.getElementById('typeOrganization').classList.add('active');
+                document.getElementById('orgFields').style.display = 'block';
+                document.getElementById('nameLabel').innerText = "Organization Legal Name *";
+                document.getElementById('companyLabel').innerText = "Public Organization Name *";
+            }
+        }
+
+        function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
             
-            btn.innerText = "Submitting Application...";
+            btn.innerText = "Submitting...";
             btn.disabled = true;
 
-            // 🆕 ডেভেলপার অ্যাপ্লিকেশন সাবমিট
+            const payload = {
+                developerType: currentType,
+                legalName: document.getElementById('devName').value,
+                companyName: document.getElementById('companyName').value,
+                supportEmail: document.getElementById('devEmail').value,
+                description: document.getElementById('devDesc').value,
+                website: currentType === 'organization' ? document.getElementById('orgWebsite').value : ''
+            };
+
+            // 🆕 ব্যাকএন্ডে ডাটা পাঠানো
             fetch(`${API_URL}/api/auth/apply-developer`, {
                 method: 'POST',
                 headers: { 
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    developerType: 'personal', // আপাতত পার্সোনাল
-                    companyName: document.getElementById('companyName').value,
-                    website: '', 
-                    supportEmail: document.getElementById('devEmail').value,
-                    description: 'New developer application'
-                })
+                body: JSON.stringify(payload)
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    // লোকাল স্টোরেজে স্ট্যাটাস আপডেট
                     user.developerStatus = 'pending';
                     localStorage.setItem('dsbd_user', JSON.stringify(user));
                     
-                    alert("Application submitted! Please wait for Admin approval.");
+                    alert("Application submitted! Pending Admin approval.");
                     window.location.href = 'profile.html';
                 } else {
                     alert(data.message || "Submission failed.");
-                    btn.innerText = "Pay & Submit for Review";
+                    btn.innerText = "Submit Application";
                     btn.disabled = false;
                 }
             })
             .catch(() => {
                 alert("Server error.");
-                btn.innerText = "Pay & Submit for Review";
+                btn.innerText = "Submit Application";
                 btn.disabled = false;
             });
         }
-           
-       
-        
     </script>
 
     <script>

@@ -163,6 +163,7 @@
             }
             
             loadDeveloperApps();
+            checkDeveloperType()
         }
 
         function requestAd() {
@@ -229,6 +230,27 @@
             } catch (err) {
                 console.error(err);
                 document.getElementById('myAppsList').innerHTML = '<p style="text-align:center; color: #ef4444;">Failed to load apps.</p>';
+            }
+        }
+
+                // 🆕 অর্গানাইজেশন ডেভেলপার হলে টিম ম্যানেজমেন্ট অপশন দেখানো
+        function checkDeveloperType() {
+            const user = JSON.parse(localStorage.getItem('dsbd_user') || '{}');
+            
+            // যদি অর্গানাইজেশন টাইপ হয়
+            if (user.developerType === 'organization') {
+                // কুইক অ্যাকশনে টিম ম্যানেজমেন্ট বাটন যোগ করা
+                const actionGrid = document.querySelector('.action-grid');
+                if (actionGrid) {
+                    const teamBtn = document.createElement('div');
+                    teamBtn.className = 'action-card';
+                    teamBtn.onclick = () => location.href = 'developer-team.html'; // পরবর্তীতে পেজ বানানো হবে
+                    teamBtn.innerHTML = `
+                        <span class="material-symbols-outlined">group_add</span>
+                        <span>Team Management</span>
+                    `;
+                    actionGrid.appendChild(teamBtn);
+                }
             }
         }
 
