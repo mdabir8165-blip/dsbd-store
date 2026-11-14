@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="style.css" />
     <style>
-        body { padding-bottom: 140px; background: var(--bg); }
+        body { padding-bottom: 100px; background: var(--bg); }
         
         .profile-header { display: flex; flex-direction: column; align-items: center; padding: 40px 20px 24px; background: var(--surface); border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; position: relative; border-bottom: 1px solid var(--border); }
         .avatar-container { position: relative; margin-bottom: 16px; }
@@ -27,8 +27,34 @@
         .menu-item-left .material-symbols-outlined { color: var(--primary); }
         .menu-item .material-symbols-outlined.arrow { color: var(--text-muted); font-size: 20px; }
         
-        .btn-logout { width: 100%; padding: 16px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-delete { width: 100%; padding: 12px; background: transparent; color: #ef4444; border: 1px solid var(--border); border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 12px; }
+                /* 🆕 লগআউট এবং ডিলিট বাটন ফিক্স */
+        .btn-logout, .btn-delete {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px; /* বাটনগুলোর মাঝে দূরত্ব */
+        }
+
+        .btn-logout {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+        }
+
+        .btn-delete {
+            background: transparent;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+     
 
         .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
         .modal-content { background: var(--surface); width: 100%; max-width: 400px; padding: 30px; border-radius: 20px; border: 1px solid var(--border); }
