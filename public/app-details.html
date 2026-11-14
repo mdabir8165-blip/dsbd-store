@@ -41,9 +41,9 @@
         .icon-btn .material-symbols-outlined { font-size: 24px; }
         .icon-btn.active { color: var(--primary); }
 
-        /* মেইন কন্টেন্ট */
+        /* মেইন কন্টেন্ট (ফুটারের জন্য নিচে জায়গা) */
         main {
-            padding-bottom: 140px; /* ফুটার ও নেভিগেশনের জন্য নিচে জায়গা */
+            padding-bottom: 60px !important; /* ফুটারের উচ্চতার সমান জায়গা */
             background: var(--bg) !important;
         }
 
@@ -110,21 +110,19 @@
         .safety-text h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
         .safety-text p { font-size: 13px; color: var(--text-muted); }
 
-        /* 🆕 ফুটার নিচে ফিক্সড */
+  /* 🆕 ফুটার (একদম স্ক্রিনের নিচে আটকে থাকবে) */
         .app-footer {
             position: fixed;
-            bottom: 64px; /* বটম নেভের ঠিক উপরে */
+            bottom: 0; /* 🆕 একদম নিচে */
             left: 0;
             width: 100%;
-            padding: 12px 16px;
-            font-size: 12px;
+            padding: 16px;
+            font-size: 13px;
             color: var(--text-muted);
             border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            text-align: center;
             background: var(--bg);
-            z-index: 99;
+            z-index: 90;
         }
         .app-footer span { padding: 0 16px; }
 
@@ -268,10 +266,9 @@
     </div>
 </main>
 
-<!-- 🆕 ফুটার (ফিক্সড) -->
+<!-- 🆕 Footer -->
 <div class="app-footer">
-    <span>&copy; 2026 DSBD Store. All rights reserved.</span>
-    <span>Founder: MD Abir</span>
+    &copy; 2026 DSBD Store. All rights reserved.
 </div>
 
 <script src="app-details.js"></script>
