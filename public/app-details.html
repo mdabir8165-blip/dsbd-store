@@ -257,6 +257,20 @@
             .icon-btn:hover { background: none !important; }
             .btn-install:hover { background: var(--primary) !important; }
         }
+
+        /* 🆕 নিচের বাড়তি কালো জায়গা ফিক্স */
+body {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+main {
+    padding-bottom: 40px; /* স্ক্রল করার জন্য একটু জায়গা */
+    min-height: calc(100vh - 200px); /* কন্টেন্ট কম হলেও পুরো স্ক্রিন জুড়ে থাকবে */
+}
+.details-section:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
     </style>
 </head>
 <body>
@@ -322,12 +336,9 @@
 
 
 
-    <!-- 🆕 অ্যাড স্পেস (ইনস্টল বাটনের নিচে, ডিফল্ট হাইড) -->
-    <div class="details-section" id="detailsAdSpace" style="display: none; padding-top: 0; padding-bottom: 16px; border: none;">
-        <div style="background: var(--surface); border-radius: 12px; padding: 16px; text-align: center;">
-            <p style="color: var(--text-muted); font-size: 13px;">Advertisement</p>
-            <!-- এখানে ভবিষ্যতে অ্যাড কোড বসাবে -->
-        </div>
+      <!-- Ad Space (App Details) -->
+    <div id="detailsAdSpace" style="display: none; padding: 16px; text-align: center; background: var(--surface); margin: 16px; border-radius: 12px;">
+        <p style="color: var(--text-muted); font-size: 13px;">Advertisement</p>
     </div>
 
     <!-- Screenshots -->
