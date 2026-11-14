@@ -232,6 +232,27 @@
         .safety-text h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
         .safety-text p { font-size: 13px; color: var(--text-muted); }
 
+        /* 🆕 নিচের কালো দাগ দূর করতে এবং অটো-বড় হতে */
+body {
+    padding-bottom: 0 !important; /* বটম নেভিগেশনের জন্য প্যাডিং বাদ */
+    margin-bottom: 0 !important;
+    background: var(--bg) !important;
+}
+
+main {
+    min-height: calc(100vh - 60px) !important; /* স্ক্রিনের পুরো উচ্চতা নেবে */
+    padding-bottom: 20px !important;
+    display: flex;
+    flex-direction: column;
+}
+
+/* শেষ সেকশনের নিচে বাড়তি মার্জিন বন্ধ */
+.details-section:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    flex-grow: 1; /* বাকি জায়গাটুকু এই সেকশনটা ঢেকে রাখবে */
+}
+
         /* ===== LAPTOP / DESKTOP VIEW ===== */
         @media (min-width: 769px) {
             .details-header {
@@ -258,19 +279,6 @@
             .btn-install:hover { background: var(--primary) !important; }
         }
 
-        /* 🆕 নিচের বাড়তি কালো জায়গা ফিক্স */
-body {
-    padding-bottom: 0 !important;
-    margin-bottom: 0 !important;
-}
-main {
-    padding-bottom: 40px; /* স্ক্রল করার জন্য একটু জায়গা */
-    min-height: calc(100vh - 200px); /* কন্টেন্ট কম হলেও পুরো স্ক্রিন জুড়ে থাকবে */
-}
-.details-section:last-child {
-    margin-bottom: 0 !important;
-    padding-bottom: 0 !important;
-}
     </style>
 </head>
 <body>
