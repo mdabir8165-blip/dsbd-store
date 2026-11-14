@@ -93,8 +93,8 @@
 
         <!-- Account Management -->
         <div class="section-title" style="margin-top: 32px;">Account Management</div>
-        <button class="btn-danger" onclick="confirmLogout()" style="margin-bottom: 8px;"><span class="material-symbols-outlined">logout</span> Logout</button>
-        <button class="btn-danger" onclick="confirmDeleteAccount()"><span class="material-symbols-outlined">delete_forever</span> Delete Account</button>
+                <button class="btn-danger" onclick="showModal('logout')" style="margin-bottom: 8px;"><span class="material-symbols-outlined">logout</span> Logout</button>
+        <button class="btn-danger" onclick="showModal('delete')"><span class="material-symbols-outlined">delete_forever</span> Delete Account</button>
     </div>
 
     <!-- Language Modal -->
@@ -108,6 +108,19 @@
                 <span style="font-size: 15px; color: var(--text);">বাংলা (Bengali)</span><span class="material-symbols-outlined" id="check-bn" style="color: var(--primary); display: none;">check_circle</span>
             </div>
             <button onclick="closeLanguageModal()" style="width: 100%; padding: 14px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 12px; font-weight: 600; cursor: pointer;">Cancel</button>
+        </div>
+    </div>
+
+        <!-- 🆕 Custom Modal -->
+    <div id="customModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+        <div style="background: var(--surface); width: 100%; max-width: 350px; padding: 24px; border-radius: 20px; text-align: center;">
+            <span class="material-symbols-outlined" id="modalIcon" style="font-size: 48px; color: #ef4444; margin-bottom: 12px;">logout</span>
+            <h3 id="modalTitle" style="font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px;">Logout</h3>
+            <p id="modalDesc" style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px;">Are you sure you want to log out?</p>
+            <div style="display: flex; gap: 12px;">
+                <button onclick="closeModal()" style="flex: 1; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; font-weight: 600; cursor: pointer;">Cancel</button>
+                <button id="modalConfirmBtn" onclick="confirmAction()" style="flex: 1; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;">Yes, Logout</button>
+            </div>
         </div>
     </div>
 
@@ -156,19 +169,50 @@
             localStorage.setItem('dsbd_prefs', JSON.stringify(prefs));
         }
 
-        // Logout & Delete
-        function confirmLogout() {
-            if (confirm("Are you sure you want to log out?")) {
+
+                let actionToPerform = null;
+
+        function showModal(type) {
+            const modal = document.getElementById('customModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+            const btn = document.getElementById('modalConfirmBtn');
+
+            if (type === 'logout') {
+                actionToPerform = 'logout';
+                icon.innerText = 'logout';
+                title.innerText = 'Logout';
+                desc.innerText = 'Are you sure you want to log out of your account?';
+                btn.innerText = 'Yes, Logout';
+            } else if (type === 'delete') {
+                actionToPerform = 'delete';
+                icon.innerText = 'delete_forever';
+                title.innerText = 'Delete Account';
+                desc.innerText = 'Your account will be scheduled for deletion in 30 days. You can cancel this by logging in within 30 days.';
+                btn.innerText = 'Yes, Delete';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').style.display = 'none';
+            actionToPerform = null;
+        }
+
+        function confirmAction() {
+            if (actionToPerform === 'logout') {
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
                 window.location.href = 'login.html';
+            } else if (actionToPerform === 'delete') {
+                // 🆕 ব্যাকএন্ডে ডিলিট রিকোয়েস্ট পাঠানোর জায়গা
+                // fetch(`${API_URL}/api/auth/request-delete`, ...)
+                alert("Account scheduled for deletion in 30 days.");
+                closeModal();
             }
         }
-        function confirmDeleteAccount() {
-            if (confirm("Are you sure you want to permanently delete your account? This action cannot be undone.")) {
-                alert("Account deletion request submitted to backend.");
-            }
-        }
+    
     </script>
 </body>
 </html>

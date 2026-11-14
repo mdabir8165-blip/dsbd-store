@@ -35,9 +35,12 @@
                 <label>Email Address</label>
                 <input type="email" id="email" placeholder="you@example.com" required />
             </div>
-            <div class="input-group">
+                     <div class="input-group">
                 <label>Password</label>
-                <input type="password" id="password" placeholder="Enter your password" required />
+                <div style="position: relative;">
+                    <input type="password" id="password" placeholder="Enter your password" required style="padding-right: 40px;" />
+                    <span class="material-symbols-outlined" onclick="togglePassword('password', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted);">visibility_off</span>
+                </div>
             </div>
             <div style="text-align: right; margin-top: -8px; margin-bottom: 16px;">
     <a href="forgot-password.html" style="font-size: 13px; color: #01875f; font-weight: 600; text-decoration: none;">Forgot Password?</a>
@@ -51,6 +54,17 @@
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
+
+                function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerText = 'visibility';
+            } else {
+                input.type = 'password';
+                icon.innerText = 'visibility_off';
+            }
+        }
 
         function handleLogin(e) {
             e.preventDefault();
