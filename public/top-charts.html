@@ -2,130 +2,306 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Top Charts - DSBD Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
     <link rel="stylesheet" href="style.css" />
     <style>
-        body { padding-bottom: 80px; background: var(--bg); }
-        .top-header { position: sticky; top: 0; background: var(--bg); z-index: 100; border-bottom: 1px solid var(--border); }
-        
-        .tabs { display: flex; justify-content: center; gap: 24px; border-bottom: 1px solid var(--border); padding: 0 20px; }
-        .tab { padding: 16px 0; font-size: 15px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; }
-        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .charts-container {
+          max-width: var(--max-width);
+          margin: 0 auto;
+          padding: 24px 16px 40px;
+        }
 
-        .chart-container { max-width: var(--max-width); margin: 0 auto; padding: 20px; }
-        
-        .chart-item { display: flex; align-items: center; gap: 16px; background: var(--surface); padding: 16px; border-radius: 16px; margin-bottom: 12px; cursor: pointer; border: 1px solid var(--border); }
-        .chart-rank { font-size: 20px; font-weight: 800; color: var(--text-muted); width: 24px; text-align: center; }
-        .app-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bg); }
-        .app-icon-fallback { width: 56px; height: 56px; border-radius: 12px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
-        .app-info { flex: 1; }
-        .app-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
-        .app-dev { font-size: 13px; color: var(--text-muted); }
-        
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
-        .empty-state .material-symbols-outlined { font-size: 64px; color: var(--border); margin-bottom: 16px; }
+        .page-title {
+          font-size: 24px;
+          font-weight: 700;
+          color: var(--text);
+          margin-bottom: 24px;
+        }
+
+        /* ট্যাব নেভিগেশন */
+        .charts-tabs {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 24px;
+          border-bottom: 1px solid var(--border);
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        .charts-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+          padding: 12px 16px;
+          background: none;
+          border: none;
+          font-size: 15px;
+          font-weight: 600;
+          color: var(--text-muted);
+          cursor: pointer;
+          border-bottom: 2px solid transparent;
+          white-space: nowrap;
+          transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+          color: var(--primary);
+          border-bottom-color: var(--primary);
+        }
+
+        /* অ্যাপ লিস্ট (লম্বা ফরম্যাট - প্লে স্টোরের মতো) */
+        .chart-list {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .chart-item {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          cursor: pointer;
+        }
+
+        .chart-item:hover .chart-name { color: var(--primary); }
+
+        .chart-icon {
+          width: 64px;
+          height: 64px;
+          border-radius: 16px;
+          object-fit: cover;
+          flex-shrink: 0;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-icon-fallback {
+          width: 64px;
+          height: 64px;
+          border-radius: 16px;
+          background: var(--primary);
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          font-weight: bold;
+          flex-shrink: 0;
+        }
+
+        .chart-info {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .chart-name {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--text);
+          margin-bottom: 4px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .chart-dev {
+          font-size: 13px;
+          color: var(--text-muted);
+          margin-bottom: 4px;
+        }
+
+        .chart-stats {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 12px;
+          color: var(--text-muted);
+        }
+
+        .chart-stats span {
+          display: flex;
+          align-items: center;
+          gap: 2px;
+        }
+
+        .chart-stats .material-symbols-outlined { font-size: 14px; color: #fbbc04; }
+
+        .chart-btn {
+          padding: 8px 16px;
+          background: var(--primary-light, #e8f0fe);
+          color: var(--primary);
+          border: none;
+          border-radius: 20px;
+          font-weight: 600;
+          font-size: 13px;
+          cursor: pointer;
+          flex-shrink: 0;
+        }
+
+        @media (max-width: 480px) {
+          .chart-btn { display: none; } /* মোবাইলে বাটন লুকানো */
+        }
     </style>
 </head>
-<body>
+<body style="background: var(--bg);">
 
-    <header class="top-header">
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('free', this)">Top Free</div>
-            <div class="tab" onclick="switchTab('trending', this)">Trending</div>
-            <div class="tab" onclick="switchTab('new', this)">New</div>
+<!-- টপ হেডার -->
+<header class="top-header">
+    <div class="header-inner">
+        <div class="brand" onclick="window.location.href='index.html'">
+            <span class="material-symbols-outlined brand-icon">storefront</span>
+            <span class="brand-text">DSBD Store</span>
         </div>
-    </header>
+        <div class="search-container">
+            <div class="search-bar" onclick="window.location.href='search.html'">
+                <span class="material-symbols-outlined search-icon">search</span>
+                <span class="search-placeholder">Search apps & games</span>
+                 <span class="material-symbols-outlined voice-icon" onclick="event.stopPropagation(); location.href='search.html?voice=true'">mic</span>
 
-    <main class="chart-container" id="chartList">
-        <p style="text-align:center; padding: 20px; color: var(--text-muted);">Loading...</p>
-    </main>
+            </div>
+        </div>
+        <button class="profile-btn" onclick="location.href='profile.html'">
+            <span class="material-symbols-outlined">account_circle</span>
+        </button>
+    </div>
+</header>
 
-    <nav class="bottom-nav">
-        <a href="index.html" class="nav-item"><span class="material-symbols-outlined">home</span><span>Home</span></a>
-        <a href="top-charts.html" class="nav-item active"><span class="material-symbols-outlined">leaderboard</span><span>Top Charts</span></a>
-        <a href="my-apps.html" class="nav-item"><span class="material-symbols-outlined">apps</span><span>My Apps</span></a>
-        <a href="profile.html" class="nav-item"><span class="material-symbols-outlined">person</span><span>Profile</span></a>
-    </nav>
+<!-- মূল কন্টেন্ট -->
+<main class="charts-container">
+    <h1 class="page-title">Top Charts</h1>
 
-    <script>
-        const API_URL = 'https://dsbd-store.onrender.com';
-        let currentTab = 'free';
+    <!-- ট্যাব -->
+    <div class="charts-tabs">
+        <button class="tab-btn active" onclick="switchTab('top-free', this)">Top Free</button>
+        <button class="tab-btn" onclick="switchTab('trending', this)">Trending</button>
+        <button class="tab-btn" onclick="switchTab('new', this)">New & Popular</button>
+        <button class="tab-btn" onclick="switchTab('games', this)">Top Games</button>
+    </div>
 
-        // 🆕 ট্যাব সুইচিং ফিক্স
-        function switchTab(tab, element) {
-            currentTab = tab;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            if(element) element.classList.add('active');
-            loadCharts();
+    <!-- অ্যাপ লিস্ট -->
+    <div class="chart-list" id="chartList">
+        <p style="text-align:center; color:var(--text-muted); padding: 20px;">Loading...</p>
+    </div>
+</main>
+
+<!-- বটম নেভিগেশন -->
+<nav class="bottom-nav">
+    <a href="index.html" class="nav-item">
+        <span class="material-symbols-outlined">home</span><span>Home</span>
+    </a>
+    <a href="top-charts.html" class="nav-item active">
+        <span class="material-symbols-outlined">leaderboard</span><span>Top Charts</span>
+    </a>
+    <a href="my-apps.html" class="nav-item">
+        <span class="material-symbols-outlined">apps</span><span>My Apps</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+        <span class="material-symbols-outlined">person</span><span>Profile</span>
+    </a>
+</nav>
+
+<script>
+    const API_URL = 'https://dsbd-store.onrender.com';
+    let currentTab = 'top-free';
+    let allApps = [];
+
+    // ট্যাব সুইচিং
+    function switchTab(tab, element) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+        if(element) element.classList.add('active');
+        renderCharts();
+    }
+
+    // ডাটা লোড
+    async function loadData() {
+        const list = document.getElementById('chartList');
+        list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 20px;">Loading...</p>';
+
+        try {
+            const res = await fetch(`${API_URL}/api/apps`);
+            const data = await res.json();
+            allApps = data.apps || [];
+            renderCharts();
+        } catch (err) {
+            list.innerHTML = '<p style="text-align:center; color:#ef4444; padding: 20px;">Failed to load data.</p>';
+        }
+    }
+
+    // ডাটা রেন্ডার
+    function renderCharts() {
+        const list = document.getElementById('chartList');
+        
+        if (allApps.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 20px;">No apps found.</p>';
+            return;
         }
 
-        async function loadCharts() {
-            const list = document.getElementById('chartList');
-            list.innerHTML = '<p style="text-align:center; padding: 20px; color: var(--text-muted);">Loading...</p>';
+        let apps = [...allApps];
 
-            try {
-                const res = await fetch(`${API_URL}/api/apps`);
-                const data = await res.json();
-                let apps = data.apps || [];
+        // সর্টিং লজিক
+        if (currentTab === 'new') {
+            apps.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        } else if (currentTab === 'trending') {
+            apps.sort((a, b) => (b.downloadsCount || 0) - (a.downloadsCount || 0));
+        } else if (currentTab === 'games') {
+            apps = apps.filter(app => app.category === 'Games');
+        } else {
+            apps.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        }
 
-                // ট্যাব অনুযায়ী সর্টিং
-                if (currentTab === 'new') {
-                    apps.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-                } else if (currentTab === 'trending') {
-                    apps.sort((a, b) => (b.downloadsCount || 0) - (a.downloadsCount || 0));
-                } else {
-                    apps.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-                }
+        apps = apps.slice(0, 20); // টপ ২০
 
-                apps = apps.slice(0, 20); // টপ ২০
+        if (apps.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 20px;">No apps in this category.</p>';
+            return;
+        }
 
-                if (apps.length === 0) {
-                    list.innerHTML = `
-                        <div class="empty-state">
-                            <span class="material-symbols-outlined">leaderboard</span>
-                            <h3>No apps found</h3>
-                            <p style="margin-top:8px; font-size:14px;">Charts will update when apps are published.</p>
-                        </div>`;
-                    return;
-                }
+        let html = '';
+        apps.forEach(app => {
+            const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
+            const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
+            const rating = app.rating || '0';
+            const downloads = app.downloadsCount ? (app.downloadsCount > 1000 ? (app.downloadsCount/1000).toFixed(1) + 'k' : app.downloadsCount) : '0';
 
-                let html = '';
-                apps.forEach((app, index) => {
-                    const initial = app.name ? app.name.charAt(0).toUpperCase() : 'A';
-                    const iconUrl = app.iconUrl ? (app.iconUrl.startsWith('http') ? app.iconUrl : `${API_URL}${app.iconUrl}`) : '';
-
-                    html += `
-                        <div class="chart-item" onclick="location.href='app-details.html?id=${app._id}'">
-                            <div class="chart-rank">${index + 1}</div>
-                            ${iconUrl ? `<img src="${iconUrl}" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-                            <div class="app-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
-                            <div class="app-info">
-                                <div class="app-name">${app.name}</div>
-                                <div class="app-dev">${app.developerName || 'Developer'}</div>
-                            </div>
+            html += `
+                <div class="chart-item" onclick="location.href='app-details.html?id=${app._id}'">
+                    ${iconUrl ? `<img src="${iconUrl}" class="chart-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+                    <div class="chart-icon-fallback" style="${iconUrl ? 'display:none;' : ''}">${initial}</div>
+                    
+                    <div class="chart-info">
+                        <div class="chart-name">${app.name}</div>
+                        <div class="chart-dev">${app.developerName || 'Developer'}</div>
+                        <div class="chart-stats">
+                            <span><span class="material-symbols-outlined">star</span> ${rating}</span>
+                            <span><span class="material-symbols-outlined">download</span> ${downloads}</span>
                         </div>
-                    `;
-                });
-                list.innerHTML = html;
+                    </div>
+                    
+                    <button class="chart-btn">View</button>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    }
 
-            } catch (error) {
-                console.error(error);
-                list.innerHTML = '<p style="text-align:center; padding: 20px; color: #ef4444;">Failed to load charts. Check connection.</p>';
+    // পেজ লোড হলে ডাটা আনবে
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+
+<script>
+    (function() {
+        const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+        } else if (savedTheme === 'system') {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.body.classList.add('dark-theme');
             }
         }
-
-        // পেজ লোড হলে ডাটা আনবে
-        document.addEventListener('DOMContentLoaded', loadCharts);
-    </script>
-
-    <script>
-        (function() {
-            const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
-            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
-            else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
-        })();
-    </script>
+    })();
+</script>
 </body>
 </html>
