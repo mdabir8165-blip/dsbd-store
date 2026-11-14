@@ -10,13 +10,18 @@
     <link rel="stylesheet" href="style.css" />
 
     <style>
+  
         /* ===== APP DETAILS CUSTOM STYLES ===== */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%; /* পুরো স্ক্রিন নিশ্চিত করে */
+            background: var(--bg) !important;
+        }
+
         body {
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            margin: 0;
-            background: var(--bg);
         }
 
         .details-top-bar {
@@ -54,10 +59,11 @@
         .icon-btn.active { color: var(--primary); }
 
         /* ===== MAIN CONTENT WRAPPER ===== */
-        main {
-            flex: 1; /* ফুটারকে নিচে আটকে রাখবে */
+          main {
+            flex: 1; /* ফুটারকে নিচে ঠেলে দেবে */
             display: flex;
             flex-direction: column;
+            background: var(--bg) !important;
             width: 100%;
         }
 
@@ -253,7 +259,7 @@
         .safety-text h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
         .safety-text p { font-size: 13px; color: var(--text-muted); }
 
-        /* ===== FOOTER FIX ===== */
+           /* ===== FOOTER FIX ===== */
         .app-footer {
             width: 100%;
             padding: 24px 16px;
@@ -263,8 +269,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--bg);
-            margin-top: auto; /* ফুটারকে নিচে আটকে রাখবে */
+            background: var(--bg) !important;
+            margin-top: auto; /* ফুটারকে একদম নিচে আটকে রাখবে */
         }
 
         .app-footer span {
@@ -431,6 +437,9 @@
             </div>
         </div>
     </div>
+
+    <!-- 🆕 এই ডিভটা বাকি জায়গা ঢেকে রাখবে -->
+    <div style="flex-grow: 1; min-height: 20px;"></div>
 
     <!-- 🆕 Footer (Full Width) -->
     <div class="app-footer">
