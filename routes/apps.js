@@ -6,18 +6,40 @@ const path = require('path');
 const fs = require('fs');
 const App = require('../models/App');
 const auth = require('../middleware/auth');
-const { imageStorage } = require('../config/cloudinary'); 
+const { imageStorage } = require('../config/cloudinary');
+const axios = require('axios');
+const FormData = require('form-data'); 
 
-const apkStorage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const dir = './uploads';
-        if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-        cb(null, dir);
-    },
-    filename: function (req, file, cb) {
-        cb(null, `${Date.now()}-${file.originalname.replace(/\s+/g, '_')}`);
-    }
-});
+const apkStorage = multer.memoryStorage();
+
+async function uploadApkToGithub(fileBuffer, fileName) {
+    const token = process.env.GITHUB_TOKEN;
+    const repo = process.env.GITHUB_REPO;
+    
+    const releaseRes = await axios.post(`https://api.github.com/repos/${repo}/releases`, {
+        tag_name: `v${Date.now()}`,
+        name: 'App Release',
+        body: 'Automated APK Upload',
+        draft: false,
+        prerelease: false
+    }, {
+        headers: { Authorization: `token ${token}` }
+    });
+
+    const uploadUrl = releaseRes.data.upload_url.split('{')[0];
+
+    const form = new FormData();
+    form.append('file', fileBuffer, { filename: fileName });
+
+    const uploadRes = await axios.post(`${uploadUrl}?name=${fileName}`, form, {
+        headers: {
+            ...form.getHeaders(),
+            Authorization: `token ${token}`
+        }
+    });
+
+    return uploadRes.data.browser_download_url;
+}
 
 const customStorage = multer({
     storage: {
