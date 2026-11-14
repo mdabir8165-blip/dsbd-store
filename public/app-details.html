@@ -264,9 +264,10 @@
 /* 🆕 মেইন এরিয়া এবং ফুটার ফিক্স */
 main {
     background: var(--bg) !important;
-    min-height: 100vh;
-    padding-bottom: 24px;
+    min-height: calc(100vh - 120px); /* স্ক্রিনের বাকি অংশ ঢাকবে */
+    padding-bottom: 0;
 }
+
 .app-footer {
     text-align: center;
     padding: 24px 16px;
@@ -278,6 +279,7 @@ main {
     align-items: center;
     max-width: var(--max-width);
     margin: 0 auto;
+    background: var(--bg);
 }
 
     </style>
@@ -409,7 +411,7 @@ main {
     </div>
 
     <!-- Safety Card -->
-    <div class="details-section" style="margin-bottom: 40px;">
+    <div class="details-section">
         <div class="safety-card" id="safetyCard">
             <span class="material-symbols-outlined safety-icon" id="safetyIcon">hourglass_empty</span>
             <div class="safety-text">
@@ -424,9 +426,6 @@ main {
         <span>&copy; 2026 DSBD Store. All rights reserved.</span>
         <span>Founder: MD Abir</span>
     </div>
-</main>
-
-   
 </main>
 
 <script src="app-details.js"></script>
