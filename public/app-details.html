@@ -261,10 +261,24 @@
             .btn-install:hover { background: var(--primary) !important; }
         }
 
-        body { 
-           padding-bottom: 0 !important; 
-          background: var(--bg) !important; 
-       }
+/* 🆕 মেইন এরিয়া এবং ফুটার ফিক্স */
+main {
+    background: var(--bg) !important;
+    min-height: 100vh;
+    padding-bottom: 24px;
+}
+.app-footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: var(--max-width);
+    margin: 0 auto;
+}
 
     </style>
 </head>
@@ -404,6 +418,13 @@
             </div>
         </div>
     </div>
+
+        <!-- 🆕 Footer -->
+    <div class="app-footer">
+        <span>&copy; 2026 DSBD Store. All rights reserved.</span>
+        <span>Founder: MD Abir</span>
+    </div>
+</main>
 
    
 </main>
