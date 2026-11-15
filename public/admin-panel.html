@@ -10,66 +10,48 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { display: flex; background: var(--bg); min-height: 100vh; color: var(--text); }
     
-    .sidebar { width: 260px; background: var(--sidebar); color: #fff; position: fixed; height: 100vh; z-index: 1000; display: flex; flex-direction: column; }
+    .sidebar { width: 260px; background: var(--sidebar); color: #fff; position: fixed; height: 100vh; z-index: 1000; display: flex; flex-direction: column; overflow-y: auto; }
     .sidebar-header { padding: 24px; font-size: 22px; font-weight: 800; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 10px; color: #fff; }
-    .sidebar-header .material-symbols-outlined { color: #3b82f6; font-size: 32px; }
-    .sidebar-menu { flex: 1; padding: 20px 12px; overflow-y: auto; }
-    .menu-item { padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 10px; margin-bottom: 6px; color: #94a3b8; font-weight: 600; font-size: 15px; transition: 0.2s; }
+    .sidebar-menu { flex: 1; padding: 20px 12px; }
+    .menu-item { padding: 12px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 10px; margin-bottom: 4px; color: #94a3b8; font-weight: 600; font-size: 14px; transition: 0.2s; }
     .menu-item:hover, .menu-item.active { background: #1e293b; color: #fff; }
     .sidebar-footer { padding: 20px; border-top: 1px solid #334155; }
-    .logout-btn { width: 100%; padding: 14px; background: #ef4444; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+    .logout-btn { width: 100%; padding: 12px; background: #ef4444; color: #fff; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
     .main-content { flex: 1; margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
-    .page-header { margin-bottom: 30px; }
-    .page-title { font-size: 28px; font-weight: 800; color: var(--text); }
-    .page-sub { font-size: 15px; color: #64748b; margin-top: 6px; }
+    .page-title { font-size: 28px; font-weight: 800; margin-bottom: 24px; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
     .stat-card { background: #fff; padding: 24px; border-radius: 16px; border: 1px solid var(--border); }
-    .stat-title { font-size: 14px; color: #64748b; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
-    .stat-value { font-size: 32px; font-weight: 800; color: var(--text); }
-    .card { background: #fff; border-radius: 16px; padding: 32px; border: 1px solid var(--border); margin-bottom: 24px; }
-    
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-    .form-group { display: flex; flex-direction: column; }
-    .form-group.full-width { grid-column: 1 / -1; }
-    .form-group label { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #334155; }
-    .form-group input, .form-group textarea { padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; transition: 0.2s; }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); background: #fff; }
-    .form-group textarea { height: 120px; resize: vertical; }
-    .file-input { padding: 12px; border: 1.5px dashed var(--border); background: #fff; cursor: pointer; }
-    .btn-primary { padding: 16px 32px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; transition: 0.2s; }
+    .stat-title { font-size: 13px; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+    .stat-value { font-size: 32px; font-weight: 800; }
 
     .data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
-    .data-table th, .data-table td { padding: 18px 20px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th, .data-table td { padding: 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
     .data-table th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 12px; text-transform: uppercase; }
-    .badge { padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
     .badge-pending { background: #fef08a; color: #854d0e; }
     .badge-approved { background: #bbf7d0; color: #166534; }
     .badge-rejected { background: #fecaca; color: #991b1b; }
-    .btn-action { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; transition: 0.2s; }
-    .btn-approve { background: #10b981; color: #fff; margin-right: 8px; }
+    .btn-action { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; }
+    .btn-approve { background: #10b981; color: #fff; margin-right: 4px; }
     .btn-reject { background: #ef4444; color: #fff; }
+    .btn-ban { background: #dc2626; color: #fff; }
     .btn-delete { background: #dc2626; color: #fff; }
 
-.switch { position: relative; display: inline-block; width: 60px; height: 34px; }
-.switch input { opacity: 0; width: 0; height: 0; }
-.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
-.slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-input:checked + .slider { background-color: #10b981; }
-input:checked + .slider:before { transform: translateX(26px); }
-
-
-
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+    .form-group label { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #334155; }
+    .form-group input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .btn-primary { padding: 14px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .card { background: #fff; border-radius: 12px; padding: 24px; border: 1px solid var(--border); margin-bottom: 24px; }
 
     .pin-modal { position:fixed; inset:0; background:rgba(15,23,42,0.95); backdrop-filter: blur(5px); display:none; align-items:center; justify-content:center; z-index:9998; flex-direction:column; }
     .pin-box { background:#fff; padding:40px; border-radius:20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 90%; }
     .pin-input { padding:14px; font-size:24px; text-align:center; letter-spacing:8px; border:2px solid #cbd5e1; border-radius:12px; width:100%; outline:none; margin-top: 16px; }
-    .pin-input:focus { border-color: var(--primary); }
 
     @media (max-width: 992px) {
       .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
       .main-content { margin-left: 0; width: 100%; padding: 20px; }
       .form-grid { grid-template-columns: 1fr; }
     }
@@ -77,20 +59,17 @@ input:checked + .slider:before { transform: translateX(26px); }
 </head>
 <body>
 
-<!-- ১. লোডিং স্ক্রিন -->
 <div id="loader" style="position:fixed; inset:0; background:#f1f5f9; display:flex; align-items:center; justify-content:center; z-index:9999;">
-  <h2 style="color:#2563eb; font-weight:800;">Verifying Security...</h2>
+  <h2 style="color:#2563eb; font-weight:800;">Verifying Admin Access...</h2>
 </div>
 
-<!-- ২. সিকিউরিটি পিন মডাল -->
 <div id="pinModal" class="pin-modal">
   <div class="pin-box">
-    <span class="material-symbols-outlined" style="font-size:48px; color:#2563eb;">lock</span>
-    <h2 style="margin-top:8px;" id="pinTitle">Security Check</h2>
-    <p style="color:#64748b; font-size:14px; margin-top:4px;" id="pinSub">Enter 8-digit Admin PIN</p>
+    <h2 style="margin-bottom:8px;" id="pinTitle">Security Check</h2>
+    <p style="color:#64748b; margin-bottom:16px;" id="pinSub">Enter 8-digit Admin PIN</p>
     <input type="password" id="securityPin" class="pin-input" maxlength="8" placeholder="********" />
-    <p id="pinError" style="color:#ef4444; font-size:13px; margin-top:10px; display:none;"></p>
-    <button class="btn-primary" onclick="handlePinAction()" style="margin-top:16px;" id="pinBtn">Unlock Panel</button>
+    <p id="pinError" style="color:#ef4444; margin-top:8px; display:none;">Invalid PIN!</p>
+    <button class="btn-primary" onclick="handlePinAction()" style="margin-top:16px; width:100%;" id="pinBtn">Unlock</button>
   </div>
 </div>
 
@@ -102,10 +81,7 @@ input:checked + .slider:before { transform: translateX(26px); }
   if (!token) {
     window.location.replace('admin-login.html');
   } else {
-    fetch(`${API_URL}/api/auth/admin/verify`, {
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
+    fetch(`${API_URL}/api/auth/admin/verify`, { headers: { 'Authorization': `Bearer ${token}` } })
     .then(res => {
       if (res.ok) {
         document.getElementById('loader').style.display = 'none';
@@ -117,10 +93,6 @@ input:checked + .slider:before { transform: translateX(26px); }
         sessionStorage.clear();
         window.location.replace('admin-login.html');
       }
-    })
-    .catch(() => {
-      sessionStorage.clear();
-      window.location.replace('admin-login.html');
     });
   }
 
@@ -136,7 +108,6 @@ input:checked + .slider:before { transform: translateX(26px); }
     }
 
     const endpoint = window.isSettingUpPin ? 'set-pin' : 'verify-pin';
-
     fetch(`${API_URL}/api/auth/${endpoint}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -162,147 +133,68 @@ input:checked + .slider:before { transform: translateX(26px); }
             errorEl.style.display = 'block';
             document.getElementById('securityPin').value = '';
         }
-    })
-    .catch(() => {
-        errorEl.innerText = "Server error";
-        errorEl.style.color = "#ef4444";
-        errorEl.style.display = 'block';
     });
   };
 
-  document.getElementById('securityPin')?.addEventListener('keypress', function (e) {
-    if (e.key === 'Enter') window.handlePinAction();
-  });
-
-  window.addEventListener('beforeunload', function () {
-      sessionStorage.removeItem('admin_pin_verified');
-  });
-
-  window.logout = function() { 
-    sessionStorage.clear(); 
-    localStorage.clear();
-    window.location.replace('admin-login.html'); 
-  }
+  window.addEventListener('beforeunload', function () { sessionStorage.removeItem('admin_pin_verified'); });
+  window.logout = function() { sessionStorage.clear(); window.location.replace('admin-login.html'); }
 </script>
 
-<!-- সাইডবার -->
-<div class="sidebar" id="sidebar">
+<div class="sidebar">
   <div class="sidebar-header"><span class="material-symbols-outlined">admin_panel_settings</span> DSBD Admin</div>
   <div class="sidebar-menu">
     <div class="menu-item active" onclick="showPage('dashboard', this)"><span class="material-symbols-outlined">dashboard</span> Dashboard</div>
-    <div class="menu-item" onclick="showPage('upload', this)"><span class="material-symbols-outlined">cloud_upload</span> Upload App</div>
-    <div class="menu-item" onclick="showPage('pending', this)"><span class="material-symbols-outlined">pending_actions</span> Pending Apps</div>
-    <div class="menu-item" onclick="showPage('manage-apps', this)"><span class="material-symbols-outlined">apps</span> Manage Apps</div>
+    <div class="menu-item" onclick="showPage('pending-devs', this)"><span class="material-symbols-outlined">group_add</span> Pending Developers</div>
     <div class="menu-item" onclick="showPage('users', this)"><span class="material-symbols-outlined">group</span> User Management</div>
-    <div class="menu-item" onclick="showPage('ad-requests', this)"><span class="material-symbols-outlined">campaign</span> Ad Requests</div>
-    <div class="menu-item" onclick="showPage('settings', this)"><span class="material-symbols-outlined">settings</span> Console Settings</div>
-    
-    <div class="menu-item" onclick="showPage('security', this)"><span class="material-symbols-outlined">security</span> Security</div>
+    <div class="menu-item" onclick="showPage('apps', this)"><span class="material-symbols-outlined">apps</span> App Management</div>
+    <div class="menu-item" onclick="showPage('ads', this)"><span class="material-symbols-outlined">campaign</span> Ad Store</div>
+    <div class="menu-item" onclick="showPage('transactions', this)"><span class="material-symbols-outlined">receipt_long</span> Transactions</div>
   </div>
   <div class="sidebar-footer">
     <button class="logout-btn" onclick="logout()"><span class="material-symbols-outlined">logout</span> Logout</button>
   </div>
 </div>
 
-<!-- মেইন কন্টেন্ট -->
 <div class="main-content">
-  
   <div id="page-dashboard">
-    <div class="page-header"><h1 class="page-title">Admin Control Room</h1><p class="page-sub">Welcome back, Admin!</p></div>
+    <h1 class="page-title">Dashboard Overview</h1>
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-title">Total Apps</div><div class="stat-value" id="statApps">0</div></div>
-      <div class="stat-card"><div class="stat-title">Pending Approvals</div><div class="stat-value" id="statPending">0</div></div>
       <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value" id="statUsers">0</div></div>
+      <div class="stat-card"><div class="stat-title">Developers</div><div class="stat-value" id="statDevs">0</div></div>
+      <div class="stat-card"><div class="stat-title">Pending Apps</div><div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">Revenue (BDT)</div><div class="stat-value" style="color:#10b981;" id="statRevenue">0</div></div>
     </div>
   </div>
 
-  <div id="page-upload" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Direct App Upload</h1></div>
-    <div class="card">
-      <div class="form-grid">
-        <div class="form-group"><label>App Name *</label><input type="text" id="name" /></div>
-        <div class="form-group"><label>Package Name *</label><input type="text" id="packageName" /></div>
-        <div class="form-group"><label>Version</label><input type="text" id="version" value="1.0.0" /></div>
-        <div class="form-group"><label>Developer Name</label><input type="text" id="developerName" /></div>
-        <div class="form-group full-width"><label>Description *</label><textarea id="description"></textarea></div>
-        <div class="form-group"><label>App Icon *</label><input type="file" id="icon" accept="image/*" class="file-input" /></div>
-        <div class="form-group"><label>APK File *</label><input type="file" id="apk" accept=".apk" class="file-input" /></div>
-        <div class="form-group full-width">
-    <label>App Screenshots (Max 5 Images)</label>
-    <input type="file" id="screenshots" accept="image/*" multiple class="file-input" />
-</div>
-      </div>
-      <button class="btn-primary" id="uploadBtn" onclick="uploadApp()">Publish to Store</button>
-      <p id="msg" style="margin-top:16px; font-weight:600; text-align:center;"></p>
-    </div>
-  </div>
-
-  <div id="page-pending" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Pending Apps</h1></div>
-    <div id="pendingList"></div>
-  </div>
-
-  <div id="page-manage-apps" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Manage All Apps</h1></div>
-    <div id="manageAppsList"></div>
+  <div id="page-pending-devs" style="display:none;">
+    <h1 class="page-title">Pending Developer Applications</h1>
+    <div id="pendingDevsList"></div>
   </div>
 
   <div id="page-users" style="display:none;">
-    <div class="page-header"><h1 class="page-title">User Management</h1></div>
-    <div id="userList"></div>
+    <h1 class="page-title">User Management</h1>
+    <div id="usersList"></div>
   </div>
 
-  <div id="page-ad-requests" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Ad Requests</h1></div>
-    <div class="card"><p>Ad requests module coming soon.</p></div>
+  <div id="page-apps" style="display:none;">
+    <h1 class="page-title">App Management</h1>
+    <div id="appsList"></div>
   </div>
 
-  <div id="page-settings" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Console Settings</h1></div>
-    <div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 20px;">
-    <div>
-      <h3 style="font-size: 18px; margin-bottom: 4px;">Registration Fee Enabled</h3>
-      <p style="color: #64748b; font-size: 14px;">Turn off to allow free developer registrations.</p>
-    </div>
-    <label class="switch">
-      <input type="checkbox" id="feeToggle" checked>
-      <span class="slider"></span>
-    </label>
-  </div>
-  <div class="form-group">
-    <label>Registration Amount (BDT)</label>
-    <input type="number" id="feeAmount" value="500" style="max-width: 300px;" />
-  </div>
-  <button class="btn-primary" style="width: auto; margin-top: 16px;" onclick="saveFeeSettings()">Save Settings</button>
-  <p id="feeMsg" style="margin-top: 12px; font-weight: 600; color: #10b981;"></p>
-</div>
+  <div id="page-ads" style="display:none;">
+    <h1 class="page-title">Ad Store</h1>
+    <div id="adsList"></div>
   </div>
 
-  <div id="page-security" style="display:none;">
-    <div class="page-header"><h1 class="page-title">Security & Password</h1></div>
-    
-    <div class="card">
-      <h3 style="margin-bottom: 16px;">Change Admin Password</h3>
-      <div class="form-group" style="margin-bottom: 16px;"><label>Current Password</label><input type="password" id="oldPassword" style="max-width: 400px;" /></div>
-      <div class="form-group" style="margin-bottom: 16px;"><label>New Password</label><input type="password" id="newPassword" style="max-width: 400px;" /></div>
-      <button class="btn-primary" style="width: auto;" onclick="changePassword()">Update Password</button>
-      <p id="passMsg" style="margin-top: 16px; font-weight: 600;"></p>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-bottom: 16px;">Change Security PIN</h3>
-      <p style="color: #64748b; margin-bottom: 16px;">Update your 8-digit security PIN used for panel access.</p>
-      <div class="form-group" style="margin-bottom: 16px;"><label>Current PIN</label><input type="password" id="oldPin" maxlength="8" style="max-width: 400px;" /></div>
-      <div class="form-group" style="margin-bottom: 16px;"><label>New 8-digit PIN</label><input type="password" id="newPin" maxlength="8" style="max-width: 400px;" /></div>
-      <button class="btn-primary" style="width: auto;" onclick="updatePin()">Update PIN</button>
-      <p id="pinMsg" style="margin-top: 16px; font-weight: 600;"></p>
-    </div>
+  <div id="page-transactions" style="display:none;">
+    <h1 class="page-title">Transactions</h1>
+    <div id="transactionsList"></div>
   </div>
-
 </div>
 
 <script>
+  const authHeader = { 'Authorization': `Bearer ${token}` };
+
   function showPage(page, el) {
     document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
     if(el) el.classList.add('active');
@@ -312,90 +204,38 @@ input:checked + .slider:before { transform: translateX(26px); }
     document.getElementById('page-' + page).style.display = 'block';
 
     if (page === 'dashboard') loadDashboard();
-    if (page === 'pending') loadPendingApps();
-    if (page === 'manage-apps') loadManageApps();
+    if (page === 'pending-devs') loadPendingDevs();
     if (page === 'users') loadUsers();
-    if (page === 'fee-settings') loadFeeSettings();
+    if (page === 'apps') loadApps();
+    if (page === 'ads') loadAds();
+    if (page === 'transactions') loadTransactions();
   }
 
   function loadDashboard() {
-    fetch(`${API_URL}/api/apps`).then(r=>r.json()).then(data => {
-      document.getElementById('statApps').textContent = (data.apps || []).length;
-    });
-    fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
-      .then(r=>r.json()).then(data => {
-        document.getElementById('statPending').textContent = (data.apps || []).length;
-      });
-    fetch(`${API_URL}/api/auth/admin/all-users`, { headers: { 'Authorization': `Bearer ${token}` }})
-      .then(r=>r.json()).then(data => {
-        document.getElementById('statUsers').textContent = (data.users || []).length;
+    fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('statUsers').innerText = data.totalUsers || 0;
+        document.getElementById('statDevs').innerText = data.totalDevs || 0;
+        document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
+        document.getElementById('statRevenue').innerText = data.totalRevenue || 0;
       });
   }
 
-  function uploadApp() {
-    const name = document.getElementById('name').value;
-    const packageName = document.getElementById('packageName').value;
-    const description = document.getElementById('description').value;
-    const apkFile = document.getElementById('apk').files[0];
-    const msg = document.getElementById('msg');
-
-    if(!name || !packageName || !description || !apkFile) {
-      msg.textContent = "Please fill required fields and upload APK.";
-      msg.style.color = "#ef4444";
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('name', name);
-    formData.append('packageName', packageName);
-    formData.append('description', description);
-    formData.append('version', document.getElementById('version').value);
-    formData.append('developerName', document.getElementById('developerName').value);
-    formData.append('apk', apkFile);
-    const ssFiles = document.getElementById('screenshots').files;
-for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
-
-    const iconFile = document.getElementById('icon').files[0];
-    if(iconFile) formData.append('icon', iconFile);
-
-    const btn = document.getElementById('uploadBtn');
-    btn.textContent = "Uploading...";
-    btn.disabled = true;
-    msg.textContent = "";
-
-    fetch(`${API_URL}/api/apps/upload`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` },
-      body: formData
-    }).then(res => res.json()).then(data => {
-      btn.textContent = "Publish to Store";
-      btn.disabled = false;
-      if(data.app) {
-        msg.textContent = "App published successfully!";
-        msg.style.color = "#10b981";
-      } else {
-        msg.textContent = data.message || "Upload failed.";
-        msg.style.color = "#ef4444";
-      }
-    }).catch(() => { btn.textContent = "Publish to Store"; btn.disabled = false; msg.textContent = "Server error."; msg.style.color = "#ef4444"; });
-  }
-
-  function loadPendingApps() {
-    const list = document.getElementById('pendingList');
-    list.innerHTML = '<p>Loading...</p>';
-    fetch(`${API_URL}/api/apps/admin/pending`, { headers: { 'Authorization': `Bearer ${token}` }})
-      .then(r=>r.json()).then(data => {
-        const apps = data.apps || [];
-        if(apps.length === 0) { list.innerHTML = '<div class="card">No pending apps found.</div>'; return; }
-
-        let html = `<table class="data-table"><thead><tr><th>App</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        apps.forEach(app => {
+  function loadPendingDevs() {
+    const list = document.getElementById('pendingDevsList');
+    fetch(`${API_URL}/api/admin/pending-developers`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const users = data.users || [];
+        if (users.length === 0) { list.innerHTML = '<p>No pending developers.</p>'; return; }
+        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
+        users.forEach(u => {
           html += `<tr>
-            <td><b>${app.name}</b><br><small>v${app.version}</small></td>
-            <td><span class="badge badge-pending">Pending</span></td>
+            <td><b>${u.name}</b></td>
+            <td>${u.email}</td>
             <td>
-              <button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>
-              <button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>
+              <button class="btn-action btn-approve" onclick="devAction('${u._id}', 'approve')">Approve</button>
+              <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>
             </td>
           </tr>`;
         });
@@ -404,24 +244,24 @@ for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
       });
   }
 
-  function appAction(id, type) {
-    fetch(`${API_URL}/api/apps/admin/${type}/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` }})
-      .then(r => { if(r.ok) loadPendingApps(); });
+  function devAction(id, type) {
+    fetch(`${API_URL}/api/admin/${type}-developer/${id}`, { method: 'PUT', headers: authHeader })
+      .then(r => { if(r.ok) loadPendingDevs(); });
   }
 
-  function loadManageApps() {
-    const list = document.getElementById('manageAppsList');
-    list.innerHTML = '<p>Loading...</p>';
-    fetch(`${API_URL}/api/apps`)
-      .then(r=>r.json()).then(data => {
-        const apps = data.apps || [];
-        let html = `<table class="data-table"><thead><tr><th>App</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        apps.forEach(app => {
-          let badgeClass = app.status === 'approved' ? 'badge-approved' : (app.status === 'rejected' ? 'badge-rejected' : 'badge-pending');
+  function loadUsers() {
+    const list = document.getElementById('usersList');
+    fetch(`${API_URL}/api/admin/users`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const users = data.users || [];
+        if (users.length === 0) { list.innerHTML = '<p>No users found.</p>'; return; }
+        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>`;
+        users.forEach(u => {
           html += `<tr>
-            <td><b>${app.name}</b></td>
-            <td><span class="badge ${badgeClass}">${app.status}</span></td>
-            <td><button class="btn-action btn-delete" onclick="deleteApp('${app._id}')">Delete</button></td>
+            <td><b>${u.name}</b></td>
+            <td>${u.email}</td>
+            <td><span class="badge badge-approved">${u.role}</span></td>
+            <td><button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button></td>
           </tr>`;
         });
         html += `</tbody></table>`;
@@ -429,79 +269,88 @@ for(let i=0; i<ssFiles.length; i++) formData.append('screenshots', ssFiles[i]);
       });
   }
 
-  function deleteApp(id) {
-    if(confirm("Are you sure you want to delete this app permanently?")) {
-      fetch(`${API_URL}/api/apps/admin/delete/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
-      }).then(r => { if(r.ok) loadManageApps(); });
+  function banUser(id) {
+    if(confirm("Ban this user permanently?")) {
+      fetch(`${API_URL}/api/admin/user/ban/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => { if(r.ok) loadUsers(); });
     }
   }
 
-  function loadUsers() {
-    const list = document.getElementById('userList');
-    list.innerHTML = '<p>Loading...</p>';
-    fetch(`${API_URL}/api/auth/admin/all-users`, { headers: { 'Authorization': `Bearer ${token}` }})
-      .then(r=>r.json()).then(data => {
-        const users = data.users || [];
-        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>`;
-        users.forEach(u => {
-          html += `<tr><td>${u.name}</td><td>${u.email}</td><td><span class="badge ${u.role === 'admin' ? 'badge-approved' : 'badge-pending'}">${u.role}</span></td></tr>`;
+  function loadApps() {
+    const list = document.getElementById('appsList');
+    fetch(`${API_URL}/api/apps`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const apps = data.apps || [];
+        let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+        apps.forEach(app => {
+          let badgeClass = app.status === 'approved' ? 'badge-approved' : 'badge-pending';
+          html += `<tr>
+            <td><b>${app.name}</b></td>
+            <td><span class="badge ${badgeClass}">${app.status}</span></td>
+            <td>
+              <button class="btn-action btn-approve" onclick="approveApp('${app._id}')">Approve</button>
+              <button class="btn-action btn-reject" onclick="deleteApp('${app._id}')">Delete</button>
+            </td>
+          </tr>`;
         });
         html += `</tbody></table>`;
         list.innerHTML = html;
       });
   }
 
-  function changePassword() {
-    const oldPassword = document.getElementById('oldPassword').value;
-    const newPassword = document.getElementById('newPassword').value;
-    const msg = document.getElementById('passMsg');
-    if(!oldPassword || !newPassword) { msg.textContent = "Please fill both fields."; msg.style.color = "#ef4444"; return; }
-
-    fetch(`${API_URL}/api/auth/change-password`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ oldPassword, newPassword })
-    }).then(r => r.json()).then(data => {
-      if(data.success) {
-        msg.textContent = "Password changed successfully!";
-        msg.style.color = "#10b981";
-        document.getElementById('oldPassword').value = '';
-        document.getElementById('newPassword').value = '';
-      } else {
-        msg.textContent = data.message || "Failed to change password.";
-        msg.style.color = "#ef4444";
-      }
-    });
+  function approveApp(id) {
+    fetch(`${API_URL}/api/apps/admin/approve/${id}`, { method: 'PUT', headers: authHeader })
+      .then(r => { if(r.ok) loadApps(); });
   }
 
-  function updatePin() {
-    const oldPin = document.getElementById('oldPin').value;
-    const newPin = document.getElementById('newPin').value;
-    const msg = document.getElementById('pinMsg');
-    
-    if(oldPin.length !== 8 || newPin.length !== 8) { 
-        msg.textContent = "Both PINs must be exactly 8 digits."; 
-        msg.style.color = "#ef4444"; 
-        return; 
+  function deleteApp(id) {
+    if(confirm("Delete this app?")) {
+      fetch(`${API_URL}/api/apps/admin/delete/${id}`, { method: 'DELETE', headers: authHeader })
+        .then(r => { if(r.ok) loadApps(); });
     }
+  }
 
-    fetch(`${API_URL}/api/auth/update-pin`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ oldPin, newPin })
-    }).then(r => r.json()).then(data => {
-      if(data.success) {
-        msg.textContent = "Security PIN updated successfully!";
-        msg.style.color = "#10b981";
-        document.getElementById('oldPin').value = '';
-        document.getElementById('newPin').value = '';
-      } else {
-        msg.textContent = data.message || "Failed to update PIN.";
-        msg.style.color = "#ef4444";
-      }
-    });
+  function loadAds() {
+    const list = document.getElementById('adsList');
+    fetch(`${API_URL}/api/admin/ads`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const ads = data.ads || [];
+        let html = `<table class="data-table"><thead><tr><th>Title</th><th>Developer</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+        ads.forEach(ad => {
+          html += `<tr>
+            <td><b>${ad.title}</b></td>
+            <td>${ad.developerId ? ad.developerId.name : 'Admin'}</td>
+            <td><span class="badge badge-pending">${ad.status}</span></td>
+            <td><button class="btn-action btn-approve" onclick="approveAd('${ad._id}')">Approve</button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
+
+  function approveAd(id) {
+    fetch(`${API_URL}/api/admin/ads/approve/${id}`, { method: 'PUT', headers: authHeader })
+      .then(r => { if(r.ok) loadAds(); });
+  }
+
+  function loadTransactions() {
+    const list = document.getElementById('transactionsList');
+    fetch(`${API_URL}/api/admin/transactions`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const tx = data.transactions || [];
+        let html = `<table class="data-table"><thead><tr><th>User</th><th>App</th><th>Amount</th><th>Status</th></tr></thead><tbody>`;
+        tx.forEach(t => {
+          html += `<tr>
+            <td>${t.userId ? t.userId.name : 'Unknown'}</td>
+            <td>${t.appId ? t.appId.name : 'Unknown'}</td>
+            <td>${t.amount} BDT</td>
+            <td><span class="badge badge-approved">${t.status}</span></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
   }
 
   loadDashboard();

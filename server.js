@@ -30,6 +30,7 @@ app.use('/api/apps', appRoutes);
 app.use('/api/ads', adRoutes);
 app.use('/api/settings', settingRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ডাটাবেস কানেকশন
 mongoose.connect(process.env.MONGO_URI)
