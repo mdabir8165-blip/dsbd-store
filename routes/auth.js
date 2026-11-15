@@ -49,15 +49,33 @@ router.post('/login', async (req, res) => {
         const user = await User.findOne({ email });
         if (!user) return res.status(400).json({ message: 'Invalid credentials' });
         
-        const isMatch = await user.comparePassword(password);
-        if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
+        // 🆕 অ্যাকাউন্ট ব্লক চেক
+        if (user.lockUntil && user.lockUntil > Date.now()) {
+            const remainingTime = Math.ceil((user.lockUntil - Date.now()) / 60000);
+            return res.status(403).json({ message: `Account locked. Try again in ${remainingTime} minutes.` });
+        }
+
+        const isMatch = await user.comparePassword(password); // 🆕 একবারই ডিক্লেয়ার হবে
         
-                // 🆕 লগইন করলে ডিলিট বাতিল হয়ে যাবে
+        if (!isMatch) {
+            // 🆕 ভুল পাসওয়ার্ড দিলে অ্যাটেম্পট বাড়াও
+            user.loginAttempts += 1;
+            if (user.loginAttempts >= 5) {
+                user.lockUntil = new Date(Date.now() + 15 * 60 * 1000); // ১৫ মিনিট
+                user.loginAttempts = 0; // রিসেট
+            }
+            await user.save();
+            return res.status(400).json({ message: 'Invalid credentials' });
+        }
+
+        // 🆕 সফল লগইনে ডিলিট বাতিল এবং অ্যাটেম্পট রিসেট
         if (user.accountStatus === 'pending_deletion') {
             user.accountStatus = 'active';
             user.deletionScheduledAt = null;
-            await user.save();
         }
+        user.loginAttempts = 0;
+        user.lockUntil = null;
+        await user.save();
         
         const token = generateToken(user._id);
         res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
@@ -65,6 +83,7 @@ router.post('/login', async (req, res) => {
         res.status(500).json({ message: 'Login failed' });
     }
 });
+
 
 // ৩. পাসওয়ার্ড পরিবর্তন (লগইন থাকা অবস্থায়)
 router.post('/change-password', auth, async (req, res) => {
