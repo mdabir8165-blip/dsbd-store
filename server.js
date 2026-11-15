@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const adminRoutes = require('./routes/admin');
 
 // ক্লাউডিনারি কনফিগ লোড করা (গুরুত্বপূর্ণ: অন্য রাউটের আগে হতে হবে)
 require('./config/cloudinary');
