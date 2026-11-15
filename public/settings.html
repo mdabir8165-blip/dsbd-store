@@ -124,7 +124,11 @@
         </div>
     </div>
 
-    <script>
+       <script>
+        // 🆕 API URL এবং Token ডিক্লেয়ার করা হলো
+        const API_URL = 'https://dsbd-store.onrender.com';
+        const token = localStorage.getItem('dsbd_token');
+
         // Language Logic
         function openLanguageModal() {
             const currentLang = localStorage.getItem('dsbd_lang') || 'en';
@@ -169,8 +173,8 @@
             localStorage.setItem('dsbd_prefs', JSON.stringify(prefs));
         }
 
-
-                let actionToPerform = null;
+        // 🆕 Custom Modal Logic
+        let actionToPerform = null;
 
         function showModal(type) {
             const modal = document.getElementById('customModal');
@@ -178,16 +182,24 @@
             const title = document.getElementById('modalTitle');
             const desc = document.getElementById('modalDesc');
             const btn = document.getElementById('modalConfirmBtn');
+            const cancelBtn = document.querySelector('#customModal button:first-child');
+
+            // রিসেট বাটন স্টাইল
+            btn.style.background = '#ef4444';
+            cancelBtn.style.display = 'block'; 
+            btn.onclick = confirmAction; // ডিফল্ট ফাংশন রিসেট
 
             if (type === 'logout') {
                 actionToPerform = 'logout';
                 icon.innerText = 'logout';
+                icon.style.color = '#ef4444';
                 title.innerText = 'Logout';
                 desc.innerText = 'Are you sure you want to log out of your account?';
                 btn.innerText = 'Yes, Logout';
             } else if (type === 'delete') {
                 actionToPerform = 'delete';
                 icon.innerText = 'delete_forever';
+                icon.style.color = '#ef4444';
                 title.innerText = 'Delete Account';
                 desc.innerText = 'Your account will be scheduled for deletion in 30 days. You can cancel this by logging in within 30 days.';
                 btn.innerText = 'Yes, Delete';
@@ -202,10 +214,9 @@
 
         function confirmAction() {
             if (actionToPerform === 'logout') {
-                localStorage.removeItem('dsbd_token');
-                localStorage.removeItem('dsbd_user');
+                localStorage.clear();
                 window.location.href = 'login.html';
-                        } else if (actionToPerform === 'delete') {
+            } else if (actionToPerform === 'delete') {
                 fetch(`${API_URL}/api/auth/request-delete`, {
                     method: 'POST',
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -213,7 +224,7 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        // 🆕 আমাদের নিজেদের কাস্টম মেসেজ
+                        // 🆕 কাস্টম সাকসেস মেসেজ
                         document.getElementById('modalTitle').innerText = "Account Scheduled";
                         document.getElementById('modalDesc').innerText = "Your account will be deleted in 30 days. Log in again to cancel.";
                         document.getElementById('modalIcon').innerText = "check_circle";
@@ -225,16 +236,21 @@
                             localStorage.clear();
                             window.location.href = 'login.html';
                         };
-                        // Cancel বাটন লুকিয়ে ফেলো
+                        // ক্যানসেল বাটন লুকানো
                         document.querySelector('#customModal button:first-child').style.display = 'none';
                     } else {
                         alert(data.message || "Failed to request deletion.");
                         closeModal();
                     }
+                })
+                .catch(() => {
+                    alert("Server error. Please try again.");
+                    closeModal();
                 });
             }
         }
-    
-    </script>
+    </script> 
+
+      
 </body>
 </html>
