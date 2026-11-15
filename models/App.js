@@ -9,6 +9,7 @@ const appSchema = new mongoose.Schema({
     iconUrl: { type: String, default: '' },
     apkUrl: { type: String, required: true },
     apkHash: { type: String, default: '' }, // 👈 নতুন যোগ করা হলো
+    updateSecretKey: { type: String, default: null }, // 🆕 আপডেটের জন্য সিক্রেট কী
     screenshots: [{ type: String }],
     developerName: { type: String, default: 'Unknown' },
     rating: { type: Number, default: 0 },

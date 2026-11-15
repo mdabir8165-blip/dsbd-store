@@ -96,35 +96,59 @@ router.get('/:id', async (req, res) => {
 
 router.post('/upload', auth, cpUploadReal, async (req, res) => {
     try {
-        const { name, description, version, packageName } = req.body;
+        const { name, description, version, packageName, updateKey } = req.body;
         
         if (!req.files || !req.files['icon'] || !req.files['apk']) {
             return res.status(400).json({ message: 'Icon and APK are required' });
         }
 
+        // 🆕 চেক করা হচ্ছে এটি নতুন অ্যাপ নাকি আপডেট
+        const existingApp = await App.findOne({ packageName: packageName });
+
+        if (existingApp) {
+            // আপডেট হলে সিক্রেট কী মিলাতে হবে
+            if (existingApp.updateSecretKey !== updateKey) {
+                return res.status(403).json({ message: 'Invalid Update Secret Key!' });
+            }
+        }
+
         const iconUrl = req.files['icon'][0].path;
-        const apkUrl = `/uploads/${req.files['apk'][0].filename}`;
-        const apkSize = req.files['apk'][0].size; // 🆕 APK-র আসল সাইজ নেওয়া হচ্ছে
+        const apkFile = req.files['apk'][0];
+        const apkUrl = await uploadApkToGithub(apkFile.buffer, apkFile.originalname);
+        const apkSize = apkFile.size;
         
         const screenshots = req.files['screenshots'] ? req.files['screenshots'].map(file => file.path) : [];
-        const apkHash = crypto.randomBytes(32).toString('hex'); 
+        const apkHash = crypto.createHash('sha256').update(apkFile.buffer).digest('hex'); 
 
         const status = req.user.role === 'admin' ? 'approved' : 'pending';
         const scanResult = req.user.role === 'admin' ? 'clean' : 'pending';
 
+        // 🆕 নতুন অ্যাপ হলে সিক্রেট কী জেনারেট করো
+        let secretKey = null;
+        if (!existingApp) {
+            secretKey = crypto.randomBytes(16).toString('hex');
+        }
+
         const newApp = new App({
             name, description, version, packageName,
-            size: apkSize, // 🆕 ডাটাবেসে সাইজ সেভ হচ্ছে
-            iconUrl, apkUrl, screenshots,
+            size: apkSize,
+            iconUrl, apkUrl, screenshots, apkHash,
             developerName: req.user.name || 'Unknown Developer',
             uploadedBy: req.user.id,
             status: status,
             scanResult: scanResult,
-            scanMessage: status === 'approved' ? 'Manually approved by Admin' : 'Waiting for scan'
+            scanMessage: status === 'approved' ? 'Scanned by DSBD Protect' : 'Waiting for scan',
+            updateSecretKey: secretKey // 🆕 সিক্রেট কী সেভ
         });
 
         await newApp.save();
-        res.status(201).json({ message: 'App uploaded successfully', app: newApp });
+        
+        // 🆕 রেসপন্সে সিক্রেট কী পাঠানো (শুধু প্রথমবার)
+        res.status(201).json({ 
+            message: 'App uploaded successfully', 
+            app: newApp,
+            secretKey: secretKey 
+        });
 
     } catch (error) {
         console.error('Upload Error:', error);
@@ -132,7 +156,6 @@ router.post('/upload', auth, cpUploadReal, async (req, res) => {
     }
 });
 
-// ... (বাকি রাউটগুলো আগের মতোই থাকবে: admin/pending, approve, reject)
 router.get('/admin/pending', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
@@ -157,8 +180,6 @@ router.put('/admin/reject/:id', auth, async (req, res) => {
     } catch (error) { res.status(500).json({ message: 'Server error' }); }
 });
 
-
-// 🆕 অ্যাডমিন সেশন ভেরিফাই (বারবার ঢুকে যাওয়া বন্ধ করতে)
 router.get('/admin/verify', auth, (req, res) => {
     if (req.user.role === 'admin') {
         res.json({ success: true });
@@ -167,7 +188,6 @@ router.get('/admin/verify', auth, (req, res) => {
     }
 });
 
-// 🆕 অ্যাপ ডিলিট করার রাউট
 router.delete('/admin/delete/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {

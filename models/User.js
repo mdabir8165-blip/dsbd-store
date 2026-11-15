@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true, lowercase: true },
     password: { type: String, required: true },
     role: { type: String, enum: ['user', 'developer', 'admin', 'moderator', 'support'], default: 'user' },
+    accountStatus: { type: String, enum: ['active', 'pending_deletion'], default: 'active' },
+    deletionScheduledAt: { type: Date, default: null },
     avatarUrl: { type: String, default: '' },
     
     // 🆕 ডেভেলপার স্ট্যাটাস এবং প্রোফাইল ফিল্ড

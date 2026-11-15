@@ -327,11 +327,24 @@
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
                 window.location.href = 'login.html';
-            } else if (actionToPerform === 'delete') {
-                alert("Account scheduled for deletion in 30 days.");
-                closeModal();
-            }
-        }
+                        } else if (actionToPerform === 'delete') {
+                fetch(`${API_URL}/api/auth/request-delete`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert("Your account will be deleted in 30 days. Log in again to cancel.");
+                        localStorage.clear();
+                        window.location.href = 'login.html';
+                    } else {
+                        alert(data.message || "Failed to request deletion.");
+                    }
+                    closeModal();
+                });
+            
+          }}
 
 
     </script>

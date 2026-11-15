@@ -52,6 +52,13 @@ router.post('/login', async (req, res) => {
         const isMatch = await user.comparePassword(password);
         if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
         
+                // 🆕 লগইন করলে ডিলিট বাতিল হয়ে যাবে
+        if (user.accountStatus === 'pending_deletion') {
+            user.accountStatus = 'active';
+            user.deletionScheduledAt = null;
+            await user.save();
+        }
+        
         const token = generateToken(user._id);
         res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
     } catch (err) {
@@ -303,6 +310,41 @@ router.get('/admin/pending-developers', auth, async (req, res) => {
         if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
         const users = await User.find({ developerStatus: 'pending' }).select('-password');
         res.json({ users });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+
+// 🆕 ১. ডিলিট রিকোয়েস্ট পাঠানো (৩০ দিনের গ্রেস পিরিয়ড)
+router.post('/request-delete', auth, async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        
+        // ৩০ দিন পরের ডেট সেট করা
+        const deletionDate = new Date();
+        deletionDate.setDate(deletionDate.getDate() + 30);
+        
+        user.accountStatus = 'pending_deletion';
+        user.deletionScheduledAt = deletionDate;
+        await user.save();
+
+        res.json({ success: true, message: 'Account scheduled for deletion in 30 days.', deletionDate });
+    } catch (err) {
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// 🆕 ২. ডিলিট বাতিল করা (লগইন করলে অটোমেটিক হবে)
+router.post('/cancel-delete', auth, async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        if (user.accountStatus === 'pending_deletion') {
+            user.accountStatus = 'active';
+            user.deletionScheduledAt = null;
+            await user.save();
+        }
+        res.json({ success: true, message: 'Account deletion cancelled.' });
     } catch (err) {
         res.status(500).json({ message: 'Server error' });
     }

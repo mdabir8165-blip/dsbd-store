@@ -61,6 +61,12 @@
                 <textarea id="description" rows="4" placeholder="Describe your app features..." required></textarea>
             </div>
 
+                        <!-- 🆕 Secret Key (শুধু আপডেটের জন্য) -->
+            <div class="form-group" id="secretKeyGroup" style="display: none;">
+                <label>Update Secret Key (Required for updates)</label>
+                <input type="text" id="updateKey" placeholder="Enter secret key from your first upload" />
+            </div>
+
             <!-- App Icon -->
             <div class="form-group">
                 <label>App Icon (512x512 PNG) *</label>
@@ -184,18 +190,24 @@
                     body: formData
                 })
                 .then(res => res.json())
-                .then(data => {
-                    if (data.app) {
-                        msg.innerText = "App submitted successfully! Pending Admin review.";
-                        msg.style.color = "#10b981";
-                        setTimeout(() => window.location.href = 'developer-dashboard.html', 2000);
-                    } else {
-                        msg.innerText = data.message || "Upload failed.";
-                        msg.style.color = "#ef4444";
-                        btn.innerText = "Upload & Submit for Review";
-                        btn.disabled = false;
-                    }
-                })
+                        .then(data => {
+            if (data.app) {
+                // 🆕 সিক্রেট কী ইউজারকে দেখাও (শুধু প্রথমবার)
+                if (data.secretKey) {
+                    alert(`IMPORTANT: Save this Secret Key for future updates!\n\n${data.secretKey}`);
+                }
+
+                msg.innerText = "App submitted successfully! Pending Admin review.";
+                msg.style.color = "#10b981";
+                setTimeout(() => window.location.href = 'developer-dashboard.html', 2000);
+            } else {
+                msg.innerText = data.message || "Upload failed.";
+                msg.style.color = "#ef4444";
+                btn.innerText = "Upload & Submit for Review";
+                btn.disabled = false;
+            }
+        })
+          
                 .catch(() => {
                     msg.innerText = "Server error. Please try again.";
                     msg.style.color = "#ef4444";
