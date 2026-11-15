@@ -205,11 +205,33 @@
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
                 window.location.href = 'login.html';
-            } else if (actionToPerform === 'delete') {
-                // 🆕 ব্যাকএন্ডে ডিলিট রিকোয়েস্ট পাঠানোর জায়গা
-                // fetch(`${API_URL}/api/auth/request-delete`, ...)
-                alert("Account scheduled for deletion in 30 days.");
-                closeModal();
+                        } else if (actionToPerform === 'delete') {
+                fetch(`${API_URL}/api/auth/request-delete`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        // 🆕 আমাদের নিজেদের কাস্টম মেসেজ
+                        document.getElementById('modalTitle').innerText = "Account Scheduled";
+                        document.getElementById('modalDesc').innerText = "Your account will be deleted in 30 days. Log in again to cancel.";
+                        document.getElementById('modalIcon').innerText = "check_circle";
+                        document.getElementById('modalIcon').style.color = "#10b981";
+                        
+                        document.getElementById('modalConfirmBtn').innerText = "OK";
+                        document.getElementById('modalConfirmBtn').style.background = "#10b981";
+                        document.getElementById('modalConfirmBtn').onclick = () => {
+                            localStorage.clear();
+                            window.location.href = 'login.html';
+                        };
+                        // Cancel বাটন লুকিয়ে ফেলো
+                        document.querySelector('#customModal button:first-child').style.display = 'none';
+                    } else {
+                        alert(data.message || "Failed to request deletion.");
+                        closeModal();
+                    }
+                });
             }
         }
     
