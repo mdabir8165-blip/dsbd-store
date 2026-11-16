@@ -20,109 +20,160 @@ router.get('/stats', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ২. ইউজার ম্যানেজমেন্ট (ব্যান, সাব-অ্যাডমিন তৈরি, ডিলিট রিকোয়েস্ট)
+// ২. ইউজার ম্যানেজমেন্ট (ব্যান, ডিলিট রিকোয়েস্ট লিস্ট)
 router.get('/users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Super Admin can view users' });
-    const users = await User.find({ role: 'user', accountStatus: { $ne: 'pending_deletion' } }).select('-password');
-    res.json({ users });
+    try {
+        const users = await User.find({ role: 'user', accountStatus: { $ne: 'pending_deletion' } }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.get('/deleted-requests', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const users = await User.find({ accountStatus: 'pending_deletion' }).select('-password');
-    res.json({ users });
+    try {
+        const users = await User.find({ accountStatus: 'pending_deletion' }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.put('/user/ban/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const { reason, message } = req.body;
-    await User.findByIdAndUpdate(req.params.id, { 
-        accountStatus: 'suspended', 
-        suspensionReason: reason, 
-        suspensionMessage: message 
-    });
-    res.json({ success: true, message: 'User banned and message saved' });
+    try {
+        const { reason, message } = req.body;
+        await User.findByIdAndUpdate(req.params.id, { 
+            accountStatus: 'suspended', 
+            suspensionReason: reason, 
+            suspensionMessage: message 
+        });
+        res.json({ success: true, message: 'User banned and message saved' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-router.put('/make-subadmin/:id', auth, async (req, res) => {
-    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    await User.findByIdAndUpdate(req.params.id, { role: 'moderator', isSubAdmin: true });
-    res.json({ success: true, message: 'User promoted to Sub-Admin' });
+// 🆕 সাব-অ্যাডমিন তৈরি করা (শুধুমাত্র সুপার অ্যাডমিন পারবে)
+router.post('/create-subadmin', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Super Admin can create Sub-Admins' });
+    try {
+        const { name, email, password, role } = req.body; 
+        
+        const existing = await User.findOne({ email });
+        if (existing) return res.status(400).json({ message: 'Email already exists' });
+        
+        const user = new User({ name, email, password, role, isSubAdmin: true, developerStatus: 'none' });
+        await user.save();
+        res.json({ success: true, message: 'Sub-Admin created successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 // ৩. ডেভেলপার ম্যানেজমেন্ট
 router.get('/pending-developers', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
-    const users = await User.find({ developerStatus: 'pending' }).select('-password');
-    res.json({ users });
+    try {
+        const users = await User.find({ developerStatus: 'pending' }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+router.get('/approved-developers', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        const users = await User.find({ role: 'developer', isSubAdmin: false }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.put('/approve-developer/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const user = await User.findById(req.params.id);
-    user.developerStatus = 'approved';
-    user.role = 'developer';
-    await user.save();
-    res.json({ success: true });
+    try {
+        const user = await User.findById(req.params.id);
+        user.developerStatus = 'approved';
+        user.role = 'developer';
+        await user.save();
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.put('/reject-developer/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const user = await User.findById(req.params.id);
-    user.developerStatus = 'rejected';
-    user.role = 'user';
-    await user.save();
-    res.json({ success: true });
+    try {
+        const user = await User.findById(req.params.id);
+        user.developerStatus = 'rejected';
+        user.role = 'user';
+        await user.save();
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 // ৪. রিপোর্ট মডারেশন
 router.get('/reports', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
-    const reports = await Report.find({ status: 'pending' }).populate('reportedUserId', 'name email').populate('reportedBy', 'name');
-    res.json({ reports });
+    try {
+        const reports = await Report.find({ status: 'pending' }).populate('reportedUserId', 'name email').populate('reportedBy', 'name');
+        res.json({ reports });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.put('/reports/resolve/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    await Report.findByIdAndUpdate(req.params.id, { status: 'resolved' });
-    res.json({ success: true });
+    try {
+        await Report.findByIdAndUpdate(req.params.id, { status: 'resolved' });
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ৫. এড স্টোর ম্যানেজমেন্ট (অ্যাডমিন নতুন অ্যাড তৈরি, অ্যাপ্রুভ)
+// 🆕 অ্যাপ হাইড করা (রিপোর্ট খেলে সাময়িকভাবে লুকানো)
+router.put('/app/hide/:id', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        await App.findByIdAndUpdate(req.params.id, { status: 'hidden' });
+        res.json({ success: true, message: 'App hidden temporarily' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// ৫. এড স্টোর ম্যানেজমেন্ট
 router.post('/ads/create', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const { title, description, imageUrl, targetUrl, budget } = req.body;
-    const ad = new Ad({ title, description, imageUrl, targetUrl, budget, status: 'active' });
-    await ad.save();
-    res.json({ success: true, ad });
+    try {
+        const { title, description, imageUrl, targetUrl, budget } = req.body;
+        const ad = new Ad({ title, description, imageUrl, targetUrl, budget, status: 'active' });
+        await ad.save();
+        res.json({ success: true, ad });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.get('/ads', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
-    const ads = await Ad.find().populate('developerId', 'name');
-    res.json({ ads });
+    try {
+        const ads = await Ad.find().populate('developerId', 'name');
+        res.json({ ads });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 // ৬. পিন এবং পাসওয়ার্ড চেঞ্জ
 router.post('/change-password', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const { oldPassword, newPassword } = req.body;
-    const user = await User.findById(req.user._id);
-    const isMatch = await user.comparePassword(oldPassword);
-    if (!isMatch) return res.status(400).json({ message: 'Current password incorrect' });
-    user.password = newPassword;
-    await user.save();
-    res.json({ success: true });
+    try {
+        const { oldPassword, newPassword } = req.body;
+        const user = await User.findById(req.user._id);
+        const isMatch = await user.comparePassword(oldPassword);
+        if (!isMatch) return res.status(400).json({ message: 'Current password incorrect' });
+        user.password = newPassword;
+        await user.save();
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 router.post('/update-pin', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    const { oldPin, newPin } = req.body;
-    const user = await User.findById(req.user._id);
-    if (user.securityPin !== oldPin) return res.status(400).json({ message: 'Current PIN incorrect' }); // বা bcrypt compare
-    user.securityPin = newPin;
-    await user.save();
-    res.json({ success: true });
+    try {
+        const { oldPin, newPin } = req.body;
+        const user = await User.findById(req.user._id);
+        // এখানে bcrypt compare করা উচিত, তবে আপাতত স্ট্রিং হিসেবে চেক করা হলো
+        if (user.securityPin !== oldPin) return res.status(400).json({ message: 'Current PIN incorrect' }); 
+        user.securityPin = newPin;
+        await user.save();
+        res.json({ success: true });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
 module.exports = router;
