@@ -4,12 +4,15 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
-        loginAttempts: { type: Number, default: 0 },
+    loginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },
     password: { type: String, required: true },
     role: { type: String, enum: ['user', 'developer', 'admin', 'moderator', 'support'], default: 'user' },
     accountStatus: { type: String, enum: ['active', 'pending_deletion'], default: 'active' },
     deletionScheduledAt: { type: Date, default: null },
+    suspensionReason: { type: String, default: null }, // 🆕 কেন ব্যান করা হলো
+    suspensionMessage: { type: String, default: null }, // 🆕 ইউজারকে কী মেসেজ দেওয়া হবে
+    isSubAdmin: { type: Boolean, default: false }, // 🆕 সাব-অ্যাডমিন কি না
     avatarUrl: { type: String, default: '' },
     
     // 🆕 ডেভেলপার স্ট্যাটাস এবং প্রোফাইল ফিল্ড

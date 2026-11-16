@@ -33,21 +33,28 @@
     .badge-pending { background: #fef08a; color: #854d0e; }
     .badge-approved { background: #bbf7d0; color: #166534; }
     .badge-rejected { background: #fecaca; color: #991b1b; }
-    .btn-action { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; }
-    .btn-approve { background: #10b981; color: #fff; margin-right: 4px; }
+    .btn-action { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; margin-right: 4px; }
+    .btn-approve { background: #10b981; color: #fff; }
     .btn-reject { background: #ef4444; color: #fff; }
     .btn-ban { background: #dc2626; color: #fff; }
     .btn-delete { background: #dc2626; color: #fff; }
 
     .form-group { display: flex; flex-direction: column; margin-bottom: 16px; }
     .form-group label { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #334155; }
-    .form-group input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .form-group input, .form-group textarea, .form-group select { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
     .btn-primary { padding: 14px 24px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .card { background: #fff; border-radius: 12px; padding: 24px; border: 1px solid var(--border); margin-bottom: 24px; }
 
     .pin-modal { position:fixed; inset:0; background:rgba(15,23,42,0.95); backdrop-filter: blur(5px); display:none; align-items:center; justify-content:center; z-index:9998; flex-direction:column; }
     .pin-box { background:#fff; padding:40px; border-radius:20px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.1); max-width: 400px; width: 90%; }
     .pin-input { padding:14px; font-size:24px; text-align:center; letter-spacing:8px; border:2px solid #cbd5e1; border-radius:12px; width:100%; outline:none; margin-top: 16px; }
+
+    /* মডাল */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .modal-content { background: #fff; width: 100%; max-width: 400px; padding: 24px; border-radius: 16px; }
+    .modal-content h3 { margin-bottom: 16px; font-size: 18px; }
+    .modal-content textarea { width: 100%; height: 80px; margin-bottom: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
     @media (max-width: 992px) {
       .sidebar { transform: translateX(-100%); }
@@ -142,11 +149,14 @@
   <div class="sidebar-header"><span class="material-symbols-outlined">admin_panel_settings</span> DSBD Admin</div>
   <div class="sidebar-menu">
     <div class="menu-item active" onclick="showPage('dashboard', this)"><span class="material-symbols-outlined">dashboard</span> Dashboard</div>
-    <div class="menu-item" onclick="showPage('pending-devs', this)"><span class="material-symbols-outlined">group_add</span> Pending Developers</div>
     <div class="menu-item" onclick="showPage('users', this)"><span class="material-symbols-outlined">group</span> User Management</div>
+    <div class="menu-item" onclick="showPage('developers', this)"><span class="material-symbols-outlined">code</span> Developers</div>
+    <div class="menu-item" onclick="showPage('sub-admins', this)"><span class="material-symbols-outlined">admin_panel_settings</span> Sub-Admins</div>
     <div class="menu-item" onclick="showPage('apps', this)"><span class="material-symbols-outlined">apps</span> App Management</div>
     <div class="menu-item" onclick="showPage('ads', this)"><span class="material-symbols-outlined">campaign</span> Ad Store</div>
+    <div class="menu-item" onclick="showPage('reports', this)"><span class="material-symbols-outlined">report</span> Reports & Moderation</div>
     <div class="menu-item" onclick="showPage('transactions', this)"><span class="material-symbols-outlined">receipt_long</span> Transactions</div>
+    <div class="menu-item" onclick="showPage('settings', this)"><span class="material-symbols-outlined">settings</span> Settings</div>
   </div>
   <div class="sidebar-footer">
     <button class="logout-btn" onclick="logout()"><span class="material-symbols-outlined">logout</span> Logout</button>
@@ -154,6 +164,7 @@
 </div>
 
 <div class="main-content">
+  <!-- Dashboard -->
   <div id="page-dashboard">
     <h1 class="page-title">Dashboard Overview</h1>
     <div class="stats-grid">
@@ -164,34 +175,95 @@
     </div>
   </div>
 
-  <div id="page-pending-devs" style="display:none;">
-    <h1 class="page-title">Pending Developer Applications</h1>
-    <div id="pendingDevsList"></div>
-  </div>
-
+  <!-- User Management -->
   <div id="page-users" style="display:none;">
     <h1 class="page-title">User Management</h1>
     <div id="usersList"></div>
   </div>
 
+  <!-- Developer Management -->
+  <div id="page-developers" style="display:none;">
+    <h1 class="page-title">Developers</h1>
+    <div id="pendingDevsList"></div>
+  </div>
+
+  <!-- Sub-Admins -->
+  <div id="page-sub-admins" style="display:none;">
+    <h1 class="page-title">Sub-Admins</h1>
+    <p style="margin-bottom:16px; color:var(--text-muted);">Promote users to Sub-Admin (Moderator). They will only have access to App Reviews and Reports.</p>
+    <div id="subAdminsList"></div>
+  </div>
+
+  <!-- App Management -->
   <div id="page-apps" style="display:none;">
     <h1 class="page-title">App Management</h1>
+    <button class="btn-primary" onclick="alert('Admin Direct Upload coming soon')" style="margin-bottom:16px;">Upload New App</button>
     <div id="appsList"></div>
   </div>
 
+  <!-- Ad Store -->
   <div id="page-ads" style="display:none;">
     <h1 class="page-title">Ad Store</h1>
+    <div class="card" style="margin-bottom:24px;">
+      <h3 style="margin-bottom:16px;">Create New Ad</h3>
+      <div class="form-group"><label>Title</label><input type="text" id="adTitle" /></div>
+      <div class="form-group"><label>Image URL</label><input type="text" id="adImg" /></div>
+      <div class="form-group"><label>Target URL</label><input type="text" id="adTarget" /></div>
+      <div class="form-group"><label>Budget (BDT)</label><input type="number" id="adBudget" /></div>
+      <button class="btn-primary" onclick="createAd()">Create Ad</button>
+    </div>
+    <h3 style="margin-bottom:16px;">Active Ads & Developer Requests</h3>
     <div id="adsList"></div>
   </div>
 
+  <!-- Reports -->
+  <div id="page-reports" style="display:none;">
+    <h1 class="page-title">Reports & Moderation</h1>
+    <div id="reportsList"></div>
+  </div>
+
+  <!-- Transactions -->
   <div id="page-transactions" style="display:none;">
     <h1 class="page-title">Transactions</h1>
     <div id="transactionsList"></div>
+  </div>
+
+  <!-- Settings -->
+  <div id="page-settings" style="display:none;">
+    <h1 class="page-title">Admin Settings</h1>
+    <div class="card">
+      <h3 style="margin-bottom:16px;">Change Password</h3>
+      <div class="form-group"><label>Current Password</label><input type="password" id="oldPassword" /></div>
+      <div class="form-group"><label>New Password</label><input type="password" id="newPassword" /></div>
+      <button class="btn-primary" onclick="changePassword()">Update</button>
+      <p id="passMsg" style="margin-top:10px;"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px;">Change Security PIN</h3>
+      <div class="form-group"><label>Current PIN</label><input type="password" id="oldPin" maxlength="8" /></div>
+      <div class="form-group"><label>New PIN (8 digits)</label><input type="password" id="newPin" maxlength="8" /></div>
+      <button class="btn-primary" onclick="updatePin()">Update</button>
+      <p id="pinMsg" style="margin-top:10px;"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Ban User Modal -->
+<div id="banModal" class="modal">
+  <div class="modal-content">
+    <h3>Ban User</h3>
+    <div class="form-group"><label>Reason for Ban</label><input type="text" id="banReason" placeholder="Violated Community Guidelines..." /></div>
+    <div class="form-group"><label>Message to User</label><textarea id="banMessage" placeholder="Your account has been suspended for..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-primary" style="background:#94a3b8;" onclick="document.getElementById('banModal').style.display='none'">Cancel</button>
+      <button class="btn-primary" style="background:#ef4444;" onclick="confirmBan()">Confirm Ban</button>
+    </div>
   </div>
 </div>
 
 <script>
   const authHeader = { 'Authorization': `Bearer ${token}` };
+  let banUserId = null;
 
   function showPage(page, el) {
     document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
@@ -202,22 +274,68 @@
     document.getElementById('page-' + page).style.display = 'block';
 
     if (page === 'dashboard') loadDashboard();
-    if (page === 'pending-devs') loadPendingDevs();
     if (page === 'users') loadUsers();
+    if (page === 'developers') loadPendingDevs();
+    if (page === 'sub-admins') loadSubAdmins();
     if (page === 'apps') loadApps();
     if (page === 'ads') loadAds();
+    if (page === 'reports') loadReports();
     if (page === 'transactions') loadTransactions();
   }
 
   function loadDashboard() {
     fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
-      .then(r => r.json())
-      .then(data => {
+      .then(r => r.json()).then(data => {
         document.getElementById('statUsers').innerText = data.totalUsers || 0;
         document.getElementById('statDevs').innerText = data.totalDevs || 0;
         document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
         document.getElementById('statRevenue').innerText = data.totalRevenue || 0;
       });
+  }
+
+  function loadUsers() {
+    const list = document.getElementById('usersList');
+    fetch(`${API_URL}/api/admin/users`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const users = data.users || [];
+        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
+        users.forEach(u => {
+          html += `<tr>
+            <td><b>${u.name}</b></td>
+            <td>${u.email}</td>
+            <td>
+              <button class="btn-action btn-ban" onclick="openBanModal('${u._id}')">Ban</button>
+              <button class="btn-action btn-approve" onclick="makeSubAdmin('${u._id}')">Make Sub-Admin</button>
+            </td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
+
+  function openBanModal(id) {
+    banUserId = id;
+    document.getElementById('banModal').style.display = 'flex';
+  }
+
+  function confirmBan() {
+    const reason = document.getElementById('banReason').value;
+    const message = document.getElementById('banMessage').value;
+    fetch(`${API_URL}/api/admin/user/ban/${banUserId}`, {
+      method: 'PUT',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, message })
+    }).then(r => {
+      if(r.ok) { document.getElementById('banModal').style.display='none'; loadUsers(); }
+    });
+  }
+
+  function makeSubAdmin(id) {
+    if(confirm("Promote this user to Sub-Admin?")) {
+      fetch(`${API_URL}/api/admin/make-subadmin/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => { if(r.ok) loadUsers(); });
+    }
   }
 
   function loadPendingDevs() {
@@ -247,31 +365,12 @@
       .then(r => { if(r.ok) loadPendingDevs(); });
   }
 
-  function loadUsers() {
-    const list = document.getElementById('usersList');
-    fetch(`${API_URL}/api/admin/users`, { headers: authHeader })
+  function loadSubAdmins() {
+    const list = document.getElementById('subAdminsList');
+    fetch(`${API_URL}/api/admin/users`, { headers: authHeader }) // এখানে সাব-অ্যাডমিন লিস্ট দেখানোর লজিক বসবে
       .then(r => r.json()).then(data => {
-        const users = data.users || [];
-        if (users.length === 0) { list.innerHTML = '<p>No users found.</p>'; return; }
-        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>`;
-        users.forEach(u => {
-          html += `<tr>
-            <td><b>${u.name}</b></td>
-            <td>${u.email}</td>
-            <td><span class="badge badge-approved">${u.role}</span></td>
-            <td><button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button></td>
-          </tr>`;
-        });
-        html += `</tbody></table>`;
-        list.innerHTML = html;
+        list.innerHTML = '<p>Sub-Admin list will be fetched here.</p>';
       });
-  }
-
-  function banUser(id) {
-    if(confirm("Ban this user permanently?")) {
-      fetch(`${API_URL}/api/admin/user/ban/${id}`, { method: 'PUT', headers: authHeader })
-        .then(r => { if(r.ok) loadUsers(); });
-    }
   }
 
   function loadApps() {
@@ -308,18 +407,30 @@
     }
   }
 
+  function createAd() {
+    const title = document.getElementById('adTitle').value;
+    const imageUrl = document.getElementById('adImg').value;
+    const targetUrl = document.getElementById('adTarget').value;
+    const budget = document.getElementById('adBudget').value;
+
+    fetch(`${API_URL}/api/admin/ads/create`, {
+      method: 'POST',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, imageUrl, targetUrl, budget })
+    }).then(r => { if(r.ok) { loadAds(); alert('Ad Created!'); } });
+  }
+
   function loadAds() {
     const list = document.getElementById('adsList');
     fetch(`${API_URL}/api/admin/ads`, { headers: authHeader })
       .then(r => r.json()).then(data => {
         const ads = data.ads || [];
-        let html = `<table class="data-table"><thead><tr><th>Title</th><th>Developer</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+        let html = `<table class="data-table"><thead><tr><th>Title</th><th>Developer</th><th>Status</th></tr></thead><tbody>`;
         ads.forEach(ad => {
           html += `<tr>
             <td><b>${ad.title}</b></td>
             <td>${ad.developerId ? ad.developerId.name : 'Admin'}</td>
-            <td><span class="badge badge-pending">${ad.status}</span></td>
-            <td><button class="btn-action btn-approve" onclick="approveAd('${ad._id}')">Approve</button></td>
+            <td><span class="badge badge-approved">${ad.status}</span></td>
           </tr>`;
         });
         html += `</tbody></table>`;
@@ -327,9 +438,29 @@
       });
   }
 
-  function approveAd(id) {
-    fetch(`${API_URL}/api/admin/ads/approve/${id}`, { method: 'PUT', headers: authHeader })
-      .then(r => { if(r.ok) loadAds(); });
+  function loadReports() {
+    const list = document.getElementById('reportsList');
+    fetch(`${API_URL}/api/admin/reports`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const reports = data.reports || [];
+        if (reports.length === 0) { list.innerHTML = '<p>No pending reports.</p>'; return; }
+        let html = `<table class="data-table"><thead><tr><th>Reported User</th><th>Reported By</th><th>Reason</th><th>Action</th></tr></thead><tbody>`;
+        reports.forEach(rep => {
+          html += `<tr>
+            <td><b>${rep.reportedUserId ? rep.reportedUserId.name : 'Unknown'}</b></td>
+            <td>${rep.reportedBy ? rep.reportedBy.name : 'Unknown'}</td>
+            <td>${rep.reason}</td>
+            <td><button class="btn-action btn-approve" onclick="resolveReport('${rep._id}')">Resolve</button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
+
+  function resolveReport(id) {
+    fetch(`${API_URL}/api/admin/reports/resolve/${id}`, { method: 'PUT', headers: authHeader })
+      .then(r => { if(r.ok) loadReports(); });
   }
 
   function loadTransactions() {
@@ -349,6 +480,32 @@
         html += `</tbody></table>`;
         list.innerHTML = html;
       });
+  }
+
+  function changePassword() {
+    const oldPassword = document.getElementById('oldPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    fetch(`${API_URL}/api/admin/change-password`, {
+      method: 'POST',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPassword, newPassword })
+    }).then(r => r.json()).then(data => {
+      document.getElementById('passMsg').innerText = data.success ? "Password updated!" : data.message;
+      document.getElementById('passMsg').style.color = data.success ? "#10b981" : "#ef4444";
+    });
+  }
+
+  function updatePin() {
+    const oldPin = document.getElementById('oldPin').value;
+    const newPin = document.getElementById('newPin').value;
+    fetch(`${API_URL}/api/admin/update-pin`, {
+      method: 'POST',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPin, newPin })
+    }).then(r => r.json()).then(data => {
+      document.getElementById('pinMsg').innerText = data.success ? "PIN updated!" : data.message;
+      document.getElementById('pinMsg').style.color = data.success ? "#10b981" : "#ef4444";
+    });
   }
 
   loadDashboard();
