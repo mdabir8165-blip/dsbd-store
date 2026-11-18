@@ -14,10 +14,28 @@ router.get('/stats', auth, async (req, res) => {
     try {
         const totalUsers = await User.countDocuments({ role: 'user' });
         const totalDevs = await User.countDocuments({ role: 'developer' });
+        
+        // 🆕 ডেভেলপারদের অ্যাপ এবং অ্যাডমিনের নিজের অ্যাপ আলাদা করা
+        const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
+        const totalAdminApps = await App.countDocuments({ uploadedBy: req.user._id });
         const pendingApps = await App.countDocuments({ status: 'pending' });
-        const totalRevenue = await Transaction.aggregate([{ $match: { status: 'completed' } }, { $group: { _id: null, total: { $sum: '$platformCommission' } } }]);
-        res.json({ totalUsers, totalDevs, pendingApps, totalRevenue: totalRevenue[0] ? totalRevenue[0].total : 0 });
-    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+
+        const totalRevenue = await Transaction.aggregate([
+            { $match: { status: 'completed' } }, 
+            { $group: { _id: null, total: { $sum: '$platformCommission' } } }
+        ]);
+
+        res.json({ 
+            totalUsers, 
+            totalDevs, 
+            totalDevApps, 
+            totalAdminApps, 
+            pendingApps, 
+            totalRevenue: totalRevenue[0] ? totalRevenue[0].total : 0 
+        });
+    } catch (err) { 
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
 // ২. ইউজার ম্যানেজমেন্ট (ব্যান, ডিলিট রিকোয়েস্ট লিস্ট)
