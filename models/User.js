@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema({
     suspensionReason: { type: String, default: null }, // 🆕 কেন ব্যান করা হলো
     suspensionMessage: { type: String, default: null }, // 🆕 ইউজারকে কী মেসেজ দেওয়া হবে
     isSubAdmin: { type: Boolean, default: false }, // 🆕 সাব-অ্যাডমিন কি না
+    securityPin: { type: String, default: null },
+    isPinSet: { type: Boolean, default: false },
     avatarUrl: { type: String, default: '' },
     
     // 🆕 ডেভেলপার স্ট্যাটাস এবং প্রোফাইল ফিল্ড

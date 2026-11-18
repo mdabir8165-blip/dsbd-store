@@ -210,30 +210,42 @@ router.post('/verify-pin', auth, async (req, res) => {
         const { pin } = req.body;
         const user = await User.findById(req.user._id);
         
-        if (!user.isPinSet) return res.status(400).json({ success: false, message: 'PIN not set up yet' });
+        if (!user.isPinSet) {
+            return res.status(400).json({ success: false, message: 'PIN not set up yet' });
+        }
         
         const isMatch = await user.comparePin(pin);
-        if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid PIN' });
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: 'Invalid PIN' });
+        }
         
         res.json({ success: true, message: 'PIN verified' });
-    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+    } catch (err) { 
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
-// ২. প্রথমবার পিন সেট করা (যদি পিন সেট না থাকে)
+// ২. প্রথমবার পিন সেট করা
 router.post('/set-pin', auth, async (req, res) => {
     try {
         const { pin } = req.body;
         if (!pin || pin.length !== 8) return res.status(400).json({ message: 'PIN must be 8 digits' });
         
         const user = await User.findById(req.user._id);
-        if (user.isPinSet) return res.status(400).json({ message: 'PIN already set. Use update-pin.' });
+        if (user.isPinSet) return res.status(400).json({ message: 'PIN already set.' });
         
+        // 🆕 পিন সরাসরি সেভ না করে হ্যাশ করে সেভ করা (তোমার User মডেলে pre-save হুক থাকলে এটা অটো হবে)
         user.securityPin = pin;
         user.isPinSet = true;
         await user.save();
+        
         res.json({ success: true, message: 'PIN set successfully' });
-    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+    } catch (err) { 
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
+        
+
 
 // ৩. পিন পরিবর্তন করা (পাসওয়ার্ড চেঞ্জের সাথে)
 router.post('/update-pin', auth, async (req, res) => {

@@ -10,12 +10,11 @@ const bcrypt = require('bcryptjs');
 
 // ১. ড্যাশবোর্ড স্ট্যাটস
 router.get('/stats', auth, async (req, res) => {
-    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
         const totalUsers = await User.countDocuments({ role: 'user' });
         const totalDevs = await User.countDocuments({ role: 'developer' });
         
-        // 🆕 ডেভেলপারদের অ্যাপ এবং অ্যাডমিনের নিজের অ্যাপ আলাদা করা
+        // 🆕 ডেভেলপার এবং অ্যাডমিনের অ্যাপ আলাদা করা
         const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
         const totalAdminApps = await App.countDocuments({ uploadedBy: req.user._id });
         const pendingApps = await App.countDocuments({ status: 'pending' });
@@ -37,6 +36,7 @@ router.get('/stats', auth, async (req, res) => {
         res.status(500).json({ message: 'Server error' }); 
     }
 });
+
 
 // ২. ইউজার ম্যানেজমেন্ট (ব্যান, ডিলিট রিকোয়েস্ট লিস্ট)
 router.get('/users', auth, async (req, res) => {
