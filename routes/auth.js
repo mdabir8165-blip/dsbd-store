@@ -204,7 +204,8 @@ router.get('/admin/all-users', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ১. অ্যাডমিন প্যানেল খোলার সময় পিন ভেরিফাই করা
+
+// ১. পিন ভেরিফাই করা
 router.post('/verify-pin', auth, async (req, res) => {
     try {
         const { pin } = req.body;
@@ -221,11 +222,12 @@ router.post('/verify-pin', auth, async (req, res) => {
         
         res.json({ success: true, message: 'PIN verified' });
     } catch (err) { 
+        console.error("Pin verify error:", err);
         res.status(500).json({ message: 'Server error' }); 
     }
 });
 
-// ২. প্রথমবার পিন সেট করা
+// ২. পিন সেট করা (প্রথমবার)
 router.post('/set-pin', auth, async (req, res) => {
     try {
         const { pin } = req.body;
@@ -234,16 +236,19 @@ router.post('/set-pin', auth, async (req, res) => {
         const user = await User.findById(req.user._id);
         if (user.isPinSet) return res.status(400).json({ message: 'PIN already set.' });
         
-        // 🆕 পিন সরাসরি সেভ না করে হ্যাশ করে সেভ করা (তোমার User মডেলে pre-save হুক থাকলে এটা অটো হবে)
+        // পিন হ্যাশ করে সেভ হবে (User.js-এ pre-save হুক থাকলে)
         user.securityPin = pin;
         user.isPinSet = true;
         await user.save();
         
         res.json({ success: true, message: 'PIN set successfully' });
     } catch (err) { 
+        console.error("Pin set error:", err);
         res.status(500).json({ message: 'Server error' }); 
     }
 });
+
+
         
 
 

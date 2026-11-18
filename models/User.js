@@ -50,4 +50,9 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
 };
 
+userSchema.methods.comparePin = async function (candidatePin) {
+    if (!this.securityPin) return false;
+    return await bcrypt.compare(candidatePin, this.securityPin);
+};
+
 module.exports = mongoose.model('User', userSchema);
