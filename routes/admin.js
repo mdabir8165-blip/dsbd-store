@@ -8,6 +8,7 @@ const Transaction = require('../models/Transaction');
 const auth = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 
+// ১. ড্যাশবোর্ড
 router.get('/stats', auth, async (req, res) => {
     try {
         const totalUsers = await User.countDocuments({ role: 'user' });
@@ -38,33 +39,30 @@ router.get('/stats', auth, async (req, res) => {
 
 
 
-// ২. ইউজার ম্যানেজমেন্ট (ব্যান, ডিলিট রিকোয়েস্ট লিস্ট)
+// ২. ইউজার ম্যানেজমেন্ট
 router.get('/users', auth, async (req, res) => {
-    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Super Admin can view users' });
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const users = await User.find({ role: 'user', accountStatus: { $ne: 'pending_deletion' } }).select('-password');
+        const users = await User.find({ role: 'user', accountStatus: 'active' }).select('-password');
         res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 পেন্ডিং ডিলিটেশন (শুধু ইউজার)
 router.get('/deleted-requests', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const users = await User.find({ accountStatus: 'pending_deletion' }).select('-password');
+        const users = await User.find({ role: 'user', accountStatus: 'pending_deletion' }).select('-password');
         res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-router.put('/user/ban/:id', auth, async (req, res) => {
+// 🆕 সাসপেন্ডেড ইউজার লিস্ট
+router.get('/suspended-users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const { reason, message } = req.body;
-        await User.findByIdAndUpdate(req.params.id, { 
-            accountStatus: 'suspended', 
-            suspensionReason: reason, 
-            suspensionMessage: message 
-        });
-        res.json({ success: true, message: 'User banned and message saved' });
+        const users = await User.find({ role: 'user', accountStatus: 'suspended' }).select('-password');
+        res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
@@ -84,6 +82,30 @@ router.put('/user/suspend/:id', auth, async (req, res) => {
         res.json({ success: true, message: 'User suspended successfully' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
+
+// 🆕 ইউজার আনসাসপেন্ড করা (ম্যানুয়াল)
+router.put('/user/unsuspend/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        await User.findByIdAndUpdate(req.params.id, { 
+            accountStatus: 'active', 
+            suspensionReason: null, 
+            suspensionEnd: null 
+        });
+        res.json({ success: true, message: 'User activated successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// ব্যান করা (স্থায়ী)
+router.put('/user/ban/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        await User.findByIdAndUpdate(req.params.id, { accountStatus: 'banned' });
+        res.json({ success: true, message: 'User banned permanently' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+
 
 // 🆕 সাব-অ্যাডমিন তৈরি করা (শুধুমাত্র সুপার অ্যাডমিন পারবে)
 router.post('/create-subadmin', auth, async (req, res) => {

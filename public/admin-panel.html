@@ -174,14 +174,15 @@
     </div>
   </div>
 
-  <div id="page-users" style="display:none;">
+<div id="page-users" style="display:none;">
     <h1 class="page-title">User Management</h1>
     <div class="tabs">
-      <div class="tab active" id="tab-active-users" onclick="switchUserTab('active')">Active Users</div>
-      <div class="tab" id="tab-deletion-users" onclick="switchUserTab('deletion')">Pending Deletion</div>
+        <div class="tab active" id="tab-active-users" onclick="switchUserTab('active')">Active Users</div>
+        <div class="tab" id="tab-suspended-users" onclick="switchUserTab('suspended')">Suspended</div>
+        <div class="tab" id="tab-deletion-users" onclick="switchUserTab('deletion')">Pending Deletion</div>
     </div>
     <div id="usersListContainer"></div>
-  </div>
+</div>
 
   <div id="page-developers" style="display:none;">
     <h1 class="page-title">Developers</h1>
@@ -277,7 +278,9 @@
 </div>
 
 <script>
+
   const authHeader = { 'Authorization': `Bearer ${token}` };
+  let currentUserTab = 'active'; // 🆕 ট্যাব মনে রাখার ভেরিয়েবল
 
   function showPage(page, el) {
     document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
@@ -290,7 +293,10 @@
     if (pageEl) pageEl.style.display = 'block';
 
     if (page === 'dashboard') loadDashboard();
-    if (page === 'users') loadUsers('active');
+    if (page === 'users') {
+        // 🆕 শেষবার কোন ট্যাবে ছিল সেটা মনে রাখবে
+        switchUserTab(currentUserTab);
+    }
     if (page === 'developers') loadDevs('pending');
   }
 
@@ -309,12 +315,17 @@
 
   // --- User Management ---
   function switchUserTab(tab) {
+    currentUserTab = tab;
     document.getElementById('tab-active-users').classList.remove('active');
+    document.getElementById('tab-suspended-users').classList.remove('active');
     document.getElementById('tab-deletion-users').classList.remove('active');
     
     if (tab === 'active') {
       document.getElementById('tab-active-users').classList.add('active');
       loadUsers('active');
+    } else if (tab === 'suspended') {
+      document.getElementById('tab-suspended-users').classList.add('active');
+      loadUsers('suspended');
     } else {
       document.getElementById('tab-deletion-users').classList.add('active');
       loadUsers('deletion');
@@ -324,7 +335,9 @@
   function loadUsers(type) {
     const container = document.getElementById('usersListContainer');
     container.innerHTML = '<p>Loading...</p>';
-    const endpoint = type === 'active' ? '/users' : '/deleted-requests';
+    let endpoint = '/users';
+    if (type === 'suspended') endpoint = '/suspended-users';
+    if (type === 'deletion') endpoint = '/deleted-requests';
 
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
       .then(r => r.json())
@@ -337,15 +350,22 @@
 
         let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
         users.forEach(u => {
+          let actionButtons = '';
+          if (type === 'active') {
+              actionButtons = `
+                <button class="btn-action btn-hide" onclick="openSuspendModal('${u._id}')">Suspend</button>
+                <button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>`;
+          } else if (type === 'suspended') {
+              actionButtons = `
+                <button class="btn-action btn-approve" onclick="unsuspendUser('${u._id}')">Activate</button>`;
+          } else {
+              actionButtons = `<span class="badge badge-pending">Pending Deletion</span>`;
+          }
+
           html += `<tr>
             <td><b>${u.name}</b></td>
             <td>${u.email}</td>
-            <td>
-              ${type === 'active' ? `
-                <button class="btn-action btn-hide" onclick="openSuspendModal('${u._id}')">Suspend</button>
-                <button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>
-              ` : `<span class="badge badge-pending">Pending Deletion</span>`}
-            </td>
+            <td>${actionButtons}</td>
           </tr>`;
         });
         html += `</tbody></table>`;
@@ -381,6 +401,13 @@
     if(confirm("Are you sure you want to permanently ban this user?")) {
       fetch(`${API_URL}/api/admin/user/ban/${id}`, { method: 'PUT', headers: authHeader })
         .then(r => { if(r.ok) loadUsers('active'); });
+    }
+  }
+
+  function unsuspendUser(id) {
+    if(confirm("Activate this user account?")) {
+      fetch(`${API_URL}/api/admin/user/unsuspend/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => { if(r.ok) loadUsers('suspended'); });
     }
   }
 
@@ -433,7 +460,7 @@
     });
   }
 
-  // --- Ads ---
+  // --- Ads (আপাতত ডেমো) ---
   function createAd() {
     const title = document.getElementById('adTitle').value;
     const imageUrl = document.getElementById('adImg').value;
@@ -445,9 +472,11 @@
     }).then(r => { if(r.ok) alert('Ad Created!'); });
   }
 
+  // 🆕 পেজ লোড হলে ড্যাশবোর্ড কল করা
   window.onload = function() {
       loadDashboard();
   };
+
 </script>
 </body>
 </html>

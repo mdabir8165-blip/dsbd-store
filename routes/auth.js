@@ -76,6 +76,18 @@ router.post('/login', async (req, res) => {
         user.loginAttempts = 0;
         user.lockUntil = null;
         await user.save();
+
+                // 🆕 অটো-আনসাসপেন্ড চেক
+        if (user.accountStatus === 'suspended' && user.suspensionEnd < new Date()) {
+            user.accountStatus = 'active';
+            user.suspensionReason = null;
+            user.suspensionEnd = null;
+            await user.save();
+        }
+        
+        if (user.accountStatus === 'suspended') {
+            return res.status(403).json({ message: `Account suspended until ${user.suspensionEnd.toLocaleDateString()}` });
+        }
         
         const token = generateToken(user._id);
         res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
