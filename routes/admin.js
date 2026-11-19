@@ -68,6 +68,23 @@ router.put('/user/ban/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 ইউজার সাসপেন্ড করা
+router.put('/user/suspend/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const { reason, days } = req.body;
+        const suspensionEnd = new Date();
+        suspensionEnd.setDate(suspensionEnd.getDate() + parseInt(days));
+
+        await User.findByIdAndUpdate(req.params.id, { 
+            accountStatus: 'suspended', 
+            suspensionReason: reason, 
+            suspensionEnd: suspensionEnd 
+        });
+        res.json({ success: true, message: 'User suspended successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 // 🆕 সাব-অ্যাডমিন তৈরি করা (শুধুমাত্র সুপার অ্যাডমিন পারবে)
 router.post('/create-subadmin', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Super Admin can create Sub-Admins' });

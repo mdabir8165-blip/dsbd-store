@@ -8,9 +8,10 @@ const userSchema = new mongoose.Schema({
     lockUntil: { type: Date, default: null },
     password: { type: String, required: true },
     role: { type: String, enum: ['user', 'developer', 'admin', 'moderator', 'support'], default: 'user' },
-    accountStatus: { type: String, enum: ['active', 'pending_deletion'], default: 'active' },
+        accountStatus: { type: String, enum: ['active', 'pending_deletion', 'suspended', 'banned'], default: 'active' },
     deletionScheduledAt: { type: Date, default: null },
     suspensionReason: { type: String, default: null }, // 🆕 কেন ব্যান করা হলো
+    suspensionEnd: { type: Date, default: null },
     suspensionMessage: { type: String, default: null }, // 🆕 ইউজারকে কী মেসেজ দেওয়া হবে
     isSubAdmin: { type: Boolean, default: false }, // 🆕 সাব-অ্যাডমিন কি না
     securityPin: { type: String, default: null },

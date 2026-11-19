@@ -160,53 +160,29 @@
 </div>
 
 <div class="main-content">
-  <!-- Dashboard -->
-     <div id="page-dashboard">
+  <div id="page-dashboard">
     <h1 class="page-title">Dashboard Overview</h1>
     <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-title">Total Users</div>
-        <div class="stat-value" id="statUsers">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">Developers</div>
-        <div class="stat-value" id="statDevs">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">Pending Apps</div>
-        <div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">Total Revenue</div>
-        <div class="stat-value" style="color:#10b981;" id="statRevenue">0</div>
-      </div>
+      <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value" id="statUsers">0</div></div>
+      <div class="stat-card"><div class="stat-title">Developers</div><div class="stat-value" id="statDevs">0</div></div>
+      <div class="stat-card"><div class="stat-title">Pending Apps</div><div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:#10b981;" id="statRevenue">0</div></div>
     </div>
-
     <div class="stats-grid" style="margin-top: 20px;">
-      <div class="stat-card">
-        <div class="stat-title">Developer Apps</div>
-        <div class="stat-value" id="statDevApps">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">My Uploaded Apps (Admin)</div>
-        <div class="stat-value" id="statAdminApps">0</div>
-      </div>
+      <div class="stat-card"><div class="stat-title">Developer Apps</div><div class="stat-value" id="statDevApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">My Uploaded Apps (Admin)</div><div class="stat-value" id="statAdminApps">0</div></div>
     </div>
   </div>
- 
-  
 
-  <!-- User Management (Tabs: Active / Pending Deletion) -->
   <div id="page-users" style="display:none;">
     <h1 class="page-title">User Management</h1>
     <div class="tabs">
-      <div class="tab active" onclick="loadUsers('active')">Active Users</div>
-      <div class="tab" onclick="loadUsers('deletion')">Pending Deletion</div>
+      <div class="tab active" id="tab-active-users" onclick="switchUserTab('active')">Active Users</div>
+      <div class="tab" id="tab-deletion-users" onclick="switchUserTab('deletion')">Pending Deletion</div>
     </div>
-    <div id="usersList"></div>
+    <div id="usersListContainer"></div>
   </div>
 
-  <!-- Developer Management -->
   <div id="page-developers" style="display:none;">
     <h1 class="page-title">Developers</h1>
     <div class="tabs">
@@ -216,7 +192,6 @@
     <div id="devsList"></div>
   </div>
 
-  <!-- Sub-Admins -->
   <div id="page-sub-admins" style="display:none;">
     <h1 class="page-title">Sub-Admins</h1>
     <div class="card">
@@ -235,13 +210,11 @@
     </div>
   </div>
 
-  <!-- App Management -->
   <div id="page-apps" style="display:none;">
     <h1 class="page-title">App Management</h1>
     <div id="appsList"></div>
   </div>
 
-  <!-- Upload New App (Admin) -->
   <div id="page-upload-app" style="display:none;">
     <h1 class="page-title">Upload New App</h1>
     <div class="card">
@@ -252,7 +225,6 @@
     </div>
   </div>
 
-  <!-- Ad Store -->
   <div id="page-ads" style="display:none;">
     <h1 class="page-title">Ad Store</h1>
     <div class="card">
@@ -263,7 +235,6 @@
     </div>
   </div>
 
-  <!-- Settings -->
   <div id="page-settings" style="display:none;">
     <h1 class="page-title">Admin Settings</h1>
     <div class="card">
@@ -281,8 +252,32 @@
   </div>
 </div>
 
+<!-- 🆕 Suspend User Modal -->
+<div id="suspendModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+  <div style="background: #fff; width: 100%; max-width: 400px; padding: 24px; border-radius: 16px;">
+    <h3 style="margin-bottom: 16px;">Suspend User</h3>
+    <input type="hidden" id="suspendUserId" />
+    <div class="form-group">
+      <label>Reason for Suspension</label>
+      <input type="text" id="suspendReason" placeholder="e.g., Violating community guidelines" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;" />
+    </div>
+    <div class="form-group">
+      <label>Duration</label>
+      <select id="suspendDays" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+        <option value="7">7 Days</option>
+        <option value="15">15 Days</option>
+        <option value="30">30 Days</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+      <button class="btn-primary" style="background:#94a3b8;" onclick="document.getElementById('suspendModal').style.display='none'">Cancel</button>
+      <button class="btn-primary" style="background:#ef4444;" onclick="confirmSuspend()">Suspend</button>
+    </div>
+  </div>
+</div>
+
 <script>
-    const authHeader = { 'Authorization': `Bearer ${token}` };
+  const authHeader = { 'Authorization': `Bearer ${token}` };
 
   function showPage(page, el) {
     document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
@@ -300,74 +295,100 @@
   }
 
   function loadDashboard() {
-    console.log("Dashboard load called"); // 🆕 চেক করার জন্য
-    
-    fetch(`${API_URL}/api/admin/stats`, { 
-        headers: { 'Authorization': `Bearer ${token}` } 
-    })
-    .then(res => {
-        console.log("Response status:", res.status); // 🆕 চেক করার জন্য
-        if (!res.ok) throw new Error('Server Error');
-        return res.json();
-    })
-    .then(data => {
-        console.log("Data:", data); // 🆕 চেক করার জন্য
+    fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
+      .then(r => r.json())
+      .then(data => {
         document.getElementById('statUsers').innerText = data.totalUsers || 0;
         document.getElementById('statDevs').innerText = data.totalDevs || 0;
         document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
         document.getElementById('statRevenue').innerText = data.totalRevenue || 0;
         document.getElementById('statDevApps').innerText = data.totalDevApps || 0;
         document.getElementById('statAdminApps').innerText = data.totalAdminApps || 0;
-    })
-    .catch(err => {
-        console.error("Dashboard Error:", err);
-    });
+      });
   }
 
-  // 🆕 পেজ লোড হলে ড্যাশবোর্ড কল করা
-  window.onload = function() {
-      loadDashboard();
-  };
-
+  // --- User Management ---
+  function switchUserTab(tab) {
+    document.getElementById('tab-active-users').classList.remove('active');
+    document.getElementById('tab-deletion-users').classList.remove('active');
     
-
+    if (tab === 'active') {
+      document.getElementById('tab-active-users').classList.add('active');
+      loadUsers('active');
+    } else {
+      document.getElementById('tab-deletion-users').classList.add('active');
+      loadUsers('deletion');
+    }
+  }
 
   function loadUsers(type) {
-    const list = document.getElementById('usersList');
-    list.innerHTML = '<p>Loading...</p>';
-        const endpoint = type === 'active' ? '/users' : '/deleted-requests';
-    
+    const container = document.getElementById('usersListContainer');
+    container.innerHTML = '<p>Loading...</p>';
+    const endpoint = type === 'active' ? '/users' : '/deleted-requests';
+
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
-      .then(r => r.json()).then(data => {
+      .then(r => r.json())
+      .then(data => {
         const users = data.users || [];
-        if (users.length === 0) { list.innerHTML = '<p>No users found.</p>'; return; }
+        if (users.length === 0) { 
+          container.innerHTML = '<p>No users found.</p>'; 
+          return; 
+        }
+
         let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
         users.forEach(u => {
           html += `<tr>
             <td><b>${u.name}</b></td>
             <td>${u.email}</td>
             <td>
-              ${type === 'active' ? `<button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>` : ''}
-              ${type === 'deletion' ? `<span class="badge badge-pending">Deleting soon</span>` : ''}
+              ${type === 'active' ? `
+                <button class="btn-action btn-hide" onclick="openSuspendModal('${u._id}')">Suspend</button>
+                <button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>
+              ` : `<span class="badge badge-pending">Pending Deletion</span>`}
             </td>
           </tr>`;
         });
         html += `</tbody></table>`;
-        list.innerHTML = html;
+        container.innerHTML = html;
       });
   }
 
+  function openSuspendModal(id) {
+    document.getElementById('suspendUserId').value = id;
+    document.getElementById('suspendModal').style.display = 'flex';
+  }
+
+  function confirmSuspend() {
+    const id = document.getElementById('suspendUserId').value;
+    const reason = document.getElementById('suspendReason').value;
+    const days = document.getElementById('suspendDays').value;
+
+    if (!reason) return alert("Please enter a reason");
+
+    fetch(`${API_URL}/api/admin/user/suspend/${id}`, {
+      method: 'PUT',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, days })
+    }).then(r => {
+      if (r.ok) {
+        document.getElementById('suspendModal').style.display = 'none';
+        loadUsers('active');
+      }
+    });
+  }
+
   function banUser(id) {
-    if(confirm("Ban this user?")) {
+    if(confirm("Are you sure you want to permanently ban this user?")) {
       fetch(`${API_URL}/api/admin/user/ban/${id}`, { method: 'PUT', headers: authHeader })
         .then(r => { if(r.ok) loadUsers('active'); });
     }
   }
 
+  // --- Developer Management ---
   function loadDevs(type) {
     const list = document.getElementById('devsList');
     list.innerHTML = '<p>Loading...</p>';
-    const endpoint = type === 'pending' ? '/pending-developers' : '/approved-developers'; // assuming you have an approved endpoint
+    const endpoint = type === 'pending' ? '/pending-developers' : '/approved-developers';
 
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
       .then(r => r.json()).then(data => {
@@ -395,6 +416,7 @@
       .then(r => { if(r.ok) loadDevs('pending'); });
   }
 
+  // --- Sub Admins ---
   function createSubAdmin() {
     const name = document.getElementById('saName').value;
     const email = document.getElementById('saEmail').value;
@@ -411,6 +433,7 @@
     });
   }
 
+  // --- Ads ---
   function createAd() {
     const title = document.getElementById('adTitle').value;
     const imageUrl = document.getElementById('adImg').value;
@@ -422,7 +445,9 @@
     }).then(r => { if(r.ok) alert('Ad Created!'); });
   }
 
-
+  window.onload = function() {
+      loadDashboard();
+  };
 </script>
 </body>
 </html>
