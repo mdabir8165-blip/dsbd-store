@@ -8,13 +8,11 @@ const Transaction = require('../models/Transaction');
 const auth = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 
-// ১. ড্যাশবোর্ড স্ট্যাটস
 router.get('/stats', auth, async (req, res) => {
     try {
         const totalUsers = await User.countDocuments({ role: 'user' });
         const totalDevs = await User.countDocuments({ role: 'developer' });
         
-        // 🆕 ডেভেলপার এবং অ্যাডমিনের অ্যাপ আলাদা করা
         const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
         const totalAdminApps = await App.countDocuments({ uploadedBy: req.user._id });
         const pendingApps = await App.countDocuments({ status: 'pending' });
@@ -33,9 +31,11 @@ router.get('/stats', auth, async (req, res) => {
             totalRevenue: totalRevenue[0] ? totalRevenue[0].total : 0 
         });
     } catch (err) { 
+        console.error("Stats Error:", err);
         res.status(500).json({ message: 'Server error' }); 
     }
 });
+
 
 
 // ২. ইউজার ম্যানেজমেন্ট (ব্যান, ডিলিট রিকোয়েস্ট লিস্ট)
