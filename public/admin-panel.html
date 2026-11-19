@@ -161,7 +161,7 @@
 
 <div class="main-content">
   <!-- Dashboard -->
-   <div id="page-dashboard">
+     <div id="page-dashboard">
     <h1 class="page-title">Dashboard Overview</h1>
     <div class="stats-grid">
       <div class="stat-card">
@@ -182,7 +182,6 @@
       </div>
     </div>
 
-    <!-- 🆕 অ্যাপের আলাদা হিসাব -->
     <div class="stats-grid" style="margin-top: 20px;">
       <div class="stat-card">
         <div class="stat-title">Developer Apps</div>
@@ -194,6 +193,8 @@
       </div>
     </div>
   </div>
+ 
+  
 
   <!-- User Management (Tabs: Active / Pending Deletion) -->
   <div id="page-users" style="display:none;">
@@ -310,7 +311,10 @@
         document.getElementById('statDevApps').innerText = data.totalDevApps || 0;
         document.getElementById('statAdminApps').innerText = data.totalAdminApps || 0;
       })
-      .catch(err => console.error("Dashboard load error:", err));
+      .catch(err => {
+        console.error("Dashboard load error:", err);
+        alert("Failed to load dashboard data. Check console.");
+      });
   }
 
   function loadUsers(type) {
