@@ -335,7 +335,7 @@
   function loadUsers(type) {
     const list = document.getElementById('usersList');
     list.innerHTML = '<p>Loading...</p>';
-    const endpoint = type === 'active' ? '/users' : '/pending-deletions';
+        const endpoint = type === 'active' ? '/users' : '/deleted-requests';
     
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
       .then(r => r.json()).then(data => {
@@ -422,7 +422,7 @@
     }).then(r => { if(r.ok) alert('Ad Created!'); });
   }
 
-  function loadDashboard() { /* Load stats */ }
+
 </script>
 </body>
 </html>
