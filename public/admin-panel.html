@@ -284,7 +284,7 @@
 <script>
   const authHeader = { 'Authorization': `Bearer ${token}` };
 
-  function showPage(page, el) {
+   function showPage(page, el) {
     document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
     if(el) el.classList.add('active');
     document.querySelectorAll('.main-content > div').forEach(p => {
@@ -292,18 +292,29 @@
     });
     document.getElementById('page-' + page).style.display = 'block';
 
+    // 🆕 প্রতিবার পেজে ঢুকলে ফাংশনগুলো কল হবে
     if (page === 'dashboard') loadDashboard();
     if (page === 'users') loadUsers('active');
     if (page === 'developers') loadDevs('pending');
+    if (page === 'sub-admins') loadSubAdmins();
+    if (page === 'apps') loadApps();
+    if (page === 'ads') loadAds();
+    if (page === 'reports') loadReports();
+    if (page === 'transactions') loadTransactions();
   }
 
   function loadDashboard() {
+    // 🆕 কনসোলে চেক করার জন্য
+    console.log("Loading Dashboard..."); 
+    
     fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
       .then(r => {
         if (!r.ok) throw new Error('Network response was not ok');
         return r.json();
       })
       .then(data => {
+        console.log("Stats Data Received:", data); // 🆕 ডাটা এসেছে কিনা দেখার জন্য
+        
         document.getElementById('statUsers').innerText = data.totalUsers || 0;
         document.getElementById('statDevs').innerText = data.totalDevs || 0;
         document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
@@ -313,9 +324,15 @@
       })
       .catch(err => {
         console.error("Dashboard load error:", err);
-        alert("Failed to load dashboard data. Check console.");
       });
   }
+
+  // 🆕 পেজ লোড হওয়ার সাথে সাথে ড্যাশবোর্ড লোড করো
+  window.onload = function() {
+      if (document.getElementById('page-dashboard')) {
+          loadDashboard();
+      }
+  };
 
   function loadUsers(type) {
     const list = document.getElementById('usersList');
