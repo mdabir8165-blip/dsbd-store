@@ -11,7 +11,10 @@ const bcrypt = require('bcryptjs');
 // ১. ড্যাশবোর্ড
 router.get('/stats', auth, async (req, res) => {
     try {
-        const totalUsers = await User.countDocuments({ role: 'user' });
+        const totalUsers = await User.countDocuments({ 
+    role: 'user', 
+    accountStatus: { $ne: 'pending_deletion' } 
+});
         const totalDevs = await User.countDocuments({ role: 'developer' });
         
         const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
@@ -43,9 +46,21 @@ router.get('/stats', auth, async (req, res) => {
 router.get('/users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const users = await User.find({ role: 'user', accountStatus: 'active' }).select('-password');
+        // 🆕 $or ব্যবহার করে চেক করা হলো: হয় accountStatus active থাকবে, অথবা ফিল্ডটা missing থাকবে
+        const users = await User.find({ 
+            role: 'user', 
+            $or: [
+                { accountStatus: 'active' },
+                { accountStatus: { $exists: false } }, // পুরনো ইউজারদের জন্য
+                { accountStatus: null }
+            ]
+        }).select('-password');
+        
         res.json({ users });
-    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+    } catch (err) { 
+        console.error(err);
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
 // 🆕 পেন্ডিং ডিলিটেশন (শুধু ইউজার)
