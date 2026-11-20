@@ -87,3 +87,5 @@ function createAppCard(app) {
 
     return card;
 }
+
+

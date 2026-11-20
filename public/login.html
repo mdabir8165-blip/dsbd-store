@@ -55,6 +55,24 @@
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
+        // 🆕 লগইন পেজে এরর মেসেজ দেখানো
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const errorMsg = urlParams.get('error');
+    
+    if (errorMsg) {
+        const msgEl = document.getElementById('loginMsg');
+        if(msgEl) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = '#ef4444';
+            msgEl.style.background = '#fee2e2';
+            msgEl.style.padding = '12px';
+            msgEl.style.borderRadius = '8px';
+            msgEl.innerText = decodeURIComponent(errorMsg);
+        }
+    }
+});
+
                 function togglePassword(inputId, icon) {
             const input = document.getElementById(inputId);
             if (input.type === 'password') {
