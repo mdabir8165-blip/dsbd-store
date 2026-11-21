@@ -1,37 +1,30 @@
-// 🆕 গ্লোবাল ফেচ ইন্টারসেপ্টর (সাসপেন্ড বা সেশন এক্সপায়ার হলে অটো লগআউট)
-const originalFetch = window.fetch;
-window.fetch = async function(...args) {
-    const response = await originalFetch.apply(this, args);
-    
-    // 401 (Unauthorized) অথবা 403 (Forbidden) চেক
-    if (response.status === 401 || response.status === 403) {
+// 🆕 পেজ লোড হওয়া মাত্রই ইউজারের স্ট্যাটাস চেক করা
+document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('dsbd_token');
+    const API_URL = 'https://dsbd-store.onrender.com';
+
+    // যদি ইউজার লগইন করা থাকে
+    if (token) {
         try {
-            // রেসপন্স ক্লোন করে JSON রিড করা
-            const data = await response.clone().json();
-            
-            // যদি সাসপেন্ড বা ব্যান হয়
-            if (data.status === 'suspended' || data.status === 'banned' || (data.message && data.message.includes('Suspended'))) {
-                localStorage.clear();
-                sessionStorage.clear();
-                const msg = encodeURIComponent(data.message || "Your account has been suspended.");
-                window.location.href = `login.html?error=${msg}`;
-                return response;
+            // আমরা /api/auth/verify ব্যবহার করবো, যা প্রতিবার টোকেন চেক করে
+            const response = await fetch(`${API_URL}/api/auth/verify`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                
+                // যদি সাসপেন্ড বা ব্যান হয়, অথবা টোকেন এক্সপায়ার হয়ে যায়
+                if (response.status === 403 || response.status === 401) {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    
+                    const errorMsg = data.message || "Session expired or account suspended.";
+                    window.location.href = `login.html?error=${encodeURIComponent(errorMsg)}`;
+                }
             }
-            
-            // যদি টোকেন এক্সপায়ার হয়ে যায় বা টোকেন না থাকে
-            if (response.status === 401) {
-                localStorage.clear();
-                sessionStorage.clear();
-                window.location.href = `login.html?error=Session expired. Please login again.`;
-            }
-        } catch (e) {
-            // যদি JSON না হয়, তবে শুধু 401 হলেই লগআউট করবে
-            if (response.status === 401) {
-                localStorage.clear();
-                sessionStorage.clear();
-                window.location.href = `login.html?error=Session expired. Please login again.`;
-            }
+        } catch (err) {
+            console.error("Auth check failed", err);
         }
     }
-    return response;
-};
+});

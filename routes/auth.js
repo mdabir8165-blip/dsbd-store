@@ -219,6 +219,25 @@ router.get('/admin/verify', auth, (req, res) => {
     }
 });
 
+// 🆕 ইউজার স্ট্যাটাস চেক (সাসপেন্ড বা ব্যান হলে 403 দেবে)
+router.get('/verify', auth, async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        
+        if (user.accountStatus === 'suspended') {
+            return res.status(403).json({ message: `Suspended: ${user.suspensionReason || 'Violation of terms'}` });
+        }
+        
+        if (user.accountStatus === 'banned') {
+            return res.status(403).json({ message: 'Your account is permanently banned.' });
+        }
+        
+        res.json({ success: true, user: { role: user.role } });
+    } catch (err) {
+        res.status(401).json({ message: 'Invalid token' });
+    }
+});
+
 // ইউজার লিস্ট দেখার জন্য (অ্যাডমিন)
 router.get('/admin/all-users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
