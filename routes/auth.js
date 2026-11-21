@@ -230,11 +230,23 @@ router.get('/verify', auth, async (req, res) => {
         const user = await User.findById(req.user._id);
         
         if (user.accountStatus === 'suspended') {
-            return res.status(403).json({ message: `Suspended: ${user.suspensionReason || 'Violation of terms'}` });
+            if (user.suspensionEnd && user.suspensionEnd < new Date()) {
+                user.accountStatus = 'active';
+                user.suspensionReason = null;
+                user.suspensionEnd = null;
+                user.suspensionPolicy = null;
+                await user.save();
+            } else {
+                return res.status(403).json({ 
+                    status: 'suspended',
+                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
+                    policyLink: user.suspensionPolicy // 🆕 লিংক পাঠানো হলো
+                });
+            }
         }
         
         if (user.accountStatus === 'banned') {
-            return res.status(403).json({ message: 'Your account is permanently banned.' });
+            return res.status(403).json({ status: 'banned', message: 'Your account is permanently banned.' });
         }
         
         res.json({ success: true, user: { role: user.role } });

@@ -58,21 +58,21 @@
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-        document.addEventListener('DOMContentLoaded', () => {
+          document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
+            const policyLink = urlParams.get('link'); // 🆕 লিংক নেওয়া হলো
             
             if (errorMsg) {
                 const msgEl = document.getElementById('loginMsg');
                 const textEl = document.getElementById('errorText');
+                const linkEl = document.getElementById('policyLink');
+                
                 msgEl.style.display = 'block';
                 textEl.innerText = decodeURIComponent(errorMsg);
                 
-                // 🆕 লিংক থাকলে সেটা দেখানো
-                const policyLink = urlParams.get('link');
-                const linkEl = document.getElementById('policyLink');
                 if (policyLink) {
-                    linkEl.href = policyLink;
+                    linkEl.href = decodeURIComponent(policyLink);
                     linkEl.style.display = 'inline-block';
                 }
             }
