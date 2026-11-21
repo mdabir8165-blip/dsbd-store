@@ -41,7 +41,7 @@
         <button class="btn" onclick="alert('Report submitted successfully! Our team will review it.')">Submit Report</button>
     </div>
 
-    <script src="auth-guard.js"></script>
+    
     <script>
         (function() {
             const savedTheme = localStorage.getItem('dsbd_theme') || 'system';
@@ -49,5 +49,7 @@
             else if (savedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');
         })();
     </script>
+
+    <script src="auth-guard.js"></script>
 </body>
 </html>
