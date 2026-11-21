@@ -294,6 +294,17 @@
         <option value="30">30 Days</option>
       </select>
     </div>
+        <div class="form-group">
+      <label>Link to Policy (Optional)</label>
+      <select id="suspendPolicy" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+        <option value="">No Link</option>
+        <option value="community-guidelines.html">Community Guidelines</option>
+        <option value="terms.html">Terms of Service</option>
+        <option value="privacy-policy.html">Privacy Policy</option>
+      </select>
+    </div>
+
+
     <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
       <button class="btn-primary" style="background:#94a3b8;" onclick="document.getElementById('suspendModal').style.display='none'">Cancel</button>
       <button class="btn-primary" style="background:#ef4444;" onclick="confirmSuspend()">Suspend</button>
@@ -407,17 +418,20 @@
     const id = document.getElementById('suspendUserId').value;
     const reason = document.getElementById('suspendReason').value;
     const days = document.getElementById('suspendDays').value;
+    const policyLink = document.getElementById('suspendPolicy').value; // 🆕 লিংক নেওয়া হলো
 
     if (!reason) return alert("Please enter a reason");
 
     fetch(`${API_URL}/api/admin/user/suspend/${id}`, {
       method: 'PUT',
       headers: { ...authHeader, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason, days })
+      body: JSON.stringify({ reason, days, policyLink }) // 🆕 লিংক পাঠানো হলো
     }).then(r => {
       if (r.ok) {
         document.getElementById('suspendModal').style.display = 'none';
-        loadUsers('active');
+        // কোন ট্যাবে আছি তার ওপর ভিত্তি করে রিফ্রেশ করো
+        if(document.getElementById('page-users').style.display === 'block') loadUsers('active');
+        if(document.getElementById('page-developers').style.display === 'block') loadDevs('approved');
       }
     });
   }

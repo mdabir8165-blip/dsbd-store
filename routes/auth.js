@@ -97,8 +97,13 @@ router.post('/login', async (req, res) => {
             await user.save();
         }
         
-        if (user.accountStatus === 'suspended') {
-            return res.status(403).json({ message: `Account suspended until ${user.suspensionEnd.toLocaleDateString()}` });
+            if (user.accountStatus === 'suspended') {
+            // ... সময় চেক ...
+            return res.status(403).json({ 
+                status: 'suspended',
+                message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
+                policyLink: user.suspensionPolicy // 🆕 লিংক পাঠানো হলো
+            });
         }
         
         const token = generateToken(user._id);

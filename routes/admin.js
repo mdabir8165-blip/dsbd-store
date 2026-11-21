@@ -85,14 +85,15 @@ router.get('/suspended-users', auth, async (req, res) => {
 router.put('/user/suspend/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const { reason, days } = req.body;
+        const { reason, days, policyLink } = req.body; // 🆕 policyLink নেওয়া হলো
         const suspensionEnd = new Date();
         suspensionEnd.setDate(suspensionEnd.getDate() + parseInt(days));
 
         await User.findByIdAndUpdate(req.params.id, { 
             accountStatus: 'suspended', 
             suspensionReason: reason, 
-            suspensionEnd: suspensionEnd 
+            suspensionEnd: suspensionEnd,
+            suspensionPolicy: policyLink // 🆕 ডাটাবেসে সেভ করা হলো
         });
         res.json({ success: true, message: 'User suspended successfully' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }

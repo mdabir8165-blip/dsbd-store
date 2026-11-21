@@ -48,29 +48,35 @@
             <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
 
-        <div class="msg" id="loginMsg"></div>
+                <div class="msg" id="loginMsg" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 20px; border: 1px solid #f87171;">
+            <p id="errorText" style="margin-bottom: 8px; font-weight: 600;"></p>
+            <a id="policyLink" href="#" style="color: #b91c1c; text-decoration: underline; font-size: 13px; display: none;">Read Policy</a>
+        </div>
         <div class="link">Don't have an account? <a href="register.html">Register here</a></div>
     </div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const errorMsg = urlParams.get('error');
-    
-    if (errorMsg) {
-        const msgEl = document.getElementById('loginMsg');
-        if(msgEl) {
-            msgEl.style.display = 'block';
-            msgEl.style.color = '#ef4444';
-            msgEl.style.background = '#fee2e2';
-            msgEl.style.padding = '12px';
-            msgEl.style.borderRadius = '8px';
-            msgEl.innerText = decodeURIComponent(errorMsg);
-        }
-    }
-});
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorMsg = urlParams.get('error');
+            
+            if (errorMsg) {
+                const msgEl = document.getElementById('loginMsg');
+                const textEl = document.getElementById('errorText');
+                msgEl.style.display = 'block';
+                textEl.innerText = decodeURIComponent(errorMsg);
+                
+                // 🆕 লিংক থাকলে সেটা দেখানো
+                const policyLink = urlParams.get('link');
+                const linkEl = document.getElementById('policyLink');
+                if (policyLink) {
+                    linkEl.href = policyLink;
+                    linkEl.style.display = 'inline-block';
+                }
+            }
+        });
 
                 function togglePassword(inputId, icon) {
             const input = document.getElementById(inputId);
