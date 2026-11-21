@@ -28,9 +28,16 @@ router.post('/register', async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
         if (password.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters' });
+
+                // 🆕 চেক করা হচ্ছে এই ইমেইলটি অ্যাডমিন কিনা
+        const adminExists = await User.findOne({ email, role: { $in: ['admin', 'moderator', 'support'] } });
+        if (adminExists) {
+            return res.status(400).json({ message: 'This email is reserved for staff. Cannot register as a user.' });
+        }
         
         const existing = await User.findOne({ email });
         if (existing) return res.status(400).json({ message: 'Email already registered' });
+
         
         const user = new User({ name, email, password, role: role || 'user' });
         await user.save();
@@ -48,6 +55,11 @@ router.post('/login', async (req, res) => {
         const { email, password } = req.body;
         const user = await User.findOne({ email });
         if (!user) return res.status(400).json({ message: 'Invalid credentials' });
+
+                // 🆕 অ্যাডমিন বা স্টাফ হলে সাধারণ অ্যাপে লগইন করতে পারবে না
+        if (['admin', 'moderator', 'support'].includes(user.role)) {
+            return res.status(403).json({ message: 'Staff accounts cannot log in to the user app. Please use the Admin Panel.' });
+        }
         
         // 🆕 অ্যাকাউন্ট ব্লক চেক
         if (user.lockUntil && user.lockUntil > Date.now()) {

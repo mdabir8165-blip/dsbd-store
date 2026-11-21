@@ -11,9 +11,9 @@ const bcrypt = require('bcryptjs');
 // ১. ড্যাশবোর্ড
 router.get('/stats', auth, async (req, res) => {
     try {
-        const totalUsers = await User.countDocuments({ 
+const totalUsers = await User.countDocuments({ 
     role: 'user', 
-    accountStatus: { $ne: 'pending_deletion' } 
+    accountStatus: { $nin: ['pending_deletion', 'suspended', 'banned'] } 
 });
         const totalDevs = await User.countDocuments({ role: 'developer' });
         
