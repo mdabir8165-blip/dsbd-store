@@ -48,20 +48,20 @@
             <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
 
-                <div class="msg" id="loginMsg" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 20px; border: 1px solid #f87171;">
+                  <div class="msg" id="loginMsg" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 20px; border: 1px solid #f87171;">
             <p id="errorText" style="margin-bottom: 8px; font-weight: 600;"></p>
             <a id="policyLink" href="#" style="color: #b91c1c; text-decoration: underline; font-size: 13px; display: none;">Read Policy</a>
-        </div>
+        </div>>
         <div class="link">Don't have an account? <a href="register.html">Register here</a></div>
     </div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-          document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
-            const policyLink = urlParams.get('link'); // 🆕 লিংক নেওয়া হলো
+            const link = urlParams.get('link'); // 🆕 লিংক নেওয়া হলো
             
             if (errorMsg) {
                 const msgEl = document.getElementById('loginMsg');
@@ -71,8 +71,9 @@
                 msgEl.style.display = 'block';
                 textEl.innerText = decodeURIComponent(errorMsg);
                 
-                if (policyLink) {
-                    linkEl.href = decodeURIComponent(policyLink);
+                // 🆕 লিংক থাকলে সেটা দেখাও
+                if (link) {
+                    linkEl.href = decodeURIComponent(link);
                     linkEl.style.display = 'inline-block';
                 }
             }
@@ -111,19 +112,22 @@
                 btn.disabled = false;
 
                 if (data.token) {
-                    // টোকেন লোকাল স্টোরেজে সেভ করা হচ্ছে
-                    localStorage.setItem('dsbd_token', data.token);
-                    localStorage.setItem('dsbd_user', JSON.stringify(data.user));
-                    
-                    msg.style.color = '#10b981';
-                    msg.innerText = "Login successful! Redirecting...";
-                    msg.style.display = 'block';
-                    
-                    setTimeout(() => window.location.href = 'index.html', 1000);
+                    // ... সাকসেস ...
                 } else {
-                    msg.style.color = '#ef4444';
-                    msg.innerText = data.message || "Invalid credentials";
-                    msg.style.display = 'block';
+                    const msgEl = document.getElementById('loginMsg');
+                    const textEl = document.getElementById('errorText');
+                    const linkEl = document.getElementById('policyLink');
+                    
+                    msgEl.style.display = 'block';
+                    textEl.innerText = data.message || "Invalid credentials";
+                    
+                    // 🆕 যদি সাসপেন্ড রেসপন্সে লিংক থাকে
+                    if (data.policyLink) {
+                        linkEl.href = data.policyLink;
+                        linkEl.style.display = 'inline-block';
+                    } else {
+                        linkEl.style.display = 'none';
+                    }
                 }
             })
             .catch(() => {

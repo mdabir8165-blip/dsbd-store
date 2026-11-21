@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const errorMsg = data.message || "Session expired or account suspended.";
                     let redirectUrl = `login.html?error=${encodeURIComponent(errorMsg)}`;
                     
-                    // 🆕 লিংক থাকলে সেটাও পাঠাও
+                    // 🆕 যদি ব্যাকএন্ড থেকে লিংক আসে, তবে সেটাও URL-এ যুক্ত করো
                     if (data.policyLink) {
                         redirectUrl += `&link=${encodeURIComponent(data.policyLink)}`;
                     }
