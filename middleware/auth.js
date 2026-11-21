@@ -11,7 +11,7 @@ module.exports = async function(req, res, next) {
         
         if (!user) return res.status(401).json({ message: 'User not found' });
 
-        // 🆕 সাসপেন্ড বা ব্যান চেক (প্রতিবার রিকোয়েস্টে)
+        // 🆕 সাসপেন্ড বা ব্যান চেক
         if (user.accountStatus === 'suspended') {
             if (user.suspensionEnd && user.suspensionEnd < new Date()) {
                 // সময় শেষ, অটো আনসাসপেন্ড
@@ -22,8 +22,7 @@ module.exports = async function(req, res, next) {
             } else {
                 return res.status(403).json({ 
                     status: 'suspended',
-                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    until: user.suspensionEnd ? user.suspensionEnd.toLocaleDateString() : 'Further notice'
+                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`
                 });
             }
         }

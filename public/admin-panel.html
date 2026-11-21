@@ -350,14 +350,15 @@
 
         let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
         users.forEach(u => {
-          let actionButtons = '';
+            let actionButtons = '';
           if (type === 'active') {
               actionButtons = `
                 <button class="btn-action btn-hide" onclick="openSuspendModal('${u._id}')">Suspend</button>
                 <button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>`;
           } else if (type === 'suspended') {
               actionButtons = `
-                <button class="btn-action btn-approve" onclick="unsuspendUser('${u._id}')">Activate</button>`;
+                <button class="btn-action btn-approve" onclick="unsuspendUser('${u._id}')">Activate</button>
+                <button class="btn-action btn-ban" onclick="banUser('${u._id}')">Ban</button>`;
           } else {
               actionButtons = `<span class="badge badge-pending">Pending Deletion</span>`;
           }
