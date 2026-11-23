@@ -211,10 +211,11 @@
   <div id="page-developers" style="display:none;">
     <h1 class="page-title">Developers</h1>
     <div class="tabs">
-      <div class="tab active" onclick="loadDevs('pending')">Pending</div>
-      <div class="tab" onclick="loadDevs('approved')">Approved</div>
+      <div class="tab active" id="tab-pending-devs" onclick="switchDevTab('pending')">Pending</div>
+      <div class="tab" id="tab-approved-devs" onclick="switchDevTab('approved')">Approved</div>
+      <div class="tab" id="tab-deleted-devs" onclick="switchDevTab('deletion')">Pending Deletion</div>
     </div>
-    <div id="devsList"></div>
+    <div id="devsListContainer"></div>
   </div>
 
   <div id="page-sub-admins" style="display:none;">
@@ -331,7 +332,7 @@
         // 🆕 শেষবার কোন ট্যাবে ছিল সেটা মনে রাখবে
         switchUserTab(currentUserTab);
     }
-    if (page === 'developers') loadDevs('pending');
+        if (page === 'developers') switchDevTab(currentDevTab);
   }
 
   function loadDashboard() {
@@ -413,7 +414,7 @@
     document.getElementById('suspendModal').style.display = 'flex';
   }
 
-  
+
   function confirmSuspend() {
     const id = document.getElementById('suspendUserId').value;
     const reason = document.getElementById('suspendReason').value;
@@ -480,31 +481,105 @@
   }
 
   // --- Developer Management ---
+   let currentDevTab = 'pending';
+
+  function switchDevTab(tab) {
+    currentDevTab = tab;
+    document.getElementById('tab-pending-devs').classList.remove('active');
+    document.getElementById('tab-approved-devs').classList.remove('active');
+    document.getElementById('tab-deleted-devs').classList.remove('active');
+    
+    if (tab === 'pending') {
+      document.getElementById('tab-pending-devs').classList.add('active');
+      loadDevs('pending');
+    } else if (tab === 'approved') {
+      document.getElementById('tab-approved-devs').classList.add('active');
+      loadDevs('approved');
+    } else {
+      document.getElementById('tab-deleted-devs').classList.add('active');
+      loadDevs('deletion');
+    }
+  }
+
   function loadDevs(type) {
-    const list = document.getElementById('devsList');
-    list.innerHTML = '<p>Loading...</p>';
-    const endpoint = type === 'pending' ? '/pending-developers' : '/approved-developers';
+    const container = document.getElementById('devsListContainer');
+    container.innerHTML = '<p>Loading...</p>';
+    let endpoint = '/pending-developers';
+    if (type === 'approved') endpoint = '/approved-developers';
+    if (type === 'deletion') endpoint = '/deleted-developers';
 
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
       .then(r => r.json()).then(data => {
         const users = data.users || [];
+        if (users.length === 0) { 
+          container.innerHTML = '<p>No developers found.</p>'; 
+          return; 
+        }
+        
         let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
         users.forEach(u => {
+          let actionButtons = '';
+          if (type === 'pending') {
+              actionButtons = `
+                <button class="btn-action btn-approve" onclick="devAction('${u._id}', 'approve')">Approve</button>
+                <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>`;
+          } else if (type === 'approved') {
+              actionButtons = `
+                <button class="btn-action btn-hide" onclick="openDevSuspendModal('${u._id}')">Suspend</button>
+                <button class="btn-action btn-ban" onclick="banDeveloper('${u._id}')">Ban</button>`;
+          } else {
+              actionButtons = `<span class="badge badge-pending">Pending Deletion</span>`;
+          }
+
           html += `<tr>
             <td><b>${u.name}</b></td>
             <td>${u.email}</td>
-            <td>
-              ${type === 'pending' ? `
-                <button class="btn-action btn-approve" onclick="devAction('${u._id}', 'approve')">Approve</button>
-                <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>
-              ` : '<span class="badge badge-approved">Approved</span>'}
-            </td>
+            <td>${actionButtons}</td>
           </tr>`;
         });
         html += `</tbody></table>`;
-        list.innerHTML = html;
+        container.innerHTML = html;
       });
   }
+
+  function devAction(id, type) {
+    fetch(`${API_URL}/api/admin/${type}-developer/${id}`, { method: 'PUT', headers: authHeader })
+      .then(r => { if(r.ok) loadDevs('pending'); });
+  }
+
+  function openDevSuspendModal(id) {
+    document.getElementById('suspendUserId').value = id;
+    document.getElementById('suspendModal').style.display = 'flex';
+    document.getElementById('modalSubmitBtn').onclick = confirmDevSuspend;
+  }
+
+  function confirmDevSuspend() {
+    const id = document.getElementById('suspendUserId').value;
+    const reason = document.getElementById('suspendReason').value;
+    const days = document.getElementById('suspendDays').value;
+    const ref = document.getElementById('suspendRef') ? document.getElementById('suspendRef').value : 'none';
+
+    if (!reason) return alert("Please enter a reason");
+
+    fetch(`${API_URL}/api/admin/developer/suspend/${id}`, {
+      method: 'PUT',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason, days, suspensionReference: ref })
+    }).then(r => {
+      if (r.ok) {
+        document.getElementById('suspendModal').style.display = 'none';
+        loadDevs('approved');
+      }
+    });
+  }
+
+  function banDeveloper(id) {
+    if(confirm("Are you sure you want to permanently ban this developer?")) {
+      fetch(`${API_URL}/api/admin/developer/ban/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => { if(r.ok) loadDevs('approved'); });
+    }
+  }
+
 
   function devAction(id, type) {
     fetch(`${API_URL}/api/admin/${type}-developer/${id}`, { method: 'PUT', headers: authHeader })

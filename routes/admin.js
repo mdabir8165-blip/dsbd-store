@@ -177,6 +177,56 @@ router.put('/reject-developer/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 ডেভেলপার ডিলিট রিকোয়েস্ট লিস্ট
+router.get('/deleted-developers', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const users = await User.find({ role: 'developer', accountStatus: 'pending_deletion' }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 ডেভেলপার সাসপেন্ড করা
+router.put('/developer/suspend/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const { reason, days, suspensionReference } = req.body; 
+        const suspensionEnd = new Date();
+        suspensionEnd.setDate(suspensionEnd.getDate() + parseInt(days));
+
+        await User.findByIdAndUpdate(req.params.id, { 
+            accountStatus: 'suspended', 
+            suspensionReason: reason, 
+            suspensionEnd: suspensionEnd,
+            suspensionReference: suspensionReference || 'none'
+        });
+        res.json({ success: true, message: 'Developer suspended' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 ডেভেলপার আনসাসপেন্ড করা
+router.put('/developer/unsuspend/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        await User.findByIdAndUpdate(req.params.id, { 
+            accountStatus: 'active', 
+            suspensionReason: null, 
+            suspensionEnd: null,
+            suspensionReference: 'none'
+        });
+        res.json({ success: true, message: 'Developer activated' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 ডেভেলপার ব্যান করা
+router.put('/developer/ban/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        await User.findByIdAndUpdate(req.params.id, { accountStatus: 'banned' });
+        res.json({ success: true, message: 'Developer banned permanently' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 // ৪. রিপোর্ট মডারেশন
 router.get('/reports', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
