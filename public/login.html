@@ -12,14 +12,20 @@
         .logo { font-size: 48px; color: #01875f; margin-bottom: 10px; }
         h2 { color: #1e293b; margin-bottom: 8px; font-size: 24px; }
         p.sub { color: #64748b; font-size: 14px; margin-bottom: 24px; }
-        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group { margin-bottom: 16px; text-align: left; position: relative; }
         .input-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 8px; }
         .input-group input { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; transition: 0.2s; }
         .input-group input:focus { border-color: #01875f; background: #fff; box-shadow: 0 0 0 3px rgba(1, 135, 95, 0.1); }
+        .pass-wrap { position: relative; display: flex; align-items: center; }
+        .pass-wrap input { padding-right: 40px; }
+        .eye-icon { position: absolute; right: 12px; cursor: pointer; color: #94a3b8; font-size: 20px; user-select: none; background: transparent; border: none; }
+        .forgot-link { display: block; text-align: right; font-size: 13px; color: #01875f; font-weight: 600; text-decoration: none; margin-top: -8px; margin-bottom: 16px; }
         .btn { width: 100%; padding: 14px; background: #01875f; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 10px; }
         .btn:hover { background: #016d4d; }
         .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-        .msg { margin-top: 16px; font-size: 14px; font-weight: 600; display: none; }
+        .msg { margin-top: 16px; font-size: 14px; font-weight: 600; display: none; padding: 12px; border-radius: 8px; }
+        .msg.error { background: #fee2e2; color: #ef4444; border: 1px solid #f87171; }
+        .msg.success { background: #dcfce7; color: #10b981; border: 1px solid #86efac; }
         .link { margin-top: 20px; font-size: 14px; color: #64748b; }
         .link a { color: #01875f; font-weight: 600; text-decoration: none; }
     </style>
@@ -35,61 +41,48 @@
                 <label>Email Address</label>
                 <input type="email" id="email" placeholder="you@example.com" required />
             </div>
-                     <div class="input-group">
+            <div class="input-group">
                 <label>Password</label>
-                <div style="position: relative;">
-                    <input type="password" id="password" placeholder="Enter your password" required style="padding-right: 40px;" />
-                    <span class="material-symbols-outlined" onclick="togglePassword('password', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted);">visibility_off</span>
+                <div class="pass-wrap">
+                    <input type="password" id="password" placeholder="Enter your password" required />
+                    <button type="button" class="material-symbols-outlined eye-icon" onclick="togglePassword()">visibility_off</button>
                 </div>
             </div>
-            <div style="text-align: right; margin-top: -8px; margin-bottom: 16px;">
-    <a href="forgot-password.html" style="font-size: 13px; color: #01875f; font-weight: 600; text-decoration: none;">Forgot Password?</a>
-</div>
+            <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
             <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
 
-                  <div class="msg" id="loginMsg" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 20px; border: 1px solid #f87171;">
-            <p id="errorText" style="margin-bottom: 8px; font-weight: 600;"></p>
-            <a id="policyLink" href="#" style="color: #b91c1c; text-decoration: underline; font-size: 13px; display: none;">Read Policy</a>
-        </div>>
+        <div class="msg" id="loginMsg"></div>
         <div class="link">Don't have an account? <a href="register.html">Register here</a></div>
     </div>
 
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-                document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const errorMsg = urlParams.get('error'); // 🆕 errorMsg ডিক্লেয়ার করা হলো
-            const link = urlParams.get('link'); 
-            
-            if (errorMsg) {
-                const msgEl = document.getElementById('loginMsg');
-                const textEl = document.getElementById('errorText');
-                const linkEl = document.getElementById('policyLink');
-                
-                msgEl.style.display = 'block';
-                textEl.innerText = decodeURIComponent(errorMsg);
-                
-                // 🆕 লিংক থাকলে সেটা দেখাও
-                if (link) {
-                    linkEl.href = decodeURIComponent(link);
-                    linkEl.style.display = 'inline-block';
-                }
-            }
-        });
-
-
-                function togglePassword(inputId, icon) {
-            const input = document.getElementById(inputId);
-            if (input.type === 'password') {
-                input.type = 'text';
+        function togglePassword() {
+            const pass = document.getElementById('password');
+            const icon = document.querySelector('.eye-icon');
+            if (pass.type === 'password') {
+                pass.type = 'text';
                 icon.innerText = 'visibility';
             } else {
-                input.type = 'password';
+                pass.type = 'password';
                 icon.innerText = 'visibility_off';
             }
         }
+
+        // 🆕 URL থেকে এরর মেসেজ চেক করা
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorMsg = urlParams.get('error');
+            
+            if (errorMsg) {
+                const msgEl = document.getElementById('loginMsg');
+                msgEl.className = 'msg error';
+                msgEl.style.display = 'block';
+                msgEl.innerText = decodeURIComponent(errorMsg);
+            }
+        });
 
         function handleLogin(e) {
             e.preventDefault();
@@ -113,28 +106,24 @@
                 btn.disabled = false;
 
                 if (data.token) {
-                    // ... সাকসেস ...
-                          } else {
-                    const msgEl = document.getElementById('loginMsg');
-                    const textEl = document.getElementById('errorText');
-                    const linkEl = document.getElementById('policyLink');
+                    localStorage.setItem('dsbd_token', data.token);
+                    localStorage.setItem('dsbd_user', JSON.stringify(data.user));
                     
-                    msgEl.style.display = 'block';
-                    textEl.innerText = data.message || "Invalid credentials";
+                    msg.className = 'msg success';
+                    msg.innerText = "Login successful! Redirecting...";
+                    msg.style.display = 'block';
                     
-                    // 🆕 ব্যাকএন্ড থেকে লিংক আসলে সেটা দেখাও
-                    if (data.policyLink) {
-                        linkEl.href = data.policyLink;
-                        linkEl.style.display = 'inline-block';
-                    } else {
-                        linkEl.style.display = 'none';
-                    }
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                } else {
+                    msg.className = 'msg error';
+                    msg.innerText = data.message || "Invalid credentials";
+                    msg.style.display = 'block';
                 }
             })
             .catch(() => {
                 btn.innerText = "Login";
                 btn.disabled = false;
-                msg.style.color = '#ef4444';
+                msg.className = 'msg error';
                 msg.innerText = "Server error! Please try again.";
                 msg.style.display = 'block';
             });
