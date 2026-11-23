@@ -294,13 +294,12 @@
         <option value="30">30 Days</option>
       </select>
     </div>
-        <div class="form-group">
-      <label>Link to Policy (Optional)</label>
-      <select id="suspendPolicy" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
-        <option value="">No Link</option>
-        <option value="community-guidelines.html">Community Guidelines</option>
-        <option value="terms.html">Terms of Service</option>
-        <option value="privacy-policy.html">Privacy Policy</option>
+         <div class="form-group">
+      <label>Violation Reference Page</label>
+      <select id="suspendRef" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+        <option value="none">None</option>
+        <option value="community_guidelines">Community Guidelines</option>
+        <option value="terms_conditions">Terms & Conditions</option>
       </select>
     </div>
 
@@ -414,22 +413,22 @@
     document.getElementById('suspendModal').style.display = 'flex';
   }
 
+  
   function confirmSuspend() {
     const id = document.getElementById('suspendUserId').value;
     const reason = document.getElementById('suspendReason').value;
     const days = document.getElementById('suspendDays').value;
-    const policyLink = document.getElementById('suspendPolicy').value; // 🆕 লিংক নেওয়া হলো
+    const suspensionReference = document.getElementById('suspendRef').value;
 
     if (!reason) return alert("Please enter a reason");
 
     fetch(`${API_URL}/api/admin/user/suspend/${id}`, {
       method: 'PUT',
       headers: { ...authHeader, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason, days, policyLink }) // 🆕 লিংক পাঠানো হলো
+      body: JSON.stringify({ reason, days, suspensionReference })
     }).then(r => {
       if (r.ok) {
         document.getElementById('suspendModal').style.display = 'none';
-        // কোন ট্যাবে আছি তার ওপর ভিত্তি করে রিফ্রেশ করো
         if(document.getElementById('page-users').style.display === 'block') loadUsers('active');
         if(document.getElementById('page-developers').style.display === 'block') loadDevs('approved');
       }

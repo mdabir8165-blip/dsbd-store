@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema({
         accountStatus: { type: String, enum: ['active', 'pending_deletion', 'suspended', 'banned'], default: 'active' },
     deletionScheduledAt: { type: Date, default: null },
     suspensionReason: { type: String, default: null }, // 🆕 কেন ব্যান করা হলো
+        suspensionReference: { type: String, enum: ['none', 'community_guidelines', 'terms_conditions'], default: 'none' },
     suspensionEnd: { type: Date, default: null },
     suspensionMessage: { type: String, default: null }, // 🆕 ইউজারকে কী মেসেজ দেওয়া হবে
     isSubAdmin: { type: Boolean, default: false }, // 🆕 সাব-অ্যাডমিন কি না

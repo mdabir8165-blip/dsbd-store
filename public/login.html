@@ -52,12 +52,62 @@
             <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
 
-        <div class="msg" id="loginMsg"></div>
+                <div class="msg" id="loginMsg" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 20px; border: 1px solid #f87171;">
+            <p id="errorText" style="margin-bottom: 4px; font-weight: 600;"></p>
+            <p id="suspensionDate" style="font-size: 13px; margin-bottom: 8px;"></p>
+            <p id="referenceText" style="font-size: 13px; display: none;">
+                Reference: <a id="referenceLink" href="#" style="color: #b91c1c; text-decoration: underline;"></a>
+            </p>
+        </div>
         <div class="link">Don't have an account? <a href="register.html">Register here</a></div>
     </div>
 
     <script>
-        const API_URL = 'https://dsbd-store.onrender.com';
+                const API_URL = 'https://dsbd-store.onrender.com';
+
+        // 🆕 সাসপেন্ড মেসেজ দেখানোর ফাংশন
+        function showSuspensionMessage(message, endDate, reference) {
+            const msgEl = document.getElementById('loginMsg');
+            const textEl = document.getElementById('errorText');
+            const dateEl = document.getElementById('suspensionDate');
+            const refText = document.getElementById('referenceText');
+            const refLink = document.getElementById('referenceLink');
+            
+            msgEl.style.display = 'block';
+            textEl.textContent = decodeURIComponent(message);
+            
+            if (endDate) {
+                dateEl.textContent = `Suspended until: ${decodeURIComponent(endDate)}`;
+                dateEl.style.display = 'block';
+            } else {
+                dateEl.style.display = 'none';
+            }
+
+            // 🆕 লিংক চেক করা
+            if (reference === 'community_guidelines') {
+                refLink.href = 'community-guidelines.html';
+                refLink.textContent = 'Community Guidelines';
+                refText.style.display = 'block';
+            } else if (reference === 'terms_conditions') {
+                refLink.href = 'terms.html';
+                refLink.textContent = 'Terms & Conditions';
+                refText.style.display = 'block';
+            } else {
+                refText.style.display = 'none';
+            }
+        }
+
+        // 🆕 পেজ লোড হওয়ার সময় URL চেক করা
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorMsg = urlParams.get('error');
+            const ref = urlParams.get('ref');
+            const end = urlParams.get('end');
+            
+            if (errorMsg) {
+                showSuspensionMessage(errorMsg, end, ref);
+            }
+        });
 
         function togglePassword() {
             const pass = document.getElementById('password');
@@ -70,19 +120,6 @@
                 icon.innerText = 'visibility_off';
             }
         }
-
-        // 🆕 URL থেকে এরর মেসেজ চেক করা
-        document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const errorMsg = urlParams.get('error');
-            
-            if (errorMsg) {
-                const msgEl = document.getElementById('loginMsg');
-                msgEl.className = 'msg error';
-                msgEl.style.display = 'block';
-                msgEl.innerText = decodeURIComponent(errorMsg);
-            }
-        });
 
         function handleLogin(e) {
             e.preventDefault();
@@ -108,16 +145,20 @@
                 if (data.token) {
                     localStorage.setItem('dsbd_token', data.token);
                     localStorage.setItem('dsbd_user', JSON.stringify(data.user));
-                    
                     msg.className = 'msg success';
                     msg.innerText = "Login successful! Redirecting...";
                     msg.style.display = 'block';
-                    
                     setTimeout(() => window.location.href = 'index.html', 1000);
                 } else {
-                    msg.className = 'msg error';
-                    msg.innerText = data.message || "Invalid credentials";
-                    msg.style.display = 'block';
+                    // 🆕 সাসপেন্ড মেসেজ এবং সাধারণ এরর হ্যান্ডেলিং
+                    if (data.code === 'ACCOUNT_SUSPENDED') {
+                        showSuspensionMessage(data.message, data.suspensionEnd, data.suspensionReference);
+                    } else {
+                        msg.style.display = 'block';
+                        document.getElementById('errorText').textContent = data.message || "Invalid credentials";
+                        document.getElementById('referenceText').style.display = 'none';
+                        document.getElementById('suspensionDate').style.display = 'none';
+                    }
                 }
             })
             .catch(() => {
@@ -128,6 +169,8 @@
                 msg.style.display = 'block';
             });
         }
+
+
     </script>
 </body>
 </html>
