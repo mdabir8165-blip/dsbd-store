@@ -98,20 +98,12 @@ router.post('/login', async (req, res) => {
         }
         
              // 🆕 সাসপেন্ড চেক
-         if (user.accountStatus === 'suspended') {
-            if (user.suspensionEnd && user.suspensionEnd < new Date()) {
-                user.accountStatus = 'active';
-                user.suspensionReason = null;
-                user.suspensionEnd = null;
-                user.suspensionPolicy = null;
-                await user.save();
-            } else {
-                return res.status(403).json({ 
-                    status: 'suspended',
-                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    policyLink: user.suspensionPolicy // 🆕 এখানে লিংক পাঠানো হচ্ছে
-                });
-            }
+           if (user.accountStatus === 'suspended') {
+            return res.status(403).json({ 
+                status: 'suspended',
+                message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
+                policyLink: user.suspensionPolicy
+            });
         }
         
         const token = generateToken(user._id);
@@ -237,20 +229,12 @@ router.get('/verify', auth, async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
         
-        if (user.accountStatus === 'suspended') {
-            if (user.suspensionEnd && user.suspensionEnd < new Date()) {
-                user.accountStatus = 'active';
-                user.suspensionReason = null;
-                user.suspensionEnd = null;
-                user.suspensionPolicy = null;
-                await user.save();
-            } else {
-                return res.status(403).json({ 
-                    status: 'suspended',
-                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    policyLink: user.suspensionPolicy // 🆕 লিংক পাঠানো হলো
-                });
-            }
+         if (user.accountStatus === 'suspended') {
+            return res.status(403).json({ 
+                status: 'suspended',
+                message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
+                policyLink: user.suspensionPolicy
+            });
         }
         
         if (user.accountStatus === 'banned') {

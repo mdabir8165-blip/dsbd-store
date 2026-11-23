@@ -58,9 +58,9 @@
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-        document.addEventListener('DOMContentLoaded', () => {
+                document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
-            const errorMsg = urlParams.get('error');
+            const errorMsg = urlParams.get('error'); // 🆕 errorMsg ডিক্লেয়ার করা হলো
             const link = urlParams.get('link'); 
             
             if (errorMsg) {
@@ -78,6 +78,7 @@
                 }
             }
         });
+
 
                 function togglePassword(inputId, icon) {
             const input = document.getElementById(inputId);
@@ -113,7 +114,7 @@
 
                 if (data.token) {
                     // ... সাকসেস ...
-                               } else {
+                          } else {
                     const msgEl = document.getElementById('loginMsg');
                     const textEl = document.getElementById('errorText');
                     const linkEl = document.getElementById('policyLink');
