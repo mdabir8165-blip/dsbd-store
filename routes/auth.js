@@ -98,18 +98,18 @@ router.post('/login', async (req, res) => {
         }
         
              // 🆕 সাসপেন্ড চেক
-        if (user.accountStatus === 'suspended') {
+         if (user.accountStatus === 'suspended') {
             if (user.suspensionEnd && user.suspensionEnd < new Date()) {
                 user.accountStatus = 'active';
                 user.suspensionReason = null;
                 user.suspensionEnd = null;
-                user.suspensionPolicy = null; 
+                user.suspensionPolicy = null;
                 await user.save();
             } else {
                 return res.status(403).json({ 
                     status: 'suspended',
                     message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    policyLink: user.suspensionPolicy // 🆕 লিংক পাঠানো হলো
+                    policyLink: user.suspensionPolicy // 🆕 এখানে লিংক পাঠানো হচ্ছে
                 });
             }
         }

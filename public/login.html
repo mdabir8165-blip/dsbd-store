@@ -58,10 +58,10 @@
     <script>
         const API_URL = 'https://dsbd-store.onrender.com';
 
-            document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
-            const link = urlParams.get('link'); // 🆕 লিংক নেওয়া হলো
+            const link = urlParams.get('link'); 
             
             if (errorMsg) {
                 const msgEl = document.getElementById('loginMsg');
@@ -113,7 +113,7 @@
 
                 if (data.token) {
                     // ... সাকসেস ...
-                } else {
+                               } else {
                     const msgEl = document.getElementById('loginMsg');
                     const textEl = document.getElementById('errorText');
                     const linkEl = document.getElementById('policyLink');
@@ -121,7 +121,7 @@
                     msgEl.style.display = 'block';
                     textEl.innerText = data.message || "Invalid credentials";
                     
-                    // 🆕 যদি সাসপেন্ড রেসপন্সে লিংক থাকে
+                    // 🆕 ব্যাকএন্ড থেকে লিংক আসলে সেটা দেখাও
                     if (data.policyLink) {
                         linkEl.href = data.policyLink;
                         linkEl.style.display = 'inline-block';
