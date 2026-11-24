@@ -15,7 +15,10 @@ const totalUsers = await User.countDocuments({
     role: 'user', 
     accountStatus: { $nin: ['pending_deletion', 'suspended', 'banned'] } 
 });
-        const totalDevs = await User.countDocuments({ role: 'developer' });
+        const totalDevs = await User.countDocuments({ 
+    role: 'developer', 
+    accountStatus: 'active' // 🆕 শুধু অ্যাক্টিভ ডেভেলপার কাউন্ট হবে
+});
         
         const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
         const totalAdminApps = await App.countDocuments({ uploadedBy: req.user._id });
