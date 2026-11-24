@@ -150,7 +150,12 @@ router.get('/pending-developers', auth, async (req, res) => {
 router.get('/approved-developers', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
-        const users = await User.find({ role: 'developer', isSubAdmin: false }).select('-password');
+        // 🆕 accountStatus 'active' চেক করা হলো, যাতে pending_deletion বা suspended বাদ পড়ে
+        const users = await User.find({ 
+            role: 'developer', 
+            isSubAdmin: false,
+            accountStatus: 'active' 
+        }).select('-password');
         res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
