@@ -12,16 +12,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const data = await response.json();
                 
                 if (response.status === 403 || response.status === 401) {
+                    // ডাটা রিড করা
+                    const errorMsg = data.message || "Session expired or account suspended.";
+                    const ref = data.suspensionReference || '';
+                    const end = data.suspensionEnd || '';
+
+                    // টোকেন ক্লিয়ার করা
                     localStorage.clear();
                     sessionStorage.clear();
                     
-                    const errorMsg = data.message || "Session expired or account suspended.";
+                    // 🆕 সম্পূর্ণ ডাটা URL-এ পাস করা
                     let redirectUrl = `login.html?error=${encodeURIComponent(errorMsg)}`;
-                    
-                    // 🆕 যদি ব্যাকএন্ড থেকে লিংক আসে, তবে সেটাও URL-এ যুক্ত করো
-                    if (data.policyLink) {
-                        redirectUrl += `&link=${encodeURIComponent(data.policyLink)}`;
-                    }
+                    if (ref) redirectUrl += `&ref=${encodeURIComponent(ref)}`;
+                    if (end) redirectUrl += `&end=${encodeURIComponent(end)}`;
                     
                     window.location.href = redirectUrl;
                 }
