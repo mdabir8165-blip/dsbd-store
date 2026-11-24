@@ -227,6 +227,15 @@ router.put('/developer/ban/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 সাসপেন্ডেড ডেভেলপার লিস্ট
+router.get('/suspended-developers', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        const users = await User.find({ role: 'developer', accountStatus: 'suspended' }).select('-password');
+        res.json({ users });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 // ৪. রিপোর্ট মডারেশন
 router.get('/reports', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });

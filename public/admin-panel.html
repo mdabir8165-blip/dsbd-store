@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="https://dsbd-store.onrender.com/favicon.ico" type="image/x-icon">
   <title>Admin Control Room - DSBD Store</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
   <style>
@@ -213,10 +214,12 @@
     <div class="tabs">
       <div class="tab active" id="tab-pending-devs" onclick="switchDevTab('pending')">Pending</div>
       <div class="tab" id="tab-approved-devs" onclick="switchDevTab('approved')">Approved</div>
+      <div class="tab" id="tab-suspended-devs" onclick="switchDevTab('suspended')">Suspended</div>
       <div class="tab" id="tab-deleted-devs" onclick="switchDevTab('deletion')">Pending Deletion</div>
     </div>
     <div id="devsListContainer"></div>
   </div>
+
 
   <div id="page-sub-admins" style="display:none;">
     <h1 class="page-title">Sub-Admins</h1>
@@ -481,12 +484,13 @@
   }
 
   // --- Developer Management ---
-   let currentDevTab = 'pending';
+    let currentDevTab = 'pending';
 
   function switchDevTab(tab) {
     currentDevTab = tab;
     document.getElementById('tab-pending-devs').classList.remove('active');
     document.getElementById('tab-approved-devs').classList.remove('active');
+    document.getElementById('tab-suspended-devs').classList.remove('active');
     document.getElementById('tab-deleted-devs').classList.remove('active');
     
     if (tab === 'pending') {
@@ -495,6 +499,9 @@
     } else if (tab === 'approved') {
       document.getElementById('tab-approved-devs').classList.add('active');
       loadDevs('approved');
+    } else if (tab === 'suspended') {
+      document.getElementById('tab-suspended-devs').classList.add('active');
+      loadDevs('suspended');
     } else {
       document.getElementById('tab-deleted-devs').classList.add('active');
       loadDevs('deletion');
@@ -506,6 +513,7 @@
     container.innerHTML = '<p>Loading...</p>';
     let endpoint = '/pending-developers';
     if (type === 'approved') endpoint = '/approved-developers';
+    if (type === 'suspended') endpoint = '/suspended-developers';
     if (type === 'deletion') endpoint = '/deleted-developers';
 
     fetch(`${API_URL}/api/admin${endpoint}`, { headers: authHeader })
@@ -527,6 +535,10 @@
               actionButtons = `
                 <button class="btn-action btn-hide" onclick="openDevSuspendModal('${u._id}')">Suspend</button>
                 <button class="btn-action btn-ban" onclick="banDeveloper('${u._id}')">Ban</button>`;
+          } else if (type === 'suspended') {
+              actionButtons = `
+                <button class="btn-action btn-approve" onclick="unsuspendDeveloper('${u._id}')">Activate</button>
+                <button class="btn-action btn-ban" onclick="banDeveloper('${u._id}')">Ban</button>`;
           } else {
               actionButtons = `<span class="badge badge-pending">Pending Deletion</span>`;
           }
@@ -541,6 +553,16 @@
         container.innerHTML = html;
       });
   }
+
+  function unsuspendDeveloper(id) {
+    if(confirm("Activate this developer account?")) {
+      fetch(`${API_URL}/api/admin/developer/unsuspend/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => { if(r.ok) loadDevs('suspended'); });
+    }
+  }
+
+
+ 
 
   function devAction(id, type) {
     fetch(`${API_URL}/api/admin/${type}-developer/${id}`, { method: 'PUT', headers: authHeader })
