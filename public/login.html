@@ -101,6 +101,64 @@
                 refText.style.display = 'none';
             }
         }
+
+
+                document.addEventListener('DOMContentLoaded', () => {
+            loadSuspensionNotice();
+        });
+
+        async function loadSuspensionNotice() {
+            const container = document.getElementById("suspensionNotice");
+            const messageElement = document.getElementById("suspensionMessage");
+            const endElement = document.getElementById("suspensionEnd");
+            const referenceElement = document.getElementById("suspensionReference");
+            const referenceLink = document.getElementById("suspensionReferenceLink");
+
+            const token = localStorage.getItem('dsbd_token');
+            if (!token) return; 
+
+            try {
+                const response = await fetch("https://dsbd-store.onrender.com/api/auth/suspension-notice", {
+                    method: "GET",
+                    headers: { 
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/json" 
+                    },
+                    cache: "no-store"
+                });
+
+                if (response.status === 204 || response.status === 404) return; 
+
+                const result = await response.json();
+                if (!result.ok || !result.notice) return;
+
+                const notice = result.notice;
+                messageElement.textContent = notice.message || "Your account has been suspended.";
+                
+                if (notice.suspensionEnd) {
+                    const date = new Date(notice.suspensionEnd);
+                    endElement.textContent = isNaN(date.getTime()) ? "Ends: " + notice.suspensionEnd : "Suspension ends: " + date.toLocaleString();
+                }
+
+                const reference = String(notice.suspensionReference || "");
+                referenceElement.textContent = reference;
+                referenceLink.hidden = true;
+
+                if (reference === 'community_guidelines') {
+                    referenceLink.href = 'community-guidelines.html';
+                    referenceLink.textContent = 'Read Community Guidelines';
+                    referenceLink.hidden = false;
+                } else if (reference === 'terms_conditions') {
+                    referenceLink.href = 'terms.html';
+                    referenceLink.textContent = 'Read Terms & Conditions';
+                    referenceLink.hidden = false;
+                }
+
+                container.style.display = "block";
+            } catch (error) {
+                console.error("Failed to load suspension notice:", error);
+            }
+        }
            
           
   function togglePassword() {
@@ -152,21 +210,22 @@
                     if (data.code === 'ACCOUNT_SUSPENDED') {
                         // সাসপেন্ড হলে loadSuspensionNotice কল হবে, তাই এখানে কিছু করার দরকার নেই
                         loadSuspensionNotice();
-                    } else {
-                        // সাধারণ এরর (লাল)
-                        const msgEl = document.getElementById('loginMsg');
-                        msgEl.className = 'msg error';
-                        msgEl.style.display = 'block';
-                        msgEl.innerText = data.message || "Invalid credentials";
-                    }
+                             } else {
+                    const msgEl = document.getElementById('loginMsg');
+                    msgEl.className = 'msg error';
+                    msgEl.style.display = 'block';
+                    msgEl.innerText = data.message || "Invalid credentials";
+                }
                 }
             })
-            .catch(() => {
+                     .catch((err) => {
+                console.error("Login error:", err);
                 btn.innerText = "Login";
                 btn.disabled = false;
-                msg.className = 'msg error';
-                msg.innerText = "Server error! Please try again.";
-                msg.style.display = 'block';
+                const msgEl = document.getElementById('loginMsg');
+                msgEl.className = 'msg error';
+                msgEl.style.display = 'block';
+                msgEl.innerText = "Server error or network failed!";
             });
         }
 
