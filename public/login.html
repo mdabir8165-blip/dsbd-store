@@ -98,51 +98,21 @@
             }
         }
         
-        document.addEventListener('DOMContentLoaded', async () => {
+               document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
-            
-            // ১. টিকিট চেক করা (অটো লগআউটের জন্য)
-            const ticket = urlParams.get('notice');
-            if (ticket) {
-                try {
-                    const res = await fetch(`${API_URL}/api/auth/suspension-notice/consume`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ ticket })
-                    });
-                    
-                    if (res.ok) {
-                        const data = await res.json();
-                        // এখানে ডাটা সরাসরি পাঠানো হচ্ছে, ডিকোড করার দরকার নেই
-                        showSuspensionMessage(data.notice.message, data.notice.suspensionEnd, data.notice.suspensionReference);
-                    } else {
-                        document.getElementById('loginMsg').innerHTML = '<p style="color:red;">Notice expired or invalid.</p>';
-                        document.getElementById('loginMsg').style.display = 'block';
-                    }
-                } catch (err) {
-                    console.error("Ticket consume failed", err);
-                }
-                // URL থেকে টিকিট মুছে ফেলা
-                window.history.replaceState({}, document.title, window.location.pathname);
-                return; // এখানে রিটার্ন করা ঠিক আছে, কারণ টিকিট থাকলে ম্যানুয়াল এরর লাগবে না
-            }
-
-            // ২. ম্যানুয়াল লগইন এরর চেক (আগের মতোই)
             const errorMsg = urlParams.get('error');
             const end = urlParams.get('end');
             const ref = urlParams.get('ref');
             
             if (errorMsg) {
-                // URL থেকে আসা ডাটা ডিকোড করা হচ্ছে
                 showSuspensionMessage(decodeURIComponent(errorMsg), decodeURIComponent(end || ''), decodeURIComponent(ref || ''));
             }
         });
+     
+      
          
           
-
-        
-
-        function togglePassword() {
+  function togglePassword() {
             const pass = document.getElementById('password');
             const icon = document.querySelector('.eye-icon');
             if (pass.type === 'password') {
