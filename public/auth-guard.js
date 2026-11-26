@@ -12,25 +12,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (response.status === 403 || response.status === 401) {
             const data = await response.json();
             
+            // 🆕 সাসপেন্ড হলে টিকিট তৈরি করে পাঠানো
             if (data.code === 'ACCOUNT_SUSPENDED' || data.status === 'suspended') {
-                // টোকেন ক্লিয়ার করা
+                try {
+                    const ticketRes = await fetch(`${API_URL}/api/auth/suspension-notice`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (ticketRes.ok) {
+                        const ticketData = await ticketRes.json();
+                        localStorage.removeItem('dsbd_token');
+                        localStorage.removeItem('dsbd_user');
+                        // টিকিট নিয়ে লগইনে রিডাইরেক্ট
+                        window.location.replace(`login.html?notice=${encodeURIComponent(ticketData.ticket)}`);
+                        return;
+                    }
+                } catch (e) {
+                    console.error("Ticket generation failed", e);
+                }
+                
+                // টিকিট ফেইল করলে ফলব্যাক
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
-                
-                // 🆕 সরাসরি ইউআরএল-এ ডাটা পাঠানো (কোনো টিকিট ছাড়া)
-                const msg = encodeURIComponent(data.message || 'Account Suspended.');
-                const end = encodeURIComponent(data.suspensionEnd || '');
-                const ref = encodeURIComponent(data.suspensionReference || 'none');
-                
-                window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
+                window.location.replace('login.html?error=' + encodeURIComponent(data.message || 'Suspended.'));
                 return;
             }
             
+            // সাধারণ সেশন এক্সপায়ার
             if (response.status === 401) {
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
                 window.location.replace('login.html?error=' + encodeURIComponent(data.message || 'Session expired.'));
-                return;
             }
         }
     } catch (err) {

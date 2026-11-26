@@ -554,11 +554,14 @@
       });
   }
 
+  // 🆕 ডেভেলপার আনসাসপেন্ড (কোনো অ্যালার্ট ছাড়া)
   function unsuspendDeveloper(id) {
-    if(confirm("Activate this developer account?")) {
-      fetch(`${API_URL}/api/admin/developer/unsuspend/${id}`, { method: 'PUT', headers: authHeader })
-        .then(r => { if(r.ok) loadDevs('suspended'); });
-    }
+    fetch(`${API_URL}/api/admin/developer/unsuspend/${id}`, {
+        method: 'PUT', 
+        headers: authHeader 
+    }).then(r => { 
+        if(r.ok) loadDevs('suspended'); 
+    });
   }
 
 
