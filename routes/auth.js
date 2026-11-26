@@ -3,8 +3,6 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
-const SuspensionNotice = require('../models/SuspensionNotice');
-const crypto = require('crypto');
 const router = express.Router();
 
 // Brevo SMTP transporter
@@ -265,6 +263,40 @@ router.get('/verify', auth, async (req, res) => {
     }
 });
 
+
+// 🆕 সাসপেন্ড নোটিশ সরাসরি ডাটাবেস থেকে আনা
+router.get('/suspension-notice', auth, async (req, res) => {
+    try {
+        res.set("Cache-Control", "no-store");
+        const user = await User.findById(req.user._id)
+            .select("accountStatus suspensionReason suspensionEnd suspensionReference")
+            .lean();
+
+        if (!user) {
+            return res.status(404).json({ ok: false, message: "User not found" });
+        }
+        
+        // যদি সাসপেন্ড না থাকে, তবে ২০৪ (No Content) পাঠাও
+        if (user.accountStatus !== 'suspended') {
+            return res.status(204).end();
+        }
+
+        return res.status(200).json({
+            ok: true,
+            notice: {
+                code: "ACCOUNT_SUSPENDED",
+                status: "suspended",
+                message: user.suspensionReason || "Your account has been suspended.",
+                suspensionEnd: user.suspensionEnd || null,
+                suspensionReference: user.suspensionReference || null
+            }
+        });
+    } catch (error) {
+        console.error("Suspension notice error:", error);
+        return res.status(500).json({ ok: false, message: "Unable to load suspension notice" });
+    }
+});
+
 // ইউজার লিস্ট দেখার জন্য (অ্যাডমিন)
 router.get('/admin/all-users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
@@ -451,76 +483,6 @@ router.post('/cancel-delete', auth, async (req, res) => {
             await user.save();
         }
         res.json({ success: true, message: 'Account deletion cancelled.' });
-    } catch (err) {
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-
-
-
-// ১. টিকিট তৈরি করা (সাসপেন্ড হলে)
-router.post('/suspension-notice', auth, async (req, res) => {
-    try {
-        const user = await User.findById(req.user._id);
-        if (user.accountStatus !== 'suspended') {
-            return res.status(400).json({ message: 'User is not suspended' });
-        }
-
-        // ৩২ বাইটের র‍্যান্ডম টিকিট
-        const rawTicket = crypto.randomBytes(32).toString('hex');
-        const ticketHash = crypto.createHash('sha256').update(rawTicket).digest('hex');
-
-        const notice = new SuspensionNotice({
-            ticketHash,
-            userId: user._id,
-            message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-            suspensionEnd: user.suspensionEnd,
-            suspensionReference: user.suspensionReference || 'none',
-            expiresAt: new Date(Date.now() + 2 * 60 * 1000) // ২ মিনিটের লাইফ
-        });
-
-        await notice.save();
-        res.setHeader('Cache-Control', 'no-store');
-        res.json({ ok: true, ticket: rawTicket });
-    } catch (err) {
-        res.status(500).json({ message: 'Server error' });
-    }
-});
-
-// ২. টিকিট ব্যবহার করা (লগইন পেজে)
-router.post('/suspension-notice/consume', async (req, res) => {
-    try {
-        const { ticket } = req.body;
-        if (!ticket) return res.status(400).json({ message: 'Ticket required' });
-
-        const ticketHash = crypto.createHash('sha256').update(ticket).digest('hex');
-
-        // অ্যাটমিকালি ডিলিট করা (একবারই ব্যবহার করা যাবে)
-        const notice = await SuspensionNotice.findOneAndDelete({
-            ticketHash: ticketHash,
-            expiresAt: { $gt: new Date() }
-        });
-
-        if (!notice) return res.status(410).json({ message: 'Invalid or expired ticket' });
-
-        // ইউজার এখনো সাসপেন্ড আছে কিনা চেক
-        const user = await User.findById(notice.userId);
-        if (user.accountStatus !== 'suspended') {
-             return res.status(400).json({ message: 'User is no longer suspended' });
-        }
-
-        res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('Pragma', 'no-cache');
-        res.json({
-            ok: true,
-            notice: {
-                status: notice.status,
-                message: notice.message,
-                suspensionEnd: notice.suspensionEnd,
-                suspensionReference: notice.suspensionReference
-            }
-        });
     } catch (err) {
         res.status(500).json({ message: 'Server error' });
     }
