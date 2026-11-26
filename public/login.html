@@ -98,8 +98,21 @@
             }
         }
 
-        // 🆕 পেজ লোড হওয়ার সময় URL চেক করা
-        document.addEventListener('DOMContentLoaded', () => {
+                document.addEventListener('DOMContentLoaded', () => {
+            // 🆕 ১. অটো লগআউট থেকে আসা সাসপেন্ড ডাটা চেক
+            const savedNotice = sessionStorage.getItem('dsbd_suspension_notice');
+            if (savedNotice) {
+                try {
+                    const data = JSON.parse(savedNotice);
+                    showSuspensionMessage(data.error, data.end, data.ref);
+                    sessionStorage.removeItem('dsbd_suspension_notice'); // ডাটা মুছে ফেলো
+                    return; // আর নিচের কোড রান হবে না
+                } catch (err) {
+                    console.error('Failed to read suspension notice:', err);
+                }
+            }
+
+            // 🆕 ২. ম্যানুয়াল লগইন থেকে আসা URL প্যারামস চেক
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
             const ref = urlParams.get('ref');
@@ -109,6 +122,8 @@
                 showSuspensionMessage(errorMsg, end, ref);
             }
         });
+
+
 
         function togglePassword() {
             const pass = document.getElementById('password');

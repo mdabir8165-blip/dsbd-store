@@ -1,36 +1,45 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const token = localStorage.getItem('dsbd_token');
     const API_URL = 'https://dsbd-store.onrender.com';
+    
+    if (!token) return;
 
-    if (token) {
-        try {
-            const response = await fetch(`${API_URL}/api/auth/verify`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+    try {
+        const response = await fetch(`${API_URL}/api/auth/verify`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
 
-            if (!response.ok) {
-                const data = await response.json();
+        if (response.status === 403 || response.status === 401) {
+            const data = await response.json();
+            
+            // 🆕 সাসপেন্ড রেসপন্স চেক
+            if (data.code === 'ACCOUNT_SUSPENDED' || data.status === 'suspended') {
+                const suspensionData = {
+                    error: data.message || 'Account Suspended.',
+                    ref: data.suspensionReference || 'none',
+                    end: data.suspensionEnd || ''
+                };
                 
-                if (response.status === 403 || response.status === 401) {
-                    // ডাটা রিড করা
-                    const errorMsg = data.message || "Session expired or account suspended.";
-                    const ref = data.suspensionReference || '';
-                    const end = data.suspensionEnd || '';
-
-                    // টোকেন ক্লিয়ার করা
-                    localStorage.clear();
-                    sessionStorage.clear();
-                    
-                    // 🆕 সম্পূর্ণ ডাটা URL-এ পাস করা
-                    let redirectUrl = `login.html?error=${encodeURIComponent(errorMsg)}`;
-                    if (ref) redirectUrl += `&ref=${encodeURIComponent(ref)}`;
-                    if (end) redirectUrl += `&end=${encodeURIComponent(end)}`;
-                    
-                    window.location.href = redirectUrl;
-                }
+                // 🆕 টোকেন ক্লিয়ার করার আগেই ডাটা সেভ করো
+                sessionStorage.setItem('dsbd_suspension_notice', JSON.stringify(suspensionData));
+                
+                localStorage.removeItem('dsbd_token');
+                localStorage.removeItem('dsbd_user');
+                sessionStorage.removeItem('admin_pin_verified'); // যদি থাকে
+                
+                window.location.replace('login.html');
+                return;
             }
-        } catch (err) {
-            console.error("Auth check failed", err);
+            
+            // সাধারণ সেশন এক্সপায়ার
+            if (response.status === 401) {
+                localStorage.removeItem('dsbd_token');
+                localStorage.removeItem('dsbd_user');
+                window.location.replace('login.html?error=' + encodeURIComponent(data.message || 'Session expired.'));
+                return;
+            }
         }
+    } catch (err) {
+        console.error('Auth verification failed:', err);
     }
 });

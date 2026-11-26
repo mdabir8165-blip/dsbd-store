@@ -238,32 +238,28 @@ router.get('/admin/verify', auth, (req, res) => {
 router.get('/verify', auth, async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
-        
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
         if (user.accountStatus === 'suspended') {
-            if (user.suspensionEnd && user.suspensionEnd < new Date()) {
-                user.accountStatus = 'active';
-                user.suspensionReason = null;
-                user.suspensionEnd = null;
-                await user.save();
-            } else {
-                const timeLeft = user.suspensionEnd ? `Suspended until: ${user.suspensionEnd.toLocaleDateString()}` : '';
-                           return res.status(403).json({ 
-                    status: 'suspended',
-                    code: 'ACCOUNT_SUSPENDED',
-                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toLocaleDateString() : null,
-                    suspensionReference: user.suspensionReference || 'none'
-                });
-            }
+            return res.status(403).json({ 
+                code: 'ACCOUNT_SUSPENDED',
+                status: 'suspended',
+                message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
+                suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toISOString() : null,
+                suspensionReference: user.suspensionReference || 'none'
+            });
         }
-        
+
         if (user.accountStatus === 'banned') {
-            return res.status(403).json({ status: 'banned', message: 'Your account is permanently banned.' });
+            return res.status(403).json({ code: 'ACCOUNT_BANNED', status: 'banned', message: 'Your account is permanently banned.' });
         }
-        
+
         res.json({ success: true, user: { role: user.role } });
     } catch (err) {
-        res.status(401).json({ message: 'Invalid token' });
+        console.error('Verify error:', err);
+        return res.status(401).json({ message: 'Invalid token' });
     }
 });
 
