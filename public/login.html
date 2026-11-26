@@ -99,29 +99,46 @@
         }
 
                 document.addEventListener('DOMContentLoaded', () => {
-            // 🆕 ১. অটো লগআউট থেকে আসা সাসপেন্ড ডাটা চেক
-            const savedNotice = sessionStorage.getItem('dsbd_suspension_notice');
-            if (savedNotice) {
-                try {
-                    const data = JSON.parse(savedNotice);
-                    showSuspensionMessage(data.error, data.end, data.ref);
-                    sessionStorage.removeItem('dsbd_suspension_notice'); // ডাটা মুছে ফেলো
-                    return; // আর নিচের কোড রান হবে না
-                } catch (err) {
-                    console.error('Failed to read suspension notice:', err);
-                }
-            }
-
-            // 🆕 ২. ম্যানুয়াল লগইন থেকে আসা URL প্যারামস চেক
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
-            const ref = urlParams.get('ref');
-            const end = urlParams.get('end');
+            const endDate = urlParams.get('end');
+            const reference = urlParams.get('ref');
             
             if (errorMsg) {
-                showSuspensionMessage(errorMsg, end, ref);
+                showSuspensionMessage(decodeURIComponent(errorMsg), decodeURIComponent(endDate), decodeURIComponent(reference));
             }
         });
+
+        function showSuspensionMessage(message, endDate, reference) {
+            const msgEl = document.getElementById('loginMsg');
+            const textEl = document.getElementById('errorText');
+            const dateEl = document.getElementById('suspensionDate');
+            const refText = document.getElementById('referenceText');
+            const refLink = document.getElementById('referenceLink');
+            
+            msgEl.className = 'msg error';
+            msgEl.style.display = 'block';
+            textEl.textContent = message;
+            
+            if (endDate && endDate !== 'null') {
+                dateEl.textContent = `Suspended until: ${endDate}`;
+                dateEl.style.display = 'block';
+            } else {
+                dateEl.style.display = 'none';
+            }
+
+            if (reference === 'community_guidelines') {
+                refLink.href = 'community-guidelines.html';
+                refLink.textContent = 'Community Guidelines';
+                refText.style.display = 'block';
+            } else if (reference === 'terms_conditions') {
+                refLink.href = 'terms.html';
+                refLink.textContent = 'Terms & Conditions';
+                refText.style.display = 'block';
+            } else {
+                refText.style.display = 'none';
+            }
+        }
 
 
 

@@ -12,26 +12,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (response.status === 403 || response.status === 401) {
             const data = await response.json();
             
-            // 🆕 সাসপেন্ড রেসপন্স চেক
             if (data.code === 'ACCOUNT_SUSPENDED' || data.status === 'suspended') {
-                const suspensionData = {
-                    error: data.message || 'Account Suspended.',
-                    ref: data.suspensionReference || 'none',
-                    end: data.suspensionEnd || ''
-                };
-                
-                // 🆕 টোকেন ক্লিয়ার করার আগেই ডাটা সেভ করো
-                sessionStorage.setItem('dsbd_suspension_notice', JSON.stringify(suspensionData));
-                
+                // 🆕 টোকেন ক্লিয়ার করা
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
-                sessionStorage.removeItem('admin_pin_verified'); // যদি থাকে
                 
-                window.location.replace('login.html');
+                // 🆕 সম্পূর্ণ ডাটা URL এনকোড করে পাঠানো
+                const msg = encodeURIComponent(data.message || 'Account Suspended.');
+                const end = encodeURIComponent(data.suspensionEnd || '');
+                const ref = encodeURIComponent(data.suspensionReference || 'none');
+                
+                window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
                 return;
             }
             
-            // সাধারণ সেশন এক্সপায়ার
             if (response.status === 401) {
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
