@@ -65,7 +65,7 @@
     <script>
                 const API_URL = 'https://dsbd-store.onrender.com';
 
-        // 🆕 সাসপেন্ড মেসেজ দেখানোর ফাংশন
+              // 🆕 সাসপেন্ড মেসেজ দেখানোর ফাংশন
         function showSuspensionMessage(message, endDate, reference) {
             const msgEl = document.getElementById('loginMsg');
             const textEl = document.getElementById('errorText');
@@ -75,10 +75,10 @@
             
             msgEl.className = 'msg error';
             msgEl.style.display = 'block';
-            textEl.textContent = decodeURIComponent(message);
+            textEl.textContent = message; // এখানে decodeURIComponent বাদ দেওয়া হলো
             
-            if (endDate) {
-                dateEl.textContent = `Suspended until: ${decodeURIComponent(endDate)}`;
+            if (endDate && endDate !== 'null') {
+                dateEl.textContent = `Suspended until: ${endDate}`; // এখানেও বাদ
                 dateEl.style.display = 'block';
             } else {
                 dateEl.style.display = 'none';
@@ -97,50 +97,50 @@
                 refText.style.display = 'none';
             }
         }
-
-                document.addEventListener('DOMContentLoaded', () => {
+        
+        document.addEventListener('DOMContentLoaded', async () => {
             const urlParams = new URLSearchParams(window.location.search);
+            
+            // ১. টিকিট চেক করা (অটো লগআউটের জন্য)
+            const ticket = urlParams.get('notice');
+            if (ticket) {
+                try {
+                    const res = await fetch(`${API_URL}/api/auth/suspension-notice/consume`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ticket })
+                    });
+                    
+                    if (res.ok) {
+                        const data = await res.json();
+                        // এখানে ডাটা সরাসরি পাঠানো হচ্ছে, ডিকোড করার দরকার নেই
+                        showSuspensionMessage(data.notice.message, data.notice.suspensionEnd, data.notice.suspensionReference);
+                    } else {
+                        document.getElementById('loginMsg').innerHTML = '<p style="color:red;">Notice expired or invalid.</p>';
+                        document.getElementById('loginMsg').style.display = 'block';
+                    }
+                } catch (err) {
+                    console.error("Ticket consume failed", err);
+                }
+                // URL থেকে টিকিট মুছে ফেলা
+                window.history.replaceState({}, document.title, window.location.pathname);
+                return; // এখানে রিটার্ন করা ঠিক আছে, কারণ টিকিট থাকলে ম্যানুয়াল এরর লাগবে না
+            }
+
+            // ২. ম্যানুয়াল লগইন এরর চেক (আগের মতোই)
             const errorMsg = urlParams.get('error');
-            const endDate = urlParams.get('end');
-            const reference = urlParams.get('ref');
+            const end = urlParams.get('end');
+            const ref = urlParams.get('ref');
             
             if (errorMsg) {
-                showSuspensionMessage(decodeURIComponent(errorMsg), decodeURIComponent(endDate), decodeURIComponent(reference));
+                // URL থেকে আসা ডাটা ডিকোড করা হচ্ছে
+                showSuspensionMessage(decodeURIComponent(errorMsg), decodeURIComponent(end || ''), decodeURIComponent(ref || ''));
             }
         });
+         
+          
 
-        function showSuspensionMessage(message, endDate, reference) {
-            const msgEl = document.getElementById('loginMsg');
-            const textEl = document.getElementById('errorText');
-            const dateEl = document.getElementById('suspensionDate');
-            const refText = document.getElementById('referenceText');
-            const refLink = document.getElementById('referenceLink');
-            
-            msgEl.className = 'msg error';
-            msgEl.style.display = 'block';
-            textEl.textContent = message;
-            
-            if (endDate && endDate !== 'null') {
-                dateEl.textContent = `Suspended until: ${endDate}`;
-                dateEl.style.display = 'block';
-            } else {
-                dateEl.style.display = 'none';
-            }
-
-            if (reference === 'community_guidelines') {
-                refLink.href = 'community-guidelines.html';
-                refLink.textContent = 'Community Guidelines';
-                refText.style.display = 'block';
-            } else if (reference === 'terms_conditions') {
-                refLink.href = 'terms.html';
-                refLink.textContent = 'Terms & Conditions';
-                refText.style.display = 'block';
-            } else {
-                refText.style.display = 'none';
-            }
-        }
-
-
+        
 
         function togglePassword() {
             const pass = document.getElementById('password');

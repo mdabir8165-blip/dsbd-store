@@ -13,16 +13,28 @@ document.addEventListener('DOMContentLoaded', async () => {
             const data = await response.json();
             
             if (data.code === 'ACCOUNT_SUSPENDED' || data.status === 'suspended') {
-                // 🆕 টোকেন ক্লিয়ার করা
+                // ১. টিকিট তৈরি করা
+                const ticketRes = await fetch(`${API_URL}/api/auth/suspension-notice`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                let ticket = '';
+                if (ticketRes.ok) {
+                    const ticketData = await ticketRes.json();
+                    ticket = ticketData.ticket;
+                }
+
+                // ২. টোকেন ক্লিয়ার করা
                 localStorage.removeItem('dsbd_token');
                 localStorage.removeItem('dsbd_user');
                 
-                // 🆕 সম্পূর্ণ ডাটা URL এনকোড করে পাঠানো
-                const msg = encodeURIComponent(data.message || 'Account Suspended.');
-                const end = encodeURIComponent(data.suspensionEnd || '');
-                const ref = encodeURIComponent(data.suspensionReference || 'none');
-                
-                window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
+                // ৩. লগইনে পাঠানো
+                if (ticket) {
+                    window.location.replace(`login.html?notice=${encodeURIComponent(ticket)}`);
+                } else {
+                    window.location.replace('login.html?error=Suspended. Please contact support.');
+                }
                 return;
             }
             
