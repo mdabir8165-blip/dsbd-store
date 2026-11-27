@@ -1,40 +1,39 @@
 (() => {
     "use strict";
-    if (window.__authGuardRunning) return;
-    window.__authGuardRunning = true;
-
     const API_URL = "https://dsbd-store.onrender.com";
+    const token = localStorage.getItem("dsbd_token");
 
-    async function verifyAuth() {
-        const token = localStorage.getItem("dsbd_token");
-        if (!token) return;
+    if (!token) return;
 
-        try {
-            const response = await fetch(`${API_URL}/api/auth/verify`, {
-                method: "GET",
-                headers: { "Authorization": `Bearer ${token}` },
-                cache: "no-store"
-            });
-
-            if (response.status === 403 || response.status === 401) {
-                logoutAndRedirect();
+    fetch(`${API_URL}/api/auth/verify`, {
+        method: "GET",
+        headers: { "Authorization": `Bearer ${token}` },
+        cache: "no-store"
+    })
+    .then(async (response) => {
+        if (response.status === 403) {
+            const data = await response.json();
+            if (data.code === "ACCOUNT_SUSPENDED" || data.status === "suspended") {
+                // 🆕 টোকেন মুছে ফেলার আগেই ডাটা URL-এ পাঠানো
+                const msg = encodeURIComponent(data.message || 'Suspended');
+                const end = encodeURIComponent(data.suspensionEnd || '');
+                const ref = encodeURIComponent(data.suspensionReference || 'none');
+                
+                localStorage.removeItem("dsbd_token");
+                localStorage.removeItem("dsbd_user");
+                
+                window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
+                return;
             }
-        } catch (error) {
-            console.error("Auth verification failed:", error);
         }
-    }
 
-    function logoutAndRedirect() {
-        if (window.__forcedLogout) return;
-        window.__forcedLogout = true;
-
-        // টোকেন ক্লিয়ার করা
-        localStorage.removeItem("dsbd_token");
-        localStorage.removeItem("dsbd_user");
-        
-        // লগইন পেজে পাঠানো (কোনো প্যারামিটার ছাড়া)
-        window.location.replace("login.html");
-    }
-
-    verifyAuth();
+        if (response.status === 401) {
+            localStorage.removeItem("dsbd_token");
+            localStorage.removeItem("dsbd_user");
+            window.location.replace("login.html");
+        }
+    })
+    .catch((err) => {
+        console.error("Auth verification failed:", err);
+    });
 })();

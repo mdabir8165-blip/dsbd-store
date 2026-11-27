@@ -23,11 +23,17 @@
         .btn { width: 100%; padding: 14px; background: #01875f; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 10px; }
         .btn:hover { background: #016d4d; }
         .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-        .msg { margin-top: 16px; font-size: 14px; font-weight: 600; display: none; padding: 12px; border-radius: 8px; }
+        .msg { margin-top: 16px; font-size: 14px; font-weight: 600; display: none; padding: 12px; border-radius: 8px; text-align: center; }
         .msg.error { background: #fee2e2; color: #ef4444; border: 1px solid #f87171; }
         .msg.success { background: #dcfce7; color: #10b981; border: 1px solid #86efac; }
         .link { margin-top: 20px; font-size: 14px; color: #64748b; }
         .link a { color: #01875f; font-weight: 600; text-decoration: none; }
+        
+        /* Suspension Notice CSS */
+        #suspensionNotice { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; text-align: left; }
+        #suspensionNotice h3 { margin-bottom: 8px; font-size: 16px; }
+        #suspensionNotice p { font-size: 13px; margin-bottom: 4px; }
+        #suspensionNotice a { color: #b91c1c; text-decoration: underline; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -52,116 +58,25 @@
             <button type="submit" class="btn" id="loginBtn">Login</button>
         </form>
 
-             <!-- 🆕 সাকসেস বা সাধারণ এরর মেসেজ -->
-        <div class="msg" id="loginMsg" style="display: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; margin-top: 16px; text-align: center;"></div>
+        <!-- Common Message (Success/Error) -->
+        <div class="msg" id="loginMsg"></div>
 
-        <!-- 🆕 সাসপেন্ড নোটিশ -->
-        <section id="suspensionNotice" style="display: none; padding: 16px; border-radius: 12px; background: #fee2e2; color: #b91c1c; font-size: 14px; text-align: left; margin-top: 16px; border: 1px solid #f87171;">
-            <h3 style="margin-bottom: 8px; font-size: 16px;">Account Suspended</h3>
-            <p id="suspensionMessage" style="font-weight: 600; margin-bottom: 4px;"></p>
-            <p id="suspensionEnd" style="font-size: 13px; margin-bottom: 4px;"></p>
-            <p style="font-size: 13px;">Reference: <span id="suspensionReference"></span></p>
-            <a id="suspensionReferenceLink" target="_blank" rel="noopener noreferrer" hidden style="color: #b91c1c; text-decoration: underline;">View Reference</a>
-        </section>
+        <!-- Suspension Notice Box -->
+        <div class="msg" id="suspensionNotice" style="display: none;">
+            <h3>Account Suspended</h3>
+            <p id="suspensionMessage"></p>
+            <p id="suspensionEnd"></p>
+            <p>Reference: <span id="suspensionReference"></span></p>
+            <a id="suspensionReferenceLink" target="_blank" rel="noopener noreferrer" hidden>View Reference</a>
+        </div>
+        
         <div class="link">Don't have an account? <a href="register.html">Register here</a></div>
     </div>
 
     <script>
-                const API_URL = 'https://dsbd-store.onrender.com';
+        const API_URL = 'https://dsbd-store.onrender.com';
 
-              // 🆕 সাসপেন্ড মেসেজ দেখানোর ফাংশন
-        function showSuspensionMessage(message, endDate, reference) {
-            const msgEl = document.getElementById('loginMsg');
-            const textEl = document.getElementById('errorText');
-            const dateEl = document.getElementById('suspensionDate');
-            const refText = document.getElementById('referenceText');
-            const refLink = document.getElementById('referenceLink');
-            
-            msgEl.className = 'msg error';
-            msgEl.style.display = 'block';
-            textEl.textContent = message; // এখানে decodeURIComponent বাদ দেওয়া হলো
-            
-            if (endDate && endDate !== 'null') {
-                dateEl.textContent = `Suspended until: ${endDate}`; // এখানেও বাদ
-                dateEl.style.display = 'block';
-            } else {
-                dateEl.style.display = 'none';
-            }
-
-            // 🆕 লিংক চেক করা
-            if (reference === 'community_guidelines') {
-                refLink.href = 'community-guidelines.html';
-                refLink.textContent = 'Community Guidelines';
-                refText.style.display = 'block';
-            } else if (reference === 'terms_conditions') {
-                refLink.href = 'terms.html';
-                refLink.textContent = 'Terms & Conditions';
-                refText.style.display = 'block';
-            } else {
-                refText.style.display = 'none';
-            }
-        }
-
-
-                document.addEventListener('DOMContentLoaded', () => {
-            loadSuspensionNotice();
-        });
-
-        async function loadSuspensionNotice() {
-            const container = document.getElementById("suspensionNotice");
-            const messageElement = document.getElementById("suspensionMessage");
-            const endElement = document.getElementById("suspensionEnd");
-            const referenceElement = document.getElementById("suspensionReference");
-            const referenceLink = document.getElementById("suspensionReferenceLink");
-
-            const token = localStorage.getItem('dsbd_token');
-            if (!token) return; 
-
-            try {
-                const response = await fetch("https://dsbd-store.onrender.com/api/auth/suspension-notice", {
-                    method: "GET",
-                    headers: { 
-                        "Authorization": `Bearer ${token}`,
-                        "Accept": "application/json" 
-                    },
-                    cache: "no-store"
-                });
-
-                if (response.status === 204 || response.status === 404) return; 
-
-                const result = await response.json();
-                if (!result.ok || !result.notice) return;
-
-                const notice = result.notice;
-                messageElement.textContent = notice.message || "Your account has been suspended.";
-                
-                if (notice.suspensionEnd) {
-                    const date = new Date(notice.suspensionEnd);
-                    endElement.textContent = isNaN(date.getTime()) ? "Ends: " + notice.suspensionEnd : "Suspension ends: " + date.toLocaleString();
-                }
-
-                const reference = String(notice.suspensionReference || "");
-                referenceElement.textContent = reference;
-                referenceLink.hidden = true;
-
-                if (reference === 'community_guidelines') {
-                    referenceLink.href = 'community-guidelines.html';
-                    referenceLink.textContent = 'Read Community Guidelines';
-                    referenceLink.hidden = false;
-                } else if (reference === 'terms_conditions') {
-                    referenceLink.href = 'terms.html';
-                    referenceLink.textContent = 'Read Terms & Conditions';
-                    referenceLink.hidden = false;
-                }
-
-                container.style.display = "block";
-            } catch (error) {
-                console.error("Failed to load suspension notice:", error);
-            }
-        }
-           
-          
-  function togglePassword() {
+        function togglePassword() {
             const pass = document.getElementById('password');
             const icon = document.querySelector('.eye-icon');
             if (pass.type === 'password') {
@@ -173,16 +88,63 @@
             }
         }
 
+        // অটো লগআউটের পর পেজ লোড হলে সাসপেন্ড চেক করা
+        document.addEventListener('DOMContentLoaded', () => {
+            // URL প্যারামস থেকে চেক করা (অটো লগআউটের জন্য)
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorMsg = urlParams.get('error');
+            const end = urlParams.get('end');
+            const ref = urlParams.get('ref');
+            
+            if (errorMsg) {
+                showSuspensionNotice(decodeURIComponent(errorMsg), decodeURIComponent(end || ''), decodeURIComponent(ref || 'none'));
+            }
+        });
+
+        // সাসপেন্ড নোটিশ দেখানোর ফাংশন
+        function showSuspensionNotice(message, endDate, reference) {
+            const container = document.getElementById("suspensionNotice");
+            const messageEl = document.getElementById("suspensionMessage");
+            const endEl = document.getElementById("suspensionEnd");
+            const refEl = document.getElementById("suspensionReference");
+            const linkEl = document.getElementById("suspensionReferenceLink");
+
+            messageEl.textContent = message;
+            
+            if (endDate && endDate !== 'null') {
+                endEl.textContent = "Suspension ends: " + endDate;
+            } else {
+                endEl.textContent = "";
+            }
+
+            refEl.textContent = reference;
+            linkEl.hidden = true;
+
+            if (reference === 'community_guidelines') {
+                linkEl.href = 'community-guidelines.html';
+                linkEl.textContent = 'Read Community Guidelines';
+                linkEl.hidden = false;
+            } else if (reference === 'terms_conditions') {
+                linkEl.href = 'terms.html';
+                linkEl.textContent = 'Read Terms & Conditions';
+                linkEl.hidden = false;
+            }
+
+            container.style.display = "block";
+        }
+
         function handleLogin(e) {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const btn = document.getElementById('loginBtn');
             const msg = document.getElementById('loginMsg');
+            const suspNotice = document.getElementById('suspensionNotice');
 
             btn.innerText = "Logging in...";
             btn.disabled = true;
             msg.style.display = 'none';
+            suspNotice.style.display = 'none';
 
             fetch(`${API_URL}/api/auth/login`, {
                 method: 'POST',
@@ -190,7 +152,7 @@
                 body: JSON.stringify({ email, password })
             })
             .then(res => res.json())
-                   .then(data => {
+            .then(data => {
                 btn.innerText = "Login";
                 btn.disabled = false;
 
@@ -198,102 +160,32 @@
                     localStorage.setItem('dsbd_token', data.token);
                     localStorage.setItem('dsbd_user', JSON.stringify(data.user));
                     
-                    // 🆕 সাকসেস মেসেজ (সবুজ)
-                    const msgEl = document.getElementById('loginMsg');
-                    msgEl.className = 'msg success';
-                    msgEl.style.display = 'block';
-                    msgEl.innerText = "Login successful! Redirecting...";
+                    msg.className = 'msg success';
+                    msg.innerText = "Login successful! Redirecting...";
+                    msg.style.display = 'block';
                     
                     setTimeout(() => window.location.href = 'index.html', 1000);
                 } else {
-                    // 🆕 সাসপেন্ড বা সাধারণ এরর
                     if (data.code === 'ACCOUNT_SUSPENDED') {
-                        // সাসপেন্ড হলে loadSuspensionNotice কল হবে, তাই এখানে কিছু করার দরকার নেই
-                        loadSuspensionNotice();
-                             } else {
-                    const msgEl = document.getElementById('loginMsg');
-                    msgEl.className = 'msg error';
-                    msgEl.style.display = 'block';
-                    msgEl.innerText = data.message || "Invalid credentials";
-                }
+                        // সাসপেন্ড হলে সুন্দর বক্সে দেখাও
+                        showSuspensionNotice(data.message, data.suspensionEnd, data.suspensionReference);
+                    } else {
+                        // সাধারণ এরর
+                        msg.className = 'msg error';
+                        msg.innerText = data.message || "Invalid credentials";
+                        msg.style.display = 'block';
+                    }
                 }
             })
-                     .catch((err) => {
+            .catch((err) => {
                 console.error("Login error:", err);
                 btn.innerText = "Login";
                 btn.disabled = false;
-                const msgEl = document.getElementById('loginMsg');
-                msgEl.className = 'msg error';
-                msgEl.style.display = 'block';
-                msgEl.innerText = "Server error or network failed!";
+                msg.className = 'msg error';
+                msg.innerText = "Server error or network failed!";
+                msg.style.display = 'block';
             });
         }
-
-                async function loadSuspensionNotice() {
-            const container = document.getElementById("suspensionNotice");
-            const messageElement = document.getElementById("suspensionMessage");
-            const endElement = document.getElementById("suspensionEnd");
-            const referenceElement = document.getElementById("suspensionReference");
-            const referenceLink = document.getElementById("suspensionReferenceLink");
-
-            // টোকেন চেক (যদি টোকেন না থাকে, তবে সাসপেন্ড নোটিশ লাগবে না)
-            const token = localStorage.getItem('dsbd_token');
-            if (!token) return; 
-
-            try {
-                const response = await fetch("https://dsbd-store.onrender.com/api/auth/suspension-notice", {
-                    method: "GET",
-                    headers: { 
-                        "Authorization": `Bearer ${token}`,
-                        "Accept": "application/json" 
-                    },
-                    cache: "no-store"
-                });
-
-                if (response.status === 204 || response.status === 404) return; // সাসপেন্ড নয়
-
-                const result = await response.json();
-                if (!result.ok || !result.notice) return;
-
-                const notice = result.notice;
-                messageElement.textContent = notice.message || "Your account has been suspended.";
-                
-                if (notice.suspensionEnd) {
-                    const date = new Date(notice.suspensionEnd);
-                    endElement.textContent = isNaN(date.getTime()) ? "Ends: " + notice.suspensionEnd : "Suspension ends: " + date.toLocaleString();
-                } else {
-                    endElement.textContent = "Suspension end date unavailable.";
-                }
-
-                const reference = String(notice.suspensionReference || "");
-                referenceElement.textContent = reference;
-                referenceLink.hidden = true;
-                referenceLink.removeAttribute("href");
-
-                if (reference === 'community_guidelines') {
-                    referenceLink.href = 'community-guidelines.html';
-                    referenceLink.textContent = 'Read Community Guidelines';
-                    referenceLink.hidden = false;
-                } else if (reference === 'terms_conditions') {
-                    referenceLink.href = 'terms.html';
-                    referenceLink.textContent = 'Read Terms & Conditions';
-                    referenceLink.hidden = false;
-                }
-
-                container.style.display = "block";
-            } catch (error) {
-                console.error("Failed to load suspension notice:", error);
-            }
-        }
-
-        // পেজ লোড হওয়া মাত্রই কল হবে
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", loadSuspensionNotice, { once: true });
-        } else {
-            loadSuspensionNotice();
-        }
-
-
     </script>
 </body>
 </html>
