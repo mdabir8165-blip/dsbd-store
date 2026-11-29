@@ -78,7 +78,7 @@
          const API_URL = 'https://dsbd-store.onrender.com';
 
         // 🆕 একটাই কমন ফাংশন
-        function showSuspensionNotice(message, endDate, reference) {
+              function showSuspensionNotice(message, endDate, reference) {
             const container = document.getElementById("suspensionNotice");
             const messageEl = document.getElementById("suspensionMessage");
             const endEl = document.getElementById("suspensionEnd");
@@ -87,28 +87,37 @@
 
             messageEl.textContent = message;
             
-            if (endDate && endDate !== 'null') {
+            // 🆕 'null' স্ট্রিং হলেও তা ইগনোর করবে
+            if (endDate && endDate !== 'null' && endDate !== 'undefined') {
                 endEl.textContent = "Suspension ends: " + endDate;
             } else {
                 endEl.textContent = "";
             }
 
-            refEl.textContent = reference || 'none';
-            linkEl.hidden = true;
+            // 🆕 'none' বা 'undefined' হলে কিছুই দেখাবে না
+            if (reference && reference !== 'none' && reference !== 'undefined') {
+                refEl.textContent = reference;
+                linkEl.hidden = true;
 
-            if (reference === 'community_guidelines') {
-                linkEl.href = 'community-guidelines.html';
-                linkEl.textContent = 'Read Community Guidelines';
-                linkEl.hidden = false;
-            } else if (reference === 'terms_conditions') {
-                linkEl.href = 'terms.html';
-                linkEl.textContent = 'Read Terms & Conditions';
-                linkEl.hidden = false;
+                if (reference === 'community_guidelines') {
+                    linkEl.href = 'community-guidelines.html';
+                    linkEl.textContent = 'Read Community Guidelines';
+                    linkEl.hidden = false;
+                } else if (reference === 'terms_conditions') {
+                    linkEl.href = 'terms.html';
+                    linkEl.textContent = 'Read Terms & Conditions';
+                    linkEl.hidden = false;
+                }
+            } else {
+                refEl.textContent = "None";
+                linkEl.hidden = true;
             }
 
             container.style.display = "block";
         }
 
+
+   
         // 🆕 পেজ লোড হওয়ার সাথে সাথে URL চেক করা (অটো লগআউটের জন্য)
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -116,18 +125,18 @@
             const end = urlParams.get('end');
             const ref = urlParams.get('ref');
 
+            console.log("LOGIN PAGE URL Params:", { errorMsg, end, ref });
 
-            
-            console.log("LOGIN PAGE: Received URL Params:", { errorMsg, end, ref }); // 🆕 এই লাইনটা যোগ করো
-            
             if (errorMsg) {
                 showSuspensionNotice(
                     decodeURIComponent(errorMsg), 
-                    decodeURIComponent(end || ''), 
+                    decodeURIComponent(end || 'null'), 
                     decodeURIComponent(ref || 'none')
                 );
             }
         });
+
+
 
         function togglePassword() {
             const pass = document.getElementById('password');
