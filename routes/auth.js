@@ -242,13 +242,13 @@ router.get('/verify', auth, async (req, res) => {
             return res.status(404).json({ message: 'User not found' });
         }
 
-         if (user.accountStatus === 'suspended') {
+                if (user.accountStatus === 'suspended') {
             return res.status(403).json({ 
                 status: 'suspended',
                 code: 'ACCOUNT_SUSPENDED',
                 message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toLocaleDateString() : null,
-                suspensionReference: user.suspensionReference || 'none'
+                suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toISOString() : null, // 🆕 Date পাঠানো হচ্ছে
+                suspensionReference: user.suspensionReference || 'none' // 🆕 লিংক পাঠানো হচ্ছে
             });
         }
 
