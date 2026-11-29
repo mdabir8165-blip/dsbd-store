@@ -131,8 +131,8 @@
             if (errorMsg) {
                 showSuspensionNotice(
                     decodeURIComponent(errorMsg), 
-                    decodeURIComponent(end), 
-                    decodeURIComponent(ref),
+                    decodeURIComponent(end || 'null'), 
+                    decodeURIComponent(ref || 'none')
                 );
             }
         });
