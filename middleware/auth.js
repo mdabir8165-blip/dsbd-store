@@ -11,24 +11,18 @@ module.exports = async function(req, res, next) {
         
         if (!user) return res.status(401).json({ message: 'User not found' });
 
-        // 🆕 সাসপেন্ড বা ব্যান চেক
-        if (user.accountStatus === 'suspended') {
-            if (user.suspensionEnd && user.suspensionEnd < new Date()) {
-                // সময় শেষ, অটো আনসাসপেন্ড
-                user.accountStatus = 'active';
-                user.suspensionReason = null;
-                user.suspensionEnd = null;
-                await user.save();
-            } else {
-                return res.status(403).json({ 
-                    status: 'suspended',
-                    message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`
-                });
-            }
+        // 🆕 /verify রাউটের জন্য সাসপেন্ড চেক বাদ দিতে হবে, যাতে /verify রাউট রান হতে পারে
+        if (req.originalUrl.includes('/api/auth/verify')) {
+            req.user = user;
+            return next(); 
         }
 
-        if (user.accountStatus === 'banned') {
-            return res.status(403).json({ status: 'banned', message: 'Your account has been permanently banned.' });
+        // 🆕 অন্যান্য রাউটের জন্য সাসপেন্ড বা ব্যান চেক
+        if (user.accountStatus === 'suspended' || user.accountStatus === 'banned') {
+            return res.status(403).json({ 
+                status: user.accountStatus,
+                message: `Account ${user.accountStatus}.`
+            });
         }
 
         req.user = user;
