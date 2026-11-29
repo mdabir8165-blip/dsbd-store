@@ -243,21 +243,19 @@ router.get('/verify', auth, async (req, res) => {
         }
 
         // 🆕 সাসপেন্ড চেক
-        if (user.accountStatus === 'suspended') {
+       if (user.accountStatus === 'suspended') {
             if (user.suspensionEnd && user.suspensionEnd < new Date()) {
-                // সময় শেষ, অটো আনসাসপেন্ড
                 user.accountStatus = 'active';
                 user.suspensionReason = null;
                 user.suspensionEnd = null;
-                user.suspensionReference = 'none';
                 await user.save();
             } else {
-                // 🆕 সম্পূর্ণ ডাটা পাঠানো
-                return res.status(403).json({ 
+                const timeLeft = user.suspensionEnd ? `Suspended until: ${user.suspensionEnd.toLocaleDateString()}` : '';
+                            return res.status(403).json({ 
                     status: 'suspended',
                     code: 'ACCOUNT_SUSPENDED',
                     message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toISOString() : null,
+                    suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toLocaleDateString() : null,
                     suspensionReference: user.suspensionReference || 'none'
                 });
             }
