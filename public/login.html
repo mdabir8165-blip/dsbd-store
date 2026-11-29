@@ -115,6 +115,10 @@
             const errorMsg = urlParams.get('error');
             const end = urlParams.get('end');
             const ref = urlParams.get('ref');
+
+
+            
+            console.log("LOGIN PAGE: Received URL Params:", { errorMsg, end, ref }); // 🆕 এই লাইনটা যোগ করো
             
             if (errorMsg) {
                 showSuspensionNotice(
