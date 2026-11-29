@@ -110,7 +110,7 @@ router.post('/login', async (req, res) => {
                     status: 'suspended',
                     code: 'ACCOUNT_SUSPENDED',
                     message: `Account Suspended. Reason: ${user.suspensionReason || 'Violation of terms'}`,
-                    suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toLocaleDateString() : null,
+                    suspensionEnd: user.suspensionEnd ? user.suspensionEnd.toISOString() : null,
                     suspensionReference: user.suspensionReference || 'none'
                 });
             }
