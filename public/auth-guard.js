@@ -14,8 +14,7 @@
         if (response.status === 403) {
             const data = await response.json();
             
-            // 🆕 কনসোল লগ আগে দেখো
-            console.log("AUTH-GUARD Data:", data);
+           
 
             if (data.code === "ACCOUNT_SUSPENDED" || data.status === "suspended") {
                 const msg = encodeURIComponent(data.message || 'Account Suspended.');
@@ -25,10 +24,8 @@
                 localStorage.removeItem("dsbd_token");
                 localStorage.removeItem("dsbd_user");
                 
-                // 🆕 ৩ সেকেন্ড পর রিডাইরেক্ট করো (যাতে কনসোল দেখতে পারো)
-                setTimeout(() => {
-                    window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
-                }, 8000);
+                // 🆕 setTimeout বাদ দিয়ে সরাসরি রিডাইরেক্ট
+                window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
                 return;
             }
         }
