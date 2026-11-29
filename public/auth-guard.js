@@ -14,9 +14,9 @@
         if (response.status === 403) {
             const data = await response.json();
             if (data.code === "ACCOUNT_SUSPENDED" || data.status === "suspended") {
-                // 🆕 টোকেন মুছে ফেলার আগেই ডাটা URL-এ পাঠানো
-                const msg = encodeURIComponent(data.message || 'Suspended');
-                const end = encodeURIComponent(data.suspensionEnd || '');
+                // 🆕 সম্পূর্ণ ডাটা URL-এ পাঠানো
+                const msg = encodeURIComponent(data.message || 'Account Suspended.');
+                const end = encodeURIComponent(data.suspensionEnd || 'null');
                 const ref = encodeURIComponent(data.suspensionReference || 'none');
                 
                 localStorage.removeItem("dsbd_token");

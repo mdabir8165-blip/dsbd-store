@@ -89,17 +89,49 @@
         }
 
         // অটো লগআউটের পর পেজ লোড হলে সাসপেন্ড চেক করা
-        document.addEventListener('DOMContentLoaded', () => {
-            // URL প্যারামস থেকে চেক করা (অটো লগআউটের জন্য)
+                document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
-            const end = urlParams.get('end');
+            const endDate = urlParams.get('end');
             const ref = urlParams.get('ref');
             
+            // 🆕 যদি URL-এ errorMsg থাকে, তবে সাসপেন্ড মেসেজ দেখাও
             if (errorMsg) {
-                showSuspensionNotice(decodeURIComponent(errorMsg), decodeURIComponent(end || ''), decodeURIComponent(ref || 'none'));
+                const container = document.getElementById("suspensionNotice");
+                const messageEl = document.getElementById("suspensionMessage");
+                const endEl = document.getElementById("suspensionEnd");
+                const refEl = document.getElementById("suspensionReference");
+                const linkEl = document.getElementById("suspensionReferenceLink");
+
+                // মেসেজ সেট করা
+                messageEl.textContent = decodeURIComponent(errorMsg);
+                
+                // তারিখ সেট করা
+                if (endDate && decodeURIComponent(endDate) !== 'null') {
+                    endEl.textContent = "Suspension ends: " + decodeURIComponent(endDate);
+                } else {
+                    endEl.textContent = "";
+                }
+
+                // রেফারেন্স লিংক সেট করা
+                const reference = decodeURIComponent(ref || 'none');
+                refEl.textContent = reference;
+                linkEl.hidden = true;
+
+                if (reference === 'community_guidelines') {
+                    linkEl.href = 'community-guidelines.html';
+                    linkEl.textContent = 'Read Community Guidelines';
+                    linkEl.hidden = false;
+                } else if (reference === 'terms_conditions') {
+                    linkEl.href = 'terms.html';
+                    linkEl.textContent = 'Read Terms & Conditions';
+                    linkEl.hidden = false;
+                }
+
+                container.style.display = "block";
             }
         });
+
 
         // সাসপেন্ড নোটিশ দেখানোর ফাংশন
         function showSuspensionNotice(message, endDate, reference) {
@@ -165,15 +197,42 @@
                     msg.style.display = 'block';
                     
                     setTimeout(() => window.location.href = 'index.html', 1000);
-                } else {
+                            } else {
                     if (data.code === 'ACCOUNT_SUSPENDED') {
                         // সাসপেন্ড হলে সুন্দর বক্সে দেখাও
-                        showSuspensionNotice(data.message, data.suspensionEnd, data.suspensionReference);
+                        const container = document.getElementById("suspensionNotice");
+                        const messageEl = document.getElementById("suspensionMessage");
+                        const endEl = document.getElementById("suspensionEnd");
+                        const refEl = document.getElementById("suspensionReference");
+                        const linkEl = document.getElementById("suspensionReferenceLink");
+
+                        messageEl.textContent = data.message;
+                        if (data.suspensionEnd) {
+                            endEl.textContent = "Suspension ends: " + data.suspensionEnd;
+                        } else {
+                            endEl.textContent = "";
+                        }
+                        
+                        const reference = String(data.suspensionReference || 'none');
+                        refEl.textContent = reference;
+                        linkEl.hidden = true;
+
+                        if (reference === 'community_guidelines') {
+                            linkEl.href = 'community-guidelines.html';
+                            linkEl.textContent = 'Read Community Guidelines';
+                            linkEl.hidden = false;
+                        } else if (reference === 'terms_conditions') {
+                            linkEl.href = 'terms.html';
+                            linkEl.textContent = 'Read Terms & Conditions';
+                            linkEl.hidden = false;
+                        }
+                        container.style.display = "block";
                     } else {
                         // সাধারণ এরর
-                        msg.className = 'msg error';
-                        msg.innerText = data.message || "Invalid credentials";
-                        msg.style.display = 'block';
+                        const msgEl = document.getElementById('loginMsg');
+                        msgEl.className = 'msg error';
+                        msgEl.innerText = data.message || "Invalid credentials";
+                        msgEl.style.display = 'block';
                     }
                 }
             })
