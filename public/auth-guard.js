@@ -28,7 +28,7 @@
                 // 🆕 ৩ সেকেন্ড পর রিডাইরেক্ট করো (যাতে কনসোল দেখতে পারো)
                 setTimeout(() => {
                     window.location.replace(`login.html?error=${msg}&end=${end}&ref=${ref}`);
-                }, 3000);
+                }, 6000);
                 return;
             }
         }
