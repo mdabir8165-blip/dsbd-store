@@ -11,23 +11,20 @@
         cache: "no-store"
     })
     .then(async (response) => {
-        // 🆕 কনসোল লগ ১: রেসপন্স স্ট্যাটাস
-        console.log("AUTH-GUARD: Response Status:", response.status);
-
         if (response.status === 403) {
             const data = await response.json();
             
-            // 🆕 কনসোল লগ ২: ব্যাকএন্ড থেকে আসা সম্পূর্ণ ডাটা
-            console.log("AUTH-GUARD: Backend Data:", data);
+            // 🆕 কনসোল লগ
+            console.log("1. Backend Response Data:", data);
 
             if (data.code === "ACCOUNT_SUSPENDED" || data.status === "suspended") {
                 const msg = encodeURIComponent(data.message || 'Account Suspended.');
                 const end = encodeURIComponent(data.suspensionEnd || 'null');
                 const ref = encodeURIComponent(data.suspensionReference || 'none');
                 
-                // 🆕 কনসোল লগ ৩: URL-এ পাঠানোর আগে এনকোড করা ডাটা
-                console.log("AUTH-GUARD: Sending to URL:", { msg, end, ref });
-
+                // 🆕 কনসোল লগ
+                console.log("2. Data to be sent in URL:", { msg, end, ref });
+                
                 localStorage.removeItem("dsbd_token");
                 localStorage.removeItem("dsbd_user");
                 

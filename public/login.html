@@ -119,13 +119,14 @@
 
    
         // 🆕 পেজ লোড হওয়ার সাথে সাথে URL চেক করা (অটো লগআউটের জন্য)
-        document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const errorMsg = urlParams.get('error');
             const end = urlParams.get('end');
             const ref = urlParams.get('ref');
 
-            console.log("LOGIN PAGE URL Params:", { errorMsg, end, ref });
+            // 🆕 কনসোল লগ
+            console.log("3. Login Page Received Params:", { errorMsg, end, ref });
 
             if (errorMsg) {
                 showSuspensionNotice(
