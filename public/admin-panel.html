@@ -223,6 +223,8 @@
 
   <div id="page-sub-admins" style="display:none;">
     <h1 class="page-title">Sub-Admins</h1>
+    
+    <!-- সাব-অ্যাডমিন তৈরির ফর্ম -->
     <div class="card">
       <h3 style="margin-bottom:16px;">Create Sub-Admin</h3>
       <div class="form-group"><label>Name</label><input type="text" id="saName" /></div>
@@ -237,6 +239,10 @@
       </div>
       <button class="btn-primary" onclick="createSubAdmin()">Create Sub-Admin</button>
     </div>
+
+    <!-- সাব-অ্যাডমিন লিস্ট -->
+    <h3 style="margin: 24px 0 16px;">Existing Sub-Admins</h3>
+    <div id="subAdminsList"></div>
   </div>
 
   <div id="page-apps" style="display:none;">
@@ -345,6 +351,7 @@
     if (page === 'dashboard') loadDashboard();
     if (page === 'users') switchUserTab(currentUserTab);
     if (page === 'developers') switchDevTab(currentDevTab);
+    if (page === 'sub-admins') loadSubAdmins();
   }
 
   function loadDashboard() {
@@ -664,6 +671,41 @@
       } else {
           showCustomError(data.message || "Failed to create Sub-Admin");
       }
+    });
+  }
+
+    // 🆕 সাব-অ্যাডমিন লিস্ট লোড করা
+  function loadSubAdmins() {
+    const list = document.getElementById('subAdminsList');
+    list.innerHTML = '<p>Loading...</p>';
+    
+    fetch(`${API_URL}/api/admin/sub-admins`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const subAdmins = data.subAdmins || [];
+        if (subAdmins.length === 0) { 
+          list.innerHTML = '<div class="card"><p>No Sub-Admins found.</p></div>'; 
+          return; 
+        }
+        
+        let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody>`;
+        subAdmins.forEach(u => {
+          html += `<tr>
+            <td><b>${u.name}</b></td>
+            <td>${u.email}</td>
+            <td><span class="badge badge-approved">${u.role}</span></td>
+            <td><button class="btn-action btn-reject" onclick="removeSubAdmin('${u._id}')">Remove</button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      });
+  }
+
+  // 🆕 সাব-অ্যাডমিন রিমুভ করা
+  function removeSubAdmin(id) {
+    showCustomConfirm("Are you sure you want to remove this Sub-Admin?", () => {
+        fetch(`${API_URL}/api/admin/sub-admin/${id}`, { method: 'DELETE', headers: authHeader })
+          .then(r => { if(r.ok) loadSubAdmins(); });
     });
   }
 

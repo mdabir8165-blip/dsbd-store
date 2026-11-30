@@ -141,6 +141,26 @@ router.post('/create-subadmin', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// 🆕 সাব-অ্যাডমিন লিস্ট
+router.get('/sub-admins', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        // শুধু সাব-অ্যাডমিনদের খোঁজা হচ্ছে
+        const subAdmins = await User.find({ isSubAdmin: true }).select('-password');
+        res.json({ subAdmins });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 সাব-অ্যাডমিন ডিলিট করা
+router.delete('/sub-admin/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        // সাব-অ্যাডমিনকে ডিলিট না করে আবার সাধারণ ইউজার বানিয়ে দেওয়া
+        await User.findByIdAndUpdate(req.params.id, { role: 'user', isSubAdmin: false });
+        res.json({ success: true, message: 'Sub-Admin removed' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
 // ৩. ডেভেলপার ম্যানেজমেন্ট
 router.get('/pending-developers', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
