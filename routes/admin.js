@@ -152,12 +152,13 @@ router.get('/sub-admins', auth, async (req, res) => {
 });
 
 // 🆕 সাব-অ্যাডমিন ডিলিট করা
+// 🆕 সাব-অ্যাডমিন ডিলিট করা (সম্পূর্ণ ডিলিট)
 router.delete('/sub-admin/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        // সাব-অ্যাডমিনকে ডিলিট না করে আবার সাধারণ ইউজার বানিয়ে দেওয়া
-        await User.findByIdAndUpdate(req.params.id, { role: 'user', isSubAdmin: false });
-        res.json({ success: true, message: 'Sub-Admin removed' });
+        // সম্পূর্ণ ইউজার ডিলিট করে দেওয়া হলো
+        await User.findByIdAndDelete(req.params.id);
+        res.json({ success: true, message: 'Sub-Admin deleted successfully' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 

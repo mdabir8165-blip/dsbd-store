@@ -202,7 +202,7 @@ router.post('/reset-password', async (req, res) => {
     }
 });
 
-// অ্যাডমিন লগইন (শুধুমাত্র অ্যাডমিনদের জন্য)
+
 // অ্যাডমিন এবং সাব-অ্যাডমিন লগইন
 router.post('/admin-login', async (req, res) => {
     try {
@@ -228,8 +228,9 @@ router.post('/admin-login', async (req, res) => {
 
 // 🚨 অ্যাডমিন ভেরিফাই রাউট (এটা ছাড়া প্যানেল লোড হবে না)
 router.get('/admin/verify', auth, (req, res) => {
-    if (req.user && req.user.role === 'admin') {
-        res.json({ success: true });
+    // 🆕 admin, moderator, support সবাই ঢুকতে পারবে
+    if (req.user && ['admin', 'moderator', 'support'].includes(req.user.role)) {
+        res.json({ success: true, role: req.user.role });
     } else {
         res.status(403).json({ success: false, message: 'Access denied' });
     }
