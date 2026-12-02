@@ -341,7 +341,7 @@
       // যদি ইউজার সুপার অ্যাডমিন না হয়
       if (user.role !== 'admin') {
           // এই মেনুগুলো সাব-অ্যাডমিন/মডারেটররা দেখতে পাবে না
-          const restrictedMenus = ['User Management', 'Developers', 'Sub-Admins', 'Settings'];
+          const restrictedMenus = ['User Management', 'Developers', 'Sub-Admins', 'Settings', 'Upload New App'];
           
           document.querySelectorAll('.menu-item').forEach(item => {
               const text = item.innerText.trim();
