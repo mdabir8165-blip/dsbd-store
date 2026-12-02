@@ -203,6 +203,7 @@ router.post('/reset-password', async (req, res) => {
 });
 
 // অ্যাডমিন লগইন (শুধুমাত্র অ্যাডমিনদের জন্য)
+// অ্যাডমিন এবং সাব-অ্যাডমিন লগইন
 router.post('/admin-login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -213,13 +214,13 @@ router.post('/admin-login', async (req, res) => {
         const isMatch = await user.comparePassword(password);
         if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
         
-        // অ্যাডমিন না হলে ঢুকতে দেবে না
-        if (user.role !== 'admin') {
-            return res.status(403).json({ message: 'Access Denied: Not an Admin' });
+        // 🆕 শুধু admin, moderator, support রোল হলেই ঢুকতে দেবে
+        if (!['admin', 'moderator', 'support'].includes(user.role)) {
+            return res.status(403).json({ message: 'Access Denied: Not a staff member' });
         }
         
         const token = generateToken(user._id);
-        res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
+        res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role, isSubAdmin: user.isSubAdmin } });
     } catch (err) {
         res.status(500).json({ message: 'Admin login failed' });
     }

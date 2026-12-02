@@ -334,6 +334,33 @@
 
 <script>
 
+    // 🆕 সাব-অ্যাডমিন এবং মডারেটরদের জন্য মেনু কাস্টমাইজ করা
+  window.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(sessionStorage.getItem('dsbd_user') || '{}');
+      
+      // যদি ইউজার সুপার অ্যাডমিন না হয়
+      if (user.role !== 'admin') {
+          // এই মেনুগুলো সাব-অ্যাডমিন/মডারেটররা দেখতে পাবে না
+          const restrictedMenus = ['User Management', 'Developers', 'Sub-Admins', 'Settings'];
+          
+          document.querySelectorAll('.menu-item').forEach(item => {
+              const text = item.innerText.trim();
+              if (restrictedMenus.some(menu => text.includes(menu))) {
+                  item.style.display = 'none'; // মেনু লুকিয়ে ফেলা
+              }
+          });
+
+          // 🆕 যদি কেউ লিংক দিয়ে সরাসরি সেটিংস বা অন্য পেজে ঢুকতে চায়, তাকে ব্লক করা
+          const urlParams = new URLSearchParams(window.location.search);
+          // (এখানে আমরা সরাসরি পেজ লোড হওয়া ব্লক করছি, কারণ showPage ছাড়া আর কিছু কাজ করবে না)
+          
+          // সব ডিভ লুকিয়ে শুধু ড্যাশবোর্ড দেখানো
+          document.querySelectorAll('.main-content > div').forEach(p => {
+              if(p.id !== 'page-dashboard') p.style.display = 'none';
+          });
+      }
+  });
+
   const authHeader = { 'Authorization': `Bearer ${token}` };
   let currentUserTab = 'active';
   let currentDevTab = 'pending';

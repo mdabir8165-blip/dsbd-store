@@ -97,10 +97,11 @@
                 btn.innerText = "Login";
                 btn.disabled = false;
 
-                if (data.token && data.user && data.user.role === 'admin') {
-                    // টোকেন sessionStorage-এ সেভ (ট্যাব বন্ধ হলে মুছে যাবে)
+                             // 🆕 admin, moderator, support সবাই ঢুকতে পারবে
+                if (data.token && data.user && ['admin', 'moderator', 'support'].includes(data.user.role)) {
                     sessionStorage.setItem('dsbd_token', data.token);
                     sessionStorage.setItem('dsbd_user', JSON.stringify(data.user));
+                    // ... বাকি কোড আগের মতোই ...
                     
                     msg.style.color = '#10b981';
                     msg.innerText = "Success! Redirecting...";
