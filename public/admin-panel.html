@@ -236,6 +236,10 @@
       <div class="tab" id="tab-suspended-devs" onclick="switchDevTab('suspended')">Suspended</div>
       <div class="tab" id="tab-deleted-devs" onclick="switchDevTab('deletion')">Pending Deletion</div>
     </div>
+        <!-- 🆕 ডেভেলপার সার্চ বার -->
+    <div style="margin-bottom: 16px; display: flex; gap: 10px;">
+        <input type="text" id="devSearchInput" placeholder="Search developer by name or email..." oninput="filterDevs()" style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" />
+    </div>
     <div id="devsListContainer"></div>
   </div>
 
@@ -509,6 +513,7 @@
         const u = data.user;
 
         const modal = document.createElement('div');
+        modal.className = 'custom-detail-modal'; // 🆕 ক্লাস যোগ করো
         modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
         
         modal.innerHTML = `
@@ -533,7 +538,9 @@
                 ${u.suspensionEnd ? `<p style="margin-bottom: 8px; font-size: 14px; color: #ef4444;"><b>Ends On:</b> ${new Date(u.suspensionEnd).toLocaleString()}</p>` : ''}
                 ${u.suspensionReference ? `<p style="margin-bottom: 8px; font-size: 14px; color: #ef4444;"><b>Reference:</b> ${u.suspensionReference}</p>` : ''}
                 ` : ''}
-                <button class="btn-primary" onclick="this.closest('div').parentElement.parentElement.remove()" style="margin-top: 24px; width: 100%;">Close</button>
+             <button onclick="this.closest('.custom-detail-modal').remove()" ...>&times;</button>
+...
+<button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" ...>Close</button>
             </div>
         `;
         document.body.appendChild(modal);
@@ -742,6 +749,18 @@
         `;
         document.body.appendChild(modal);
       });
+  }
+
+    let allDevsData = []; // 🆕 ডেভেলপার ডাটা জমা রাখার জন্য
+
+  // 🆕 ডেভেলপার সার্চ ফিল্টার
+  function filterDevs() {
+    const query = document.getElementById('devSearchInput').value.toLowerCase();
+    const filtered = allDevsData.filter(u => 
+        (u.name && u.name.toLowerCase().includes(query)) || 
+        (u.email && u.email.toLowerCase().includes(query))
+    );
+    renderDevsTable(filtered, currentDevTab);
   }
 
   // --- Sub Admins ---
