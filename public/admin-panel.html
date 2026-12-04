@@ -538,9 +538,9 @@
                 ${u.suspensionEnd ? `<p style="margin-bottom: 8px; font-size: 14px; color: #ef4444;"><b>Ends On:</b> ${new Date(u.suspensionEnd).toLocaleString()}</p>` : ''}
                 ${u.suspensionReference ? `<p style="margin-bottom: 8px; font-size: 14px; color: #ef4444;"><b>Reference:</b> ${u.suspensionReference}</p>` : ''}
                 ` : ''}
-             <button onclick="this.closest('.custom-detail-modal').remove()" ...>&times;</button>
+             
 ...
-<button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" ...>Close</button>
+<button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;>Close</button>
             </div>
         `;
         document.body.appendChild(modal);
@@ -717,7 +717,8 @@
         const u = data.user;
         const apps = data.apps || [];
 
-        const modal = document.createElement('div');
+       const modal = document.createElement('div');
+        modal.className = 'custom-detail-modal'; // 🆕 ক্লাস যোগ করো
         modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
         
         let appsHtml = '<p style="font-size: 14px; color: #64748b;">No apps uploaded yet.</p>';
@@ -744,7 +745,7 @@
                 <h4 style="margin-bottom: 8px; font-size: 16px;">Uploaded Apps (${apps.length})</h4>
                 ${appsHtml}
                 
-                <button class="btn-primary" onclick="this.closest('div').parentElement.parentElement.remove()" style="margin-top: 24px; width: 100%;">Close</button>
+                <button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;>Close</button>
             </div>
         `;
         document.body.appendChild(modal);
