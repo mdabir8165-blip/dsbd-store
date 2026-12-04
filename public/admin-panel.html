@@ -187,15 +187,27 @@
 <div class="main-content">
   <div id="page-dashboard">
     <h1 class="page-title">Dashboard Overview</h1>
+    
+    <h3 style="margin-bottom: 16px; color: #64748b;">User Statistics</h3>
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value" id="statUsers">0</div></div>
-      <div class="stat-card"><div class="stat-title">Developers</div><div class="stat-value" id="statDevs">0</div></div>
-      <div class="stat-card"><div class="stat-title">Pending Apps</div><div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div></div>
-      <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:#10b981;" id="statRevenue">0</div></div>
+      <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value" id="statTotalUsers">0</div></div>
+      <div class="stat-card"><div class="stat-title">Active Users</div><div class="stat-value" style="color:#10b981;" id="statActiveUsers">0</div></div>
+      <div class="stat-card"><div class="stat-title">Suspended Users</div><div class="stat-value" style="color:#f59e0b;" id="statSuspendedUsers">0</div></div>
+      <div class="stat-card"><div class="stat-title">Banned Users</div><div class="stat-value" style="color:#ef4444;" id="statBannedUsers">0</div></div>
     </div>
-    <div class="stats-grid" style="margin-top: 20px;">
-      <div class="stat-card"><div class="stat-title">Developer Apps</div><div class="stat-value" id="statDevApps">0</div></div>
-      <div class="stat-card"><div class="stat-title">My Uploaded Apps (Admin)</div><div class="stat-value" id="statAdminApps">0</div></div>
+
+    <h3 style="margin: 24px 0 16px; color: #64748b;">Developer & App Statistics</h3>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-title">Total Developers</div><div class="stat-value" id="statTotalDevs">0</div></div>
+      <div class="stat-card"><div class="stat-title">Pending Devs</div><div class="stat-value" style="color:#f59e0b;" id="statPendingDevs">0</div></div>
+      <div class="stat-card"><div class="stat-title">Approved Devs</div><div class="stat-value" style="color:#10b981;" id="statApprovedDevs">0</div></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-title">Total Apps</div><div class="stat-value" id="statTotalApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">Pending Apps</div><div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">Published Apps</div><div class="stat-value" style="color:#10b981;" id="statPublishedApps">0</div></div>
+      <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:#2563eb;" id="statRevenue">0</div></div>
     </div>
   </div>
 
@@ -385,12 +397,19 @@
     fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
       .then(r => r.json())
       .then(data => {
-        document.getElementById('statUsers').innerText = data.totalUsers || 0;
-        document.getElementById('statDevs').innerText = data.totalDevs || 0;
+        document.getElementById('statTotalUsers').innerText = data.totalUsers || 0;
+        document.getElementById('statActiveUsers').innerText = data.activeUsers || 0;
+        document.getElementById('statSuspendedUsers').innerText = data.suspendedUsers || 0;
+        document.getElementById('statBannedUsers').innerText = data.bannedUsers || 0;
+
+        document.getElementById('statTotalDevs').innerText = data.totalDevs || 0;
+        document.getElementById('statPendingDevs').innerText = data.pendingDevs || 0;
+        document.getElementById('statApprovedDevs').innerText = data.approvedDevs || 0;
+
+        document.getElementById('statTotalApps').innerText = data.totalApps || 0;
         document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
+        document.getElementById('statPublishedApps').innerText = data.publishedApps || 0;
         document.getElementById('statRevenue').innerText = data.totalRevenue || 0;
-        document.getElementById('statDevApps').innerText = data.totalDevApps || 0;
-        document.getElementById('statAdminApps').innerText = data.totalAdminApps || 0;
       });
   }
 

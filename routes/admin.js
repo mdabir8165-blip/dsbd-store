@@ -11,37 +11,38 @@ const bcrypt = require('bcryptjs');
 // ১. ড্যাশবোর্ড
 router.get('/stats', auth, async (req, res) => {
     try {
-const totalUsers = await User.countDocuments({ 
-    role: 'user', 
-    accountStatus: { $nin: ['pending_deletion', 'suspended', 'banned'] } 
-});
-        const totalDevs = await User.countDocuments({ 
-    role: 'developer', 
-    accountStatus: 'active' // 🆕 শুধু অ্যাক্টিভ ডেভেলপার কাউন্ট হবে
-});
-        
-        const totalDevApps = await App.countDocuments({ uploadedBy: { $ne: req.user._id } });
-        const totalAdminApps = await App.countDocuments({ uploadedBy: req.user._id });
-        const pendingApps = await App.countDocuments({ status: 'pending' });
+        // ইউজার স্ট্যাটস
+        const totalUsers = await User.countDocuments({ role: 'user' });
+        const activeUsers = await User.countDocuments({ role: 'user', accountStatus: 'active' });
+        const suspendedUsers = await User.countDocuments({ role: 'user', accountStatus: 'suspended' });
+        const bannedUsers = await User.countDocuments({ role: 'user', accountStatus: 'banned' });
 
-        const totalRevenue = await Transaction.aggregate([
-            { $match: { status: 'completed' } }, 
-            { $group: { _id: null, total: { $sum: '$platformCommission' } } }
-        ]);
+        // ডেভেলপার স্ট্যাটস
+        const totalDevs = await User.countDocuments({ role: 'developer' });
+        const pendingDevs = await User.countDocuments({ developerStatus: 'pending' });
+        const approvedDevs = await User.countDocuments({ developerStatus: 'approved' });
+
+        // অ্যাপ স্ট্যাটস
+        const totalApps = await App.countDocuments();
+        const pendingApps = await App.countDocuments({ status: 'pending' });
+        const publishedApps = await App.countDocuments({ status: 'approved' });
+
+        // 🆕 রেভিনিউ (আপাতত 0, কারণ ট্রানজেকশন সিস্টেম পুরোপুরি চালু হয়নি)
+        const totalRevenue = 0; 
 
         res.json({ 
-            totalUsers, 
-            totalDevs, 
-            totalDevApps, 
-            totalAdminApps, 
-            pendingApps, 
-            totalRevenue: totalRevenue[0] ? totalRevenue[0].total : 0 
+            totalUsers, activeUsers, suspendedUsers, bannedUsers,
+            totalDevs, pendingDevs, approvedDevs,
+            totalApps, pendingApps, publishedApps,
+            totalRevenue
         });
     } catch (err) { 
         console.error("Stats Error:", err);
         res.status(500).json({ message: 'Server error' }); 
     }
 });
+
+
 
 
 
@@ -151,7 +152,7 @@ router.get('/sub-admins', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// 🆕 সাব-অ্যাডমিন ডিলিট করা
+
 // 🆕 সাব-অ্যাডমিন ডিলিট করা (সম্পূর্ণ ডিলিট)
 router.delete('/sub-admin/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
