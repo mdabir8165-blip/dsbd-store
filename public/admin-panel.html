@@ -185,7 +185,7 @@
 </div>
 
 <div class="main-content">
-  <div id="page-dashboard">
+   <div id="page-dashboard">
     <h1 class="page-title">Dashboard Overview</h1>
     
     <h3 style="margin-bottom: 16px; color: #64748b;">User Statistics</h3>
@@ -196,20 +196,28 @@
       <div class="stat-card"><div class="stat-title">Banned Users</div><div class="stat-value" style="color:#ef4444;" id="statBannedUsers">0</div></div>
     </div>
 
-    <h3 style="margin: 24px 0 16px; color: #64748b;">Developer & App Statistics</h3>
+    <h3 style="margin: 24px 0 16px; color: #64748b;">Developer Statistics</h3>
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-title">Total Developers</div><div class="stat-value" id="statTotalDevs">0</div></div>
       <div class="stat-card"><div class="stat-title">Pending Devs</div><div class="stat-value" style="color:#f59e0b;" id="statPendingDevs">0</div></div>
       <div class="stat-card"><div class="stat-title">Approved Devs</div><div class="stat-value" style="color:#10b981;" id="statApprovedDevs">0</div></div>
     </div>
 
+    <h3 style="margin: 24px 0 16px; color: #64748b;">App Statistics</h3>
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-title">Total Apps</div><div class="stat-value" id="statTotalApps">0</div></div>
       <div class="stat-card"><div class="stat-title">Pending Apps</div><div class="stat-value" style="color:#f59e0b;" id="statPendingApps">0</div></div>
       <div class="stat-card"><div class="stat-title">Published Apps</div><div class="stat-value" style="color:#10b981;" id="statPublishedApps">0</div></div>
-      <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:#2563eb;" id="statRevenue">0</div></div>
+    </div>
+
+    <h3 style="margin: 24px 0 16px; color: #64748b;">Ad Network Statistics</h3>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-title">Active Campaigns</div><div class="stat-value" id="statTotalAdCampaigns">0</div></div>
+      <div class="stat-card"><div class="stat-title">Total Impressions</div><div class="stat-value" id="statTotalImpressions">0</div></div>
+      <div class="stat-card"><div class="stat-title">Total Clicks</div><div class="stat-value" id="statTotalClicks">0</div></div>
     </div>
   </div>
+
 
 <div id="page-users" style="display:none;">
     <h1 class="page-title">User Management</h1>
@@ -397,22 +405,30 @@
     fetch(`${API_URL}/api/admin/stats`, { headers: authHeader })
       .then(r => r.json())
       .then(data => {
+        // User Stats
         document.getElementById('statTotalUsers').innerText = data.totalUsers || 0;
         document.getElementById('statActiveUsers').innerText = data.activeUsers || 0;
         document.getElementById('statSuspendedUsers').innerText = data.suspendedUsers || 0;
         document.getElementById('statBannedUsers').innerText = data.bannedUsers || 0;
 
+        // Dev Stats
         document.getElementById('statTotalDevs').innerText = data.totalDevs || 0;
         document.getElementById('statPendingDevs').innerText = data.pendingDevs || 0;
         document.getElementById('statApprovedDevs').innerText = data.approvedDevs || 0;
 
+        // App Stats
         document.getElementById('statTotalApps').innerText = data.totalApps || 0;
         document.getElementById('statPendingApps').innerText = data.pendingApps || 0;
         document.getElementById('statPublishedApps').innerText = data.publishedApps || 0;
-        document.getElementById('statRevenue').innerText = data.totalRevenue || 0;
+
+        // Ad Stats
+        document.getElementById('statTotalAdCampaigns').innerText = data.totalAdCampaigns || 0;
+        document.getElementById('statTotalImpressions').innerText = data.totalImpressions || 0;
+        document.getElementById('statTotalClicks').innerText = data.totalClicks || 0;
       });
   }
 
+  
   // --- User Management ---
   function switchUserTab(tab) {
     currentUserTab = tab;

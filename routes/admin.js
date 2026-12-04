@@ -11,37 +11,44 @@ const bcrypt = require('bcryptjs');
 // ১. ড্যাশবোর্ড
 router.get('/stats', auth, async (req, res) => {
     try {
-        // ইউজার স্ট্যাটস
+        // 🆕 পুরনো ইউজারদেরও ধরার জন্য $or ব্যবহার করা হলো
         const totalUsers = await User.countDocuments({ role: 'user' });
-        const activeUsers = await User.countDocuments({ role: 'user', accountStatus: 'active' });
+        const activeUsers = await User.countDocuments({ 
+            role: 'user', 
+            $or: [
+                { accountStatus: 'active' }, 
+                { accountStatus: { $exists: false } }, 
+                { accountStatus: null }
+            ] 
+        });
         const suspendedUsers = await User.countDocuments({ role: 'user', accountStatus: 'suspended' });
         const bannedUsers = await User.countDocuments({ role: 'user', accountStatus: 'banned' });
 
-        // ডেভেলপার স্ট্যাটস
         const totalDevs = await User.countDocuments({ role: 'developer' });
         const pendingDevs = await User.countDocuments({ developerStatus: 'pending' });
-        const approvedDevs = await User.countDocuments({ developerStatus: 'approved' });
+        const approvedDevs = await User.countDocuments({ role: 'developer', developerStatus: 'approved' });
 
-        // অ্যাপ স্ট্যাটস
         const totalApps = await App.countDocuments();
         const pendingApps = await App.countDocuments({ status: 'pending' });
         const publishedApps = await App.countDocuments({ status: 'approved' });
 
-        // 🆕 রেভিনিউ (আপাতত 0, কারণ ট্রানজেকশন সিস্টেম পুরোপুরি চালু হয়নি)
-        const totalRevenue = 0; 
+        // 🆕 অ্যাড ক্যাম্পেইন স্ট্যাটস (আপাতত 0, কারণ অ্যাড স্টোর কাজ বাকি)
+        const totalAdCampaigns = 0;
+        const totalImpressions = 0;
+        const totalClicks = 0;
 
         res.json({ 
             totalUsers, activeUsers, suspendedUsers, bannedUsers,
             totalDevs, pendingDevs, approvedDevs,
             totalApps, pendingApps, publishedApps,
-            totalRevenue
+            totalAdCampaigns, totalImpressions, totalClicks
         });
     } catch (err) { 
         console.error("Stats Error:", err);
         res.status(500).json({ message: 'Server error' }); 
     }
 });
-
+   
 
 
 
