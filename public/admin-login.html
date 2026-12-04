@@ -97,7 +97,7 @@
                 btn.innerText = "Login";
                 btn.disabled = false;
 
-                             // 🆕 admin, moderator, support সবাই ঢুকতে পারবে
+                // 🆕 admin, moderator, support সবাই ঢুকতে পারবে
                 if (data.token && data.user && ['admin', 'moderator', 'support'].includes(data.user.role)) {
                     sessionStorage.setItem('dsbd_token', data.token);
                     sessionStorage.setItem('dsbd_user', JSON.stringify(data.user));

@@ -539,8 +539,7 @@
                 ${u.suspensionReference ? `<p style="margin-bottom: 8px; font-size: 14px; color: #ef4444;"><b>Reference:</b> ${u.suspensionReference}</p>` : ''}
                 ` : ''}
              
-...
-<button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;>Close</button>
+<button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;">Close</button>
             </div>
         `;
         document.body.appendChild(modal);
@@ -745,7 +744,7 @@
                 <h4 style="margin-bottom: 8px; font-size: 16px;">Uploaded Apps (${apps.length})</h4>
                 ${appsHtml}
                 
-                <button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;>Close</button>
+              <button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;">Close</button>
             </div>
         `;
         document.body.appendChild(modal);
