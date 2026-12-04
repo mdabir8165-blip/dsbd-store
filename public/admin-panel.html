@@ -632,6 +632,7 @@
                 <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>`;
           } else if (type === 'approved') {
               actionButtons = `
+                <button class="btn-action btn-view" onclick="viewDevDetails('${u._id}')">View</button>
                 <button class="btn-action btn-hide" onclick="openDevSuspendModal('${u._id}')">Suspend</button>
                 <button class="btn-action btn-ban" onclick="banDeveloper('${u._id}')">Ban</button>`;
           } else if (type === 'suspended') {
@@ -699,6 +700,48 @@
         fetch(`${API_URL}/api/admin/developer/unsuspend/${id}`, { method: 'PUT', headers: authHeader })
           .then(r => { if(r.ok) loadDevs('suspended'); });
     });
+  }
+
+    // 🆕 ডেভেলপারের ডিটেইলস ও অ্যাপ লিস্ট দেখার মডাল
+  function viewDevDetails(id) {
+    fetch(`${API_URL}/api/admin/developer/${id}`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        if(!data.user) return showCustomError("Developer not found");
+        const u = data.user;
+        const apps = data.apps || [];
+
+        const modal = document.createElement('div');
+        modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
+        
+        let appsHtml = '<p style="font-size: 14px; color: #64748b;">No apps uploaded yet.</p>';
+        if (apps.length > 0) {
+            appsHtml = `<ul style="padding-left: 20px; font-size: 14px; color: #334155;">`;
+            apps.forEach(app => {
+                appsHtml += `<li style="margin-bottom: 6px;"><b>${app.name}</b> (${app.status}) - v${app.version}</li>`;
+            });
+            appsHtml += `</ul>`;
+        }
+
+        modal.innerHTML = `
+            <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 450px; text-align: left; max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin: 0; font-size: 20px;">Developer Details</h3>
+                    <button onclick="this.closest('div').parentElement.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:24px;">&times;</button>
+                </div>
+                <p style="margin-bottom: 8px;"><b>Name:</b> ${u.name}</p>
+                <p style="margin-bottom: 8px;"><b>Email:</b> ${u.email}</p>
+                <p style="margin-bottom: 8px;"><b>Company:</b> ${u.developerProfile?.companyName || 'Personal'}</p>
+                <p style="margin-bottom: 8px;"><b>Status:</b> <span class="badge badge-${u.accountStatus === 'active' ? 'approved' : 'pending'}">${u.accountStatus || 'active'}</span></p>
+                
+                <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
+                <h4 style="margin-bottom: 8px; font-size: 16px;">Uploaded Apps (${apps.length})</h4>
+                ${appsHtml}
+                
+                <button class="btn-primary" onclick="this.closest('div').parentElement.parentElement.remove()" style="margin-top: 24px; width: 100%;">Close</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+      });
   }
 
   // --- Sub Admins ---

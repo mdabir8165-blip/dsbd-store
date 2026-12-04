@@ -50,9 +50,6 @@ router.get('/stats', auth, async (req, res) => {
 });
    
 
-
-
-
 // ২. ইউজার ম্যানেজমেন্ট
 router.get('/users', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
@@ -130,6 +127,19 @@ router.put('/user/ban/:id', auth, async (req, res) => {
         await User.findByIdAndUpdate(req.params.id, { accountStatus: 'banned' });
         res.json({ success: true, message: 'User banned permanently' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 ইউজারের সম্পূর্ণ ডিটেইলস (অ্যাডমিন দেখতে পারবে)
+router.get('/user/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
+    try {
+        const user = await User.findById(req.params.id).select('-password');
+        if (!user) return res.status(404).json({ message: 'User not found' });
+        res.json({ user });
+    } catch (err) { 
+        console.error(err);
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
 
@@ -271,6 +281,23 @@ router.get('/suspended-developers', auth, async (req, res) => {
         const users = await User.find({ role: 'developer', accountStatus: 'suspended' }).select('-password');
         res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// 🆕 ডেভেলপারের সম্পূর্ণ ডিটেইলস এবং তার অ্যাপের লিস্ট
+router.get('/developer/:id', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        const user = await User.findById(req.params.id).select('-password');
+        if (!user) return res.status(404).json({ message: 'Developer not found' });
+
+        // ডেভেলপারের আপলোড করা অ্যাপগুলো খোঁজা
+        const apps = await App.find({ uploadedBy: user._id }).select('name status version createdAt');
+        
+        res.json({ user, apps });
+    } catch (err) { 
+        console.error(err);
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
 // ৪. রিপোর্ট মডারেশন
