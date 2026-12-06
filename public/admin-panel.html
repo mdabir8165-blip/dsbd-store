@@ -390,7 +390,7 @@
   window.addEventListener('DOMContentLoaded', () => {
       const user = JSON.parse(sessionStorage.getItem('dsbd_user') || '{}');
       if (user.role !== 'admin') {
-          const restrictedMenus = ['User Management', 'Developers', 'Sub-Admins', 'Settings'];
+          const restrictedMenus = ['User Management', 'Developers', 'Sub-Admins', 'Settings', 'Activity Logs'];
           document.querySelectorAll('.menu-item').forEach(item => {
               const text = item.innerText.trim();
               if (restrictedMenus.some(menu => text.includes(menu))) {
