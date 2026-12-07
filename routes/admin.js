@@ -8,6 +8,18 @@ const Transaction = require('../models/Transaction');
 const auth = require('../middleware/auth');
 const bcrypt = require('bcryptjs');
 const AuditLog = require('../models/AuditLog');
+const nodemailer = require('nodemailer');
+
+// 🆕 ইমেইল পাঠানোর সেটআপ
+const transporter = nodemailer.createTransport({
+    host: process.env.EMAIL_HOST,
+    port: parseInt(process.env.EMAIL_PORT, 10),
+    secure: false,
+    auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
+    }
+});
 
 // 🆕 লগ সেভ করার হেল্পার ফাংশন
 async function logAdminAction(req, action, targetId, details) {
@@ -22,6 +34,26 @@ async function logAdminAction(req, action, targetId, details) {
     } catch (err) {
         console.error("Audit Log Error:", err);
     }
+}
+
+// 🆕 সাব-অ্যাডমিনকে মেইল পাঠানোর ফাংশন
+async function sendSubAdminEmail(email, name, action, reason) {
+    try {
+        await transporter.sendMail({
+            from: process.env.EMAIL_FROM,
+            to: email,
+            subject: `DSBD Store - Sub-Admin Account Update`,
+            html: `
+                <div style="font-family: sans-serif; padding: 20px;">
+                    <h2 style="color: #2563eb;">Hello ${name},</h2>
+                    <p>Your Sub-Admin account has been updated by the Super Admin.</p>
+                    <p><b>Action Taken:</b> ${action}</p>
+                    <p><b>Reason:</b> ${reason || 'Administrative decision'}</p>
+                    <p style="color: #64748b; font-size: 12px; margin-top: 20px;">If you believe this is a mistake, please contact support.</p>
+                </div>
+            `
+        });
+    } catch (err) { console.error("Email error:", err); }
 }
 
 // ১. ড্যাশবোর্ড
@@ -47,7 +79,6 @@ router.get('/stats', auth, async (req, res) => {
         const pendingApps = await App.countDocuments({ status: 'pending' });
         const publishedApps = await App.countDocuments({ status: 'approved' });
 
-        // আপাতত 0, কারণ অ্যাড স্টোর কাজ বাকি
         const totalAdCampaigns = 0;
         const totalImpressions = 0;
         const totalClicks = 0;
@@ -113,7 +144,6 @@ router.put('/user/suspend/:id', auth, async (req, res) => {
             suspensionReference: suspensionReference || 'none' 
         });
 
-        // লগ সেভ করা
         await logAdminAction(req, 'SUSPEND_USER', req.params.id, `Reason: ${reason}, Days: ${days}`);
         
         res.json({ success: true, message: 'User suspended successfully' });
@@ -139,10 +169,7 @@ router.put('/user/ban/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
         await User.findByIdAndUpdate(req.params.id, { accountStatus: 'banned' });
-        
-        // লগ সেভ করা
         await logAdminAction(req, 'BAN_USER', req.params.id, 'Permanent Ban');
-        
         res.json({ success: true, message: 'User banned permanently' });
     } catch (err) { 
         console.error(err);
@@ -166,11 +193,15 @@ router.get('/user/:id', auth, async (req, res) => {
 router.post('/create-subadmin', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Super Admin can create Sub-Admins' });
     try {
-        const { name, email, password, role } = req.body; 
+        const { name, email, password, role, pin } = req.body; 
         const existing = await User.findOne({ email });
         if (existing) return res.status(400).json({ message: 'Email already exists' });
         
         const user = new User({ name, email, password, role, isSubAdmin: true });
+        if (pin) {
+            user.securityPin = pin;
+            user.isPinSet = true;
+        }
         await user.save();
         
         await logAdminAction(req, 'CREATE_SUBADMIN', user._id, `Role: ${role}`);
@@ -189,13 +220,20 @@ router.get('/sub-admins', auth, async (req, res) => {
 router.put('/sub-admin/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
-        const { name, role, isDisabled } = req.body;
+        const { name, role, isDisabled, reason } = req.body;
         const updateData = {};
         if (name) updateData.name = name;
         if (role) updateData.role = role;
         if (isDisabled !== undefined) updateData.accountStatus = isDisabled ? 'suspended' : 'active';
         
+        const targetUser = await User.findById(req.params.id);
         await User.findByIdAndUpdate(req.params.id, updateData);
+        
+        if (reason) {
+            let action = isDisabled !== undefined ? (isDisabled ? 'Account Disabled' : 'Account Enabled') : 'Profile Updated';
+            await sendSubAdminEmail(targetUser.email, targetUser.name, action, reason);
+        }
+        
         res.json({ success: true, message: 'Sub-Admin updated' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
@@ -203,12 +241,14 @@ router.put('/sub-admin/:id', auth, async (req, res) => {
 router.delete('/sub-admin/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
+        const targetUser = await User.findById(req.params.id);
         await User.findByIdAndDelete(req.params.id);
+        await sendSubAdminEmail(targetUser.email, targetUser.name, 'Account Deleted', 'Administrative decision');
         res.json({ success: true, message: 'Sub-Admin removed' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ৪. ডেভেলপার ম্যানেজমেন্ট
+// ৪. ডেভেলপার ম্যানেজমেন্ট (বাকি অংশ আগের মতোই থাকবে)
 router.get('/pending-developers', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
@@ -220,11 +260,7 @@ router.get('/pending-developers', auth, async (req, res) => {
 router.get('/approved-developers', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
-        const users = await User.find({ 
-            role: 'developer', 
-            isSubAdmin: false,
-            accountStatus: 'active' 
-        }).select('-password');
+        const users = await User.find({ role: 'developer', isSubAdmin: false, accountStatus: 'active' }).select('-password');
         res.json({ users });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
@@ -236,7 +272,6 @@ router.put('/approve-developer/:id', auth, async (req, res) => {
         user.developerStatus = 'approved';
         user.role = 'developer';
         await user.save();
-        
         await logAdminAction(req, 'APPROVE_DEVELOPER', user._id, 'Developer Approved');
         res.json({ success: true });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
@@ -249,7 +284,6 @@ router.put('/reject-developer/:id', auth, async (req, res) => {
         user.developerStatus = 'rejected';
         user.role = 'user';
         await user.save();
-        
         await logAdminAction(req, 'REJECT_DEVELOPER', user._id, 'Developer Rejected');
         res.json({ success: true });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
@@ -325,7 +359,7 @@ router.get('/developer/:id', auth, async (req, res) => {
     }
 });
 
-// ৫. রিপোর্ট মডারেশন
+// ৫. রিপোর্ট, অ্যাড, লগস, সেটিংস (আগের মতোই)
 router.get('/reports', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
@@ -350,14 +384,12 @@ router.put('/app/hide/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ৬. এড স্টোর ম্যানেজমেন্ট
 router.post('/ads/create', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
         const { title, description, imageUrl, targetUrl, budget } = req.body;
         const ad = new Ad({ title, description, imageUrl, targetUrl, budget, status: 'active' });
         await ad.save();
-        
         await logAdminAction(req, 'CREATE_AD', ad._id, `Title: ${title}`);
         res.json({ success: true, ad });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
@@ -371,7 +403,6 @@ router.get('/ads', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ৭. অ্যাক্টিভিটি লগস
 router.get('/audit-logs', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
@@ -380,7 +411,6 @@ router.get('/audit-logs', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// ৮. পিন এবং পাসওয়ার্ড চেঞ্জ
 router.post('/change-password', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
