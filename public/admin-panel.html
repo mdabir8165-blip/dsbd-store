@@ -1034,29 +1034,122 @@
     });
   }
 
-  // --- App Management ---
+    // --- App Management ---
+  let allAppsData = [];
+
   function loadApps() {
     const list = document.getElementById('appsList');
     list.innerHTML = '<p>Loading...</p>';
     fetch(`${API_URL}/api/apps`)
       .then(r => r.json()).then(data => {
-        const apps = data.apps || [];
+        allAppsData = data.apps || [];
+        
+        if (allAppsData.length === 0) {
+            list.innerHTML = '<p>No apps found in database.</p>';
+            return;
+        }
+
         let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        apps.forEach(app => {
-          let badgeClass = app.status === 'approved' ? 'badge-approved' : 'badge-pending';
-          html += `<tr><td><b>${app.name}</b></td><td><span class="badge ${badgeClass}">${app.status}</span></td><td><button class="btn-action btn-reject" onclick="deleteApp('${app._id}')">Delete</button></td></tr>`;
+        allAppsData.forEach(app => {
+          let badgeClass = 'badge-pending';
+          if (app.status === 'approved') badgeClass = 'badge-approved';
+          if (app.status === 'rejected') badgeClass = 'badge-rejected';
+          if (app.status === 'hidden') badgeClass = 'badge-pending'; // hidden এর জন্য হলুদ ব্যাজ
+
+          let actionButtons = '';
+          
+          if (app.status === 'pending') {
+              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+              actionButtons += `<button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>`;
+          } else if (app.status === 'approved') {
+              actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
+          } else if (app.status === 'hidden') {
+              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
+          } else if (app.status === 'rejected') {
+              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+          }
+
+          actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+
+          html += `<tr>
+            <td><b>${app.name}</b><br><small style="color:#64748b;">${app.packageName || 'No Package'}</small></td>
+            <td><span class="badge ${badgeClass}">${app.status}</span></td>
+            <td>${actionButtons}</td>
+          </tr>`;
         });
         html += `</tbody></table>`;
         list.innerHTML = html;
       });
   }
 
+  function appAction(id, type) {
+      if (type === 'reject') {
+          // রিজেক্ট করার জন্য কারণ চাওয়ার কাস্টম মডাল
+          const modal = document.createElement('div');
+          modal.className = 'custom-detail-modal';
+          modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
+          modal.innerHTML = `
+              <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px;">
+                  <h3 style="margin-bottom: 16px; color: #ef4444;">Reject App</h3>
+                  <div class="form-group">
+                      <label>Reason for Rejection</label>
+                      <input type="text" id="rejectAppReason" placeholder="e.g., Violates policy" />
+                  </div>
+                  <div style="display: flex; gap: 10px; margin-top: 16px;">
+                      <button class="btn-primary" style="background:#94a3b8;" onclick="this.closest('.custom-detail-modal').remove()">Cancel</button>
+                      <button class="btn-primary" style="background:#ef4444;" onclick="confirmAppAction('${id}', 'reject')">Confirm Reject</button>
+                  </div>
+              </div>
+          `;
+          document.body.appendChild(modal);
+      } else {
+          // Approve বা Hide এর জন্য কনফার্মেশন
+          const actionName = type === 'approve' ? 'Approve' : 'Hide';
+          showCustomConfirm(`Are you sure you want to ${actionName} this app?`, () => {
+              confirmAppAction(id, type);
+          });
+      }
+  }
+
+  function confirmAppAction(id, type) {
+      let url = `${API_URL}/api/admin/app/${type}/${id}`;
+      let method = 'PUT';
+      let bodyData = null;
+
+      if (type === 'reject') {
+          const reason = document.getElementById('rejectAppReason').value;
+          if (!reason) return showCustomError("Please enter a rejection reason.");
+          bodyData = JSON.stringify({ reason });
+      }
+
+      const headers = { ...authHeader };
+      if (bodyData) headers['Content-Type'] = 'application/json';
+
+      fetch(url, { method, headers, body: bodyData })
+        .then(r => {
+            if (r.ok) {
+                const openModal = document.querySelector('.custom-detail-modal');
+                if (openModal) openModal.remove();
+                loadApps(); // টেবিল রিফ্রেশ
+                showCustomError(`App ${type}d successfully!`, "Success");
+            } else {
+                showCustomError("Action failed. Try again.");
+            }
+        }).catch(() => showCustomError("Server error."));
+  }
+
   function deleteApp(id) {
-    showCustomConfirm("Delete this app?", () => {
-      fetch(`${API_URL}/api/apps/admin/delete/${id}`, { method: 'DELETE', headers: authHeader })
-        .then(r => { if(r.ok) loadApps(); });
+    showCustomConfirm("Are you sure you want to PERMANENTLY delete this app? This action cannot be undone.", () => {
+      fetch(`${API_URL}/api/admin/app/delete/${id}`, { method: 'DELETE', headers: authHeader })
+        .then(r => { 
+            if(r.ok) {
+                loadApps(); 
+                showCustomError("App deleted successfully!", "Success");
+            }
+        });
     });
   }
+
 
   // --- Upload App ---
   function adminUploadApp() {

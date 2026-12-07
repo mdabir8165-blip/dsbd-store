@@ -381,11 +381,46 @@ router.put('/reports/resolve/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
+// --- App Management Routes ---
+
+// অ্যাপ অ্যাপ্রুভ করা
+router.put('/app/approve/:id', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        await App.findByIdAndUpdate(req.params.id, { status: 'approved' });
+        await logAdminAction(req, 'APPROVE_APP', req.params.id, 'App approved');
+        res.json({ success: true, message: 'App approved successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// অ্যাপ রিজেক্ট করা
+router.put('/app/reject/:id', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        const { reason } = req.body;
+        await App.findByIdAndUpdate(req.params.id, { status: 'rejected' });
+        await logAdminAction(req, 'REJECT_APP', req.params.id, `Reason: ${reason || 'N/A'}`);
+        res.json({ success: true, message: 'App rejected' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// অ্যাপ হাইড করা (বর্তমানে তোমার ফাইলে থাকা রাউটটাই ঠিক আছে, শুধু কনফার্ম করার জন্য দেওয়া হলো)
 router.put('/app/hide/:id', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
         await App.findByIdAndUpdate(req.params.id, { status: 'hidden' });
+        await logAdminAction(req, 'HIDE_APP', req.params.id, 'App hidden temporarily');
         res.json({ success: true, message: 'App hidden temporarily' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// অ্যাপ ডিলিট করা
+router.delete('/app/delete/:id', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Admin can delete apps' });
+    try {
+        await App.findByIdAndDelete(req.params.id);
+        await logAdminAction(req, 'DELETE_APP', req.params.id, 'App deleted permanently');
+        res.json({ success: true, message: 'App deleted' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
