@@ -14,8 +14,7 @@ const appSchema = new mongoose.Schema({
     developerName: { type: String, default: 'Unknown' },
     rating: { type: Number, default: 0 },
     downloadsCount: { type: Number, default: 0 },
-    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-   // models/App.js
+    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }, 
 status: { type: String, enum: ['pending', 'approved', 'rejected', 'hidden'], default: 'pending' },
     scanResult: { type: String, enum: ['clean', 'threat', 'scanning', 'pending', 'failed'], default: 'scanning' },
     scanMessage: { type: String, default: '' },

@@ -80,10 +80,17 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ message: 'Invalid credentials' });
         }
 
-        // 🆕 সফল লগইনে ডিলিট বাতিল এবং অ্যাটেম্পট রিসেট
+    
+              // 🆕 সফল লগইনে ডিলিট বাতিল এবং অ্যাটেম্পট রিসেট
         if (user.accountStatus === 'pending_deletion') {
             user.accountStatus = 'active';
             user.deletionScheduledAt = null;
+            
+            // 🆕 যদি ডেভেলপার হয়, তবে তার হাইড করা অ্যাপগুলো আবার Approved করে দাও
+            if (user.role === 'developer') {
+                const App = require('../models/App');
+                await App.updateMany({ uploadedBy: user._id, status: 'hidden' }, { status: 'approved' });
+            }
         }
         user.loginAttempts = 0;
         user.lockUntil = null;
@@ -471,17 +478,24 @@ router.get('/admin/pending-developers', auth, async (req, res) => {
 router.post('/request-delete', auth, async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
+        const App = require('../models/App'); // 🆕 অ্যাপ মডেল রিকোয়ার করা হলো
         
         // ৩০ দিন পরের ডেট সেট করা
         const deletionDate = new Date();
         deletionDate.setDate(deletionDate.getDate() + 30);
         
+        // 🆕 ডেভেলপার হলে তার অ্যাপগুলো হাইড করে দাও (ডিলিট করে না)
+        if (user.role === 'developer') {
+            await App.updateMany({ uploadedBy: user._id }, { status: 'hidden' });
+        }
+
         user.accountStatus = 'pending_deletion';
         user.deletionScheduledAt = deletionDate;
         await user.save();
 
         res.json({ success: true, message: 'Account scheduled for deletion in 30 days.', deletionDate });
     } catch (err) {
+        console.error(err);
         res.status(500).json({ message: 'Server error' });
     }
 });

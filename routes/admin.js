@@ -393,7 +393,7 @@ router.put('/app/approve/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// অ্যাপ রিজেক্ট করা
+// অ্যাপ রিজেক্ট করা (কারণসহ)
 router.put('/app/reject/:id', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
@@ -404,7 +404,7 @@ router.put('/app/reject/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// অ্যাপ হাইড করা (বর্তমানে তোমার ফাইলে থাকা রাউটটাই ঠিক আছে, শুধু কনফার্ম করার জন্য দেওয়া হলো)
+// অ্যাপ হাইড করা
 router.put('/app/hide/:id', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
@@ -414,7 +414,7 @@ router.put('/app/hide/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// অ্যাপ ডিলিট করা
+// অ্যাপ পার্মানেন্টলি ডিলিট করা
 router.delete('/app/delete/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Only Admin can delete apps' });
     try {
@@ -423,6 +423,7 @@ router.delete('/app/delete/:id', auth, async (req, res) => {
         res.json({ success: true, message: 'App deleted' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
+
 
 router.post('/ads/create', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });

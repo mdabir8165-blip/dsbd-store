@@ -287,6 +287,12 @@
 
   <div id="page-apps" style="display:none;">
     <h1 class="page-title">App Management</h1>
+    
+    <div class="tabs">
+        <div class="tab active" id="tab-my-apps" onclick="switchAppTab('my-apps')">My Uploads</div>
+        <div class="tab" id="tab-dev-apps" onclick="switchAppTab('dev-apps')">Developer Apps</div>
+    </div>
+    
     <div id="appsList"></div>
   </div>
 
@@ -1034,42 +1040,78 @@
     });
   }
 
-    // --- App Management ---
+   // --- App Management ---
+  let currentAppTab = 'dev-apps';
   let allAppsData = [];
+
+  function switchAppTab(tab) {
+      currentAppTab = tab;
+      document.getElementById('tab-my-apps').classList.remove('active');
+      document.getElementById('tab-dev-apps').classList.remove('active');
+      
+      if (tab === 'my-apps') {
+          document.getElementById('tab-my-apps').classList.add('active');
+      } else {
+          document.getElementById('tab-dev-apps').classList.add('active');
+      }
+      loadApps();
+  }
 
   function loadApps() {
     const list = document.getElementById('appsList');
     list.innerHTML = '<p>Loading...</p>';
+    
+    // API থেকে সব অ্যাপ আনছি
     fetch(`${API_URL}/api/apps`)
       .then(r => r.json()).then(data => {
-        allAppsData = data.apps || [];
+        let apps = data.apps || [];
         
-        if (allAppsData.length === 0) {
-            list.innerHTML = '<p>No apps found in database.</p>';
+        // ট্যাব অনুযায়ী ফিল্টার করা
+        if (currentAppTab === 'my-apps') {
+            // যেসব অ্যাপের uploadedBy null বা অ্যাডমিনের আইডি, সেগুলো 'My Uploads'
+            apps = apps.filter(a => !a.uploadedBy); 
+        } else {
+            // যেসব অ্যাপের uploadedBy আছে (অর্থাৎ ডেভেলপার আপলোড করেছে)
+            apps = apps.filter(a => a.uploadedBy); 
+        }
+
+        if (apps.length === 0) {
+            list.innerHTML = `<p>No apps found in this section.</p>`;
             return;
         }
 
         let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        allAppsData.forEach(app => {
+        apps.forEach(app => {
           let badgeClass = 'badge-pending';
           if (app.status === 'approved') badgeClass = 'badge-approved';
           if (app.status === 'rejected') badgeClass = 'badge-rejected';
-          if (app.status === 'hidden') badgeClass = 'badge-pending'; // hidden এর জন্য হলুদ ব্যাজ
+          if (app.status === 'hidden') badgeClass = 'badge-pending';
 
           let actionButtons = '';
           
-          if (app.status === 'pending') {
-              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
-              actionButtons += `<button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>`;
-          } else if (app.status === 'approved') {
-              actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
-          } else if (app.status === 'hidden') {
-              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
-          } else if (app.status === 'rejected') {
-              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+          if (currentAppTab === 'my-apps') {
+              // আমার আপলোড করা অ্যাপের জন্য (সরাসরি Approved থাকে)
+              if (app.status === 'approved') {
+                  actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
+              } else if (app.status === 'hidden') {
+                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
+              }
+              // অ্যাডমিন ডিলিট করতে পারবে
+              actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+          } else {
+              // ডেভেলপার আপলোড করা অ্যাপের জন্য
+              if (app.status === 'pending') {
+                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+                  actionButtons += `<button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>`;
+              } else if (app.status === 'approved') {
+                  actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
+              } else if (app.status === 'hidden') {
+                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
+              } else if (app.status === 'rejected') {
+                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+              }
+              actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
           }
-
-          actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
 
           html += `<tr>
             <td><b>${app.name}</b><br><small style="color:#64748b;">${app.packageName || 'No Package'}</small></td>
@@ -1084,7 +1126,6 @@
 
   function appAction(id, type) {
       if (type === 'reject') {
-          // রিজেক্ট করার জন্য কারণ চাওয়ার কাস্টম মডাল
           const modal = document.createElement('div');
           modal.className = 'custom-detail-modal';
           modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
@@ -1103,7 +1144,6 @@
           `;
           document.body.appendChild(modal);
       } else {
-          // Approve বা Hide এর জন্য কনফার্মেশন
           const actionName = type === 'approve' ? 'Approve' : 'Hide';
           showCustomConfirm(`Are you sure you want to ${actionName} this app?`, () => {
               confirmAppAction(id, type);
@@ -1149,6 +1189,9 @@
         });
     });
   }
+     
+   
+
 
 
   // --- Upload App ---
