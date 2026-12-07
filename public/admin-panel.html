@@ -997,9 +997,40 @@
   }
 
   function removeSubAdmin(id) {
-    showCustomConfirm("Are you sure you want to permanently remove this Sub-Admin?", () => {
-        fetch(`${API_URL}/api/admin/sub-admin/${id}`, { method: 'DELETE', headers: authHeader })
-          .then(r => { if(r.ok) loadSubAdmins(); });
+    const modal = document.createElement('div');
+    modal.className = 'custom-detail-modal';
+    modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
+    
+    modal.innerHTML = `
+        <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px;">
+            <h3 style="margin-bottom: 16px; color: #ef4444;">Remove Sub-Admin</h3>
+            <p style="color: #64748b; font-size: 14px; margin-bottom: 16px;">This will permanently delete the account. A notification email will be sent.</p>
+            <div class="form-group">
+                <label>Reason for Removal (Email will be sent)</label>
+                <input type="text" id="removeSaReason" placeholder="e.g., Resigned from position" />
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn-primary" style="background:#94a3b8;" onclick="this.closest('.custom-detail-modal').remove()">Cancel</button>
+                <button class="btn-primary" style="background:#ef4444;" onclick="confirmRemoveSubAdmin('${id}')">Confirm Remove</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  function confirmRemoveSubAdmin(id) {
+    const reason = document.getElementById('removeSaReason').value;
+    if(!reason) return showCustomError("Please enter a reason");
+
+    fetch(`${API_URL}/api/admin/sub-admin/${id}`, {
+        method: 'DELETE',
+        headers: { ...authHeader, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason })
+    }).then(r => { 
+        if(r.ok) {
+            document.querySelector('.custom-detail-modal').remove();
+            loadSubAdmins();
+        }
     });
   }
 

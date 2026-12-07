@@ -241,9 +241,14 @@ router.put('/sub-admin/:id', auth, async (req, res) => {
 router.delete('/sub-admin/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
+        const { reason } = req.body;
         const targetUser = await User.findById(req.params.id);
-        await User.findByIdAndDelete(req.params.id);
-        await sendSubAdminEmail(targetUser.email, targetUser.name, 'Account Deleted', 'Administrative decision');
+        
+        if (targetUser) {
+            await User.findByIdAndDelete(req.params.id);
+            await sendSubAdminEmail(targetUser.email, targetUser.name, 'Account Deleted', reason || 'Administrative decision');
+        }
+        
         res.json({ success: true, message: 'Sub-Admin removed' });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
