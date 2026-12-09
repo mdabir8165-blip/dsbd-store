@@ -404,13 +404,31 @@ router.put('/app/reject/:id', auth, async (req, res) => {
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 
-// অ্যাপ হাইড করা
+
+// অ্যাপ হাইড করা (কারণসহ)
 router.put('/app/hide/:id', auth, async (req, res) => {
     if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
     try {
-        await App.findByIdAndUpdate(req.params.id, { status: 'hidden' });
-        await logAdminAction(req, 'HIDE_APP', req.params.id, 'App hidden temporarily');
-        res.json({ success: true, message: 'App hidden temporarily' });
+        const { reason } = req.body;
+        if(!reason) return res.status(400).json({ message: 'Reason is required to hide an app' });
+
+        await App.findByIdAndUpdate(req.params.id, { status: 'hidden', hideReason: reason });
+        await logAdminAction(req, 'HIDE_APP', req.params.id, `Reason: ${reason}`);
+        res.json({ success: true, message: 'App hidden successfully' });
+    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+});
+
+// ডিলিটেশনে থাকা ডেভেলপারদের অ্যাপগুলো আনার রাউট
+router.get('/apps/pending-deletion', auth, async (req, res) => {
+    if (!['admin', 'moderator'].includes(req.user.role)) return res.status(403).json({ message: 'Access denied' });
+    try {
+        // যেসব ডেভেলপার pending_deletion স্ট্যাটাসে আছে তাদের খুঁজে বের করা
+        const pendingDevs = await User.find({ role: 'developer', accountStatus: 'pending_deletion' }).select('_id');
+        const devIds = pendingDevs.map(dev => dev._id);
+        
+        // তাদের আপলোড করা অ্যাপগুলো আনা
+        const apps = await App.find({ uploadedBy: { $in: devIds } }).populate('uploadedBy', 'name email');
+        res.json({ apps });
     } catch (err) { res.status(500).json({ message: 'Server error' }); }
 });
 

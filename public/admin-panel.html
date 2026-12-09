@@ -288,9 +288,24 @@
   <div id="page-apps" style="display:none;">
     <h1 class="page-title">App Management</h1>
     
+    <!-- Main Tabs -->
     <div class="tabs">
-        <div class="tab active" id="tab-my-apps" onclick="switchAppTab('my-apps')">My Uploads</div>
-        <div class="tab" id="tab-dev-apps" onclick="switchAppTab('dev-apps')">Developer Apps</div>
+        <div class="tab active" id="tab-my-apps" onclick="switchAppMainTab('my-apps')">My Uploads</div>
+        <div class="tab" id="tab-dev-apps" onclick="switchAppMainTab('dev-apps')">Developer Apps</div>
+        <div class="tab" id="tab-hidden-apps" onclick="switchAppMainTab('hidden-apps')">Hidden Apps</div>
+    </div>
+
+    <!-- Search Bar -->
+    <div style="margin-bottom: 16px; display: flex; gap: 10px;">
+        <input type="text" id="appSearchInput" placeholder="Search apps by name..." oninput="filterApps()" style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px;" />
+    </div>
+
+    <!-- Sub Tabs for Developer Apps -->
+    <div id="devSubTabs" style="display: none; margin-bottom: 16px; gap: 10px;">
+        <button class="btn-action" style="background:#cbd5e1; color:#1e293b;" id="sub-tab-pending" onclick="switchDevSubTab('pending')">Pending</button>
+        <button class="btn-action" style="background:#f1f5f9; color:#64748b;" id="sub-tab-approved" onclick="switchDevSubTab('approved')">Approved</button>
+        <button class="btn-action" style="background:#f1f5f9; color:#64748b;" id="sub-tab-rejected" onclick="switchDevSubTab('rejected')">Rejected</button>
+        <button class="btn-action" style="background:#f1f5f9; color:#64748b;" id="sub-tab-deletion" onclick="switchDevSubTab('deletion')">Pending Deletion</button>
     </div>
     
     <div id="appsList"></div>
@@ -1040,20 +1055,49 @@
     });
   }
 
-   // --- App Management ---
-  let currentAppTab = 'dev-apps';
+  // --- App Management ---
+  let currentAppMainTab = 'dev-apps';
+  let currentDevSubTab = 'pending';
   let allAppsData = [];
+  let filteredApps = [];
 
-  function switchAppTab(tab) {
-      currentAppTab = tab;
+  function switchAppMainTab(tab) {
+      currentAppMainTab = tab;
       document.getElementById('tab-my-apps').classList.remove('active');
       document.getElementById('tab-dev-apps').classList.remove('active');
+      document.getElementById('tab-hidden-apps').classList.remove('active');
       
       if (tab === 'my-apps') {
           document.getElementById('tab-my-apps').classList.add('active');
-      } else {
+          document.getElementById('devSubTabs').style.display = 'none';
+      } else if (tab === 'dev-apps') {
           document.getElementById('tab-dev-apps').classList.add('active');
+          document.getElementById('devSubTabs').style.display = 'flex';
+      } else {
+          document.getElementById('tab-hidden-apps').classList.add('active');
+          document.getElementById('devSubTabs').style.display = 'none';
       }
+      loadApps();
+  }
+
+  function switchDevSubTab(subTab) {
+      currentDevSubTab = subTab;
+      // সব বাটনের কালার আগের অবস্থায় ফিরিয়ে দাও
+      ['pending', 'approved', 'rejected', 'deletion'].forEach(tab => {
+          const btn = document.getElementById('sub-tab-' + tab);
+          if (btn) {
+              btn.style.background = '#f1f5f9';
+              btn.style.color = '#64748b';
+          }
+      });
+
+      // সিলেক্টেড বাটনকে হাইলাইট করো
+      const activeBtn = document.getElementById('sub-tab-' + subTab);
+      if (activeBtn) {
+          activeBtn.style.background = '#cbd5e1';
+          activeBtn.style.color = '#1e293b';
+      }
+
       loadApps();
   }
 
@@ -1061,91 +1105,121 @@
     const list = document.getElementById('appsList');
     list.innerHTML = '<p>Loading...</p>';
     
-    // API থেকে সব অ্যাপ আনছি
-    fetch(`${API_URL}/api/apps`)
-      .then(r => r.json()).then(data => {
-        let apps = data.apps || [];
-        
-        // ট্যাব অনুযায়ী ফিল্টার করা
-        if (currentAppTab === 'my-apps') {
-            // যেসব অ্যাপের uploadedBy null বা অ্যাডমিনের আইডি, সেগুলো 'My Uploads'
-            apps = apps.filter(a => !a.uploadedBy); 
-        } else {
-            // যেসব অ্যাপের uploadedBy আছে (অর্থাৎ ডেভেলপার আপলোড করেছে)
-            apps = apps.filter(a => a.uploadedBy); 
-        }
+    if (currentDevSubTab === 'deletion') {
+        // ডিলিটেশনে থাকা ডেভেলপারদের অ্যাপ আলাদা রাউট থেকে আনা
+        fetch(`${API_URL}/api/admin/apps/pending-deletion`, { headers: authHeader })
+            .then(r => r.json()).then(data => {
+                allAppsData = data.apps || [];
+                filterApps();
+            });
+    } else {
+        // সাধারণ অ্যাপ লিস্ট
+        fetch(`${API_URL}/api/apps`)
+          .then(r => r.json()).then(data => {
+            allAppsData = data.apps || [];
+            filterApps();
+          });
+    }
+  }
 
-        if (apps.length === 0) {
-            list.innerHTML = `<p>No apps found in this section.</p>`;
-            return;
-        }
+  function filterApps() {
+      const query = document.getElementById('appSearchInput').value.toLowerCase();
+      
+      filteredApps = allAppsData.filter(app => {
+          const matchesSearch = app.name.toLowerCase().includes(query);
 
-        let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        apps.forEach(app => {
-          let badgeClass = 'badge-pending';
-          if (app.status === 'approved') badgeClass = 'badge-approved';
-          if (app.status === 'rejected') badgeClass = 'badge-rejected';
-          if (app.status === 'hidden') badgeClass = 'badge-pending';
-
-          let actionButtons = '';
-          
-          if (currentAppTab === 'my-apps') {
-              // আমার আপলোড করা অ্যাপের জন্য (সরাসরি Approved থাকে)
-              if (app.status === 'approved') {
-                  actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
-              } else if (app.status === 'hidden') {
-                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
+          let matchesTab = false;
+          if (currentAppMainTab === 'my-apps') {
+              matchesTab = !app.uploadedBy; 
+          } else if (currentAppMainTab === 'dev-apps') {
+              if (currentDevSubTab === 'deletion') {
+                  matchesTab = true; 
+              } else {
+                  matchesTab = app.uploadedBy && app.status === currentDevSubTab;
               }
-              // অ্যাডমিন ডিলিট করতে পারবে
-              actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
-          } else {
-              // ডেভেলপার আপলোড করা অ্যাপের জন্য
-              if (app.status === 'pending') {
-                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
-                  actionButtons += `<button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>`;
-              } else if (app.status === 'approved') {
-                  actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
-              } else if (app.status === 'hidden') {
-                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
-              } else if (app.status === 'rejected') {
-                  actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
-              }
-              actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+          } else if (currentAppMainTab === 'hidden-apps') {
+              matchesTab = app.status === 'hidden' && !app.uploadedBy; 
           }
-
-          html += `<tr>
-            <td><b>${app.name}</b><br><small style="color:#64748b;">${app.packageName || 'No Package'}</small></td>
-            <td><span class="badge ${badgeClass}">${app.status}</span></td>
-            <td>${actionButtons}</td>
-          </tr>`;
-        });
-        html += `</tbody></table>`;
-        list.innerHTML = html;
+          return matchesSearch && matchesTab;
       });
+
+      renderAppsTable();
+  }
+
+  function renderAppsTable() {
+    const list = document.getElementById('appsList');
+    if (filteredApps.length === 0) {
+        list.innerHTML = `<p>No apps found in this section.</p>`;
+        return;
+    }
+
+    let html = `<table class="data-table"><thead><tr><th>App Name</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+    filteredApps.forEach(app => {
+      let badgeClass = 'badge-pending';
+      if (app.status === 'approved') badgeClass = 'badge-approved';
+      if (app.status === 'rejected') badgeClass = 'badge-rejected';
+      if (app.status === 'hidden') badgeClass = 'badge-rejected';
+
+      let actionButtons = '';
+      
+      if (currentAppMainTab === 'my-apps') {
+          actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
+          actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+      } else if (currentAppMainTab === 'dev-apps') {
+          if (currentDevSubTab === 'deletion') {
+              actionButtons += `<span style="color:#ef4444; font-size:12px; font-weight:bold; margin-right:8px;">Dev is deleting.</span>`;
+              actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete Now</button>`;
+          } else if (app.status === 'pending') {
+              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+              actionButtons += `<button class="btn-action btn-reject" onclick="appAction('${app._id}', 'reject')">Reject</button>`;
+          } else if (app.status === 'approved') {
+              actionButtons += `<button class="btn-action btn-hide" onclick="appAction('${app._id}', 'hide')">Hide</button>`;
+          } else if (app.status === 'rejected') {
+              actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Approve</button>`;
+          }
+          actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+      } else if (currentAppMainTab === 'hidden-apps') {
+          actionButtons += `<button class="btn-action btn-approve" onclick="appAction('${app._id}', 'approve')">Unhide</button>`;
+          actionButtons += `<button class="btn-action btn-ban" onclick="deleteApp('${app._id}')">Delete</button>`;
+      }
+
+      html += `<tr>
+        <td><b>${app.name}</b><br><small style="color:#64748b;">${app.packageName || 'No Package'}</small>
+        ${app.uploadedBy ? `<br><small style="color:#64748b;">Dev: ${app.uploadedBy.name || 'Unknown'}</small>` : ''}
+        ${app.hideReason ? `<br><small style="color:#ef4444;">Hidden Reason: ${app.hideReason}</small>` : ''}</td>
+        <td><span class="badge ${badgeClass}">${app.status}</span></td>
+        <td>${actionButtons}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+    list.innerHTML = html;
   }
 
   function appAction(id, type) {
-      if (type === 'reject') {
+      if (type === 'reject' || type === 'hide') {
+          const title = type === 'reject' ? 'Reject App' : 'Hide App';
+          const btnColor = type === 'reject' ? '#ef4444' : '#f59e0b';
+          const btnText = type === 'reject' ? 'Confirm Reject' : 'Confirm Hide';
+
           const modal = document.createElement('div');
           modal.className = 'custom-detail-modal';
           modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;';
           modal.innerHTML = `
               <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px;">
-                  <h3 style="margin-bottom: 16px; color: #ef4444;">Reject App</h3>
+                  <h3 style="margin-bottom: 16px; color: ${btnColor};">${title}</h3>
                   <div class="form-group">
-                      <label>Reason for Rejection</label>
-                      <input type="text" id="rejectAppReason" placeholder="e.g., Violates policy" />
+                      <label>Reason for ${title.split(' ')[0]}ion</label>
+                      <input type="text" id="appActionReason" placeholder="e.g., Violates policy" />
                   </div>
                   <div style="display: flex; gap: 10px; margin-top: 16px;">
                       <button class="btn-primary" style="background:#94a3b8;" onclick="this.closest('.custom-detail-modal').remove()">Cancel</button>
-                      <button class="btn-primary" style="background:#ef4444;" onclick="confirmAppAction('${id}', 'reject')">Confirm Reject</button>
+                      <button class="btn-primary" style="background:${btnColor};" onclick="confirmAppAction('${id}', '${type}')">${btnText}</button>
                   </div>
               </div>
           `;
           document.body.appendChild(modal);
       } else {
-          const actionName = type === 'approve' ? 'Approve' : 'Hide';
-          showCustomConfirm(`Are you sure you want to ${actionName} this app?`, () => {
+          showCustomConfirm(`Are you sure you want to approve this app?`, () => {
               confirmAppAction(id, type);
           });
       }
@@ -1156,9 +1230,9 @@
       let method = 'PUT';
       let bodyData = null;
 
-      if (type === 'reject') {
-          const reason = document.getElementById('rejectAppReason').value;
-          if (!reason) return showCustomError("Please enter a rejection reason.");
+      if (type === 'reject' || type === 'hide') {
+          const reason = document.getElementById('appActionReason').value;
+          if (!reason) return showCustomError("Please enter a reason.");
           bodyData = JSON.stringify({ reason });
       }
 
@@ -1170,7 +1244,7 @@
             if (r.ok) {
                 const openModal = document.querySelector('.custom-detail-modal');
                 if (openModal) openModal.remove();
-                loadApps(); // টেবিল রিফ্রেশ
+                loadApps(); 
                 showCustomError(`App ${type}d successfully!`, "Success");
             } else {
                 showCustomError("Action failed. Try again.");
@@ -1189,8 +1263,6 @@
         });
     });
   }
-     
-   
 
 
 

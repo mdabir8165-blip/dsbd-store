@@ -19,7 +19,8 @@ status: { type: String, enum: ['pending', 'approved', 'rejected', 'hidden'], def
     scanResult: { type: String, enum: ['clean', 'threat', 'scanning', 'pending', 'failed'], default: 'scanning' },
     scanMessage: { type: String, default: '' },
     threatLevel: { type: String, enum: ['low', 'medium', 'high', 'critical', 'none'], default: 'none' },
-    createdAt: { type: Date, default: Date.now }
+        createdAt: { type: Date, default: Date.now },
+    hideReason: { type: String, default: null } // 🆕 হাইড করার কারণ
 });
 
 module.exports = mongoose.model('App', appSchema);
