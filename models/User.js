@@ -22,11 +22,21 @@ const userSchema = new mongoose.Schema({
     // 🆕 ডেভেলপার স্ট্যাটাস এবং প্রোফাইল ফিল্ড
     developerStatus: { type: String, enum: ['none', 'pending', 'approved', 'rejected', 'suspended'], default: 'none' },
     developerType: { type: String, enum: ['personal', 'organization'], default: 'personal' },
+                // 🆕 ডেভেলপার ম্যানুয়াল পেমেন্ট প্রুফ
+    isPaid: { type: Boolean, default: false },
+    transactionId: { type: String, default: '' },
+    paymentScreenshot: { type: String, default: '' }, // Cloudinary URL
+    paymentMethod: { type: String, enum: ['bkash', 'nagad', 'free', 'none'], default: 'none' },
+    paymentAmount: { type: Number, default: 0 },
+    paymentSubmittedAt: { type: Date, default: null },
+    isVerified: { type: Boolean, default: false }, // 🆕 অ্যাডমিন অ্যাপ্রুভাল ট্র্যাকিং
+      legalName: { type: String, default: '' },
     developerProfile: {
         companyName: { type: String, default: '' },
         website: { type: String, default: '' },
         supportEmail: { type: String, default: '' },
         description: { type: String, default: '' }
+
     },
     
     // 🆕 টিম ম্যানেজমেন্টের জন্য ফিল্ড

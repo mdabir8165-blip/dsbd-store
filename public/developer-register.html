@@ -31,6 +31,14 @@
         .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
         
         .fee-box { background: rgba(1, 135, 95, 0.1); border: 1px solid var(--primary); padding: 16px; border-radius: 12px; margin: 24px 0; display: flex; justify-content: space-between; align-items: center; }
+                /* 🆕 পেমেন্ট সেকশন */
+        .payment-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; display: none; }
+        .payment-section.active { display: block; }
+        .payment-number-box { background: rgba(1, 135, 95, 0.08); border: 1px dashed var(--primary); padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; }
+        .payment-number-box .label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .payment-number-box .number { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: 1px; margin-top: 4px; }
+        .payment-number-box .method { font-size: 13px; color: var(--text); font-weight: 600; margin-top: 2px; }
+        .screenshot-preview { margin-top: 8px; max-width: 100%; border-radius: 8px; display: none; }
         .fee-title { font-size: 14px; font-weight: 600; color: var(--text); }
         .fee-amount { font-size: 20px; font-weight: 800; color: var(--primary); }
 
@@ -68,7 +76,7 @@
             </div>
         </div>
 
-        <form id="devRegForm" onsubmit="handleRegister(event)">
+        <form id="devRegForm" onsubmit="handleRegister(event)" enctype="multipart/form-data">
             <div class="form-group">
                 <label id="nameLabel">Full Name *</label>
                 <input type="text" id="devName" placeholder="Your official name" required />
@@ -85,14 +93,10 @@
             </div>
 
             <!-- অর্গানাইজেশনের জন্য বাড়তি ফিল্ড (ডিফল্টভাবে হাইড থাকবে) -->
-            <div id="orgFields" style="display: none;">
+                  <div id="orgFields" style="display: none;">
                 <div class="form-group">
                     <label>Organization Website</label>
                     <input type="url" id="orgWebsite" placeholder="https://yourcompany.com" />
-                </div>
-                <div class="form-group">
-                    <label>Authorized Representative Name</label>
-                    <input type="text" id="orgRep" placeholder="Representative Name" />
                 </div>
             </div>
 
@@ -100,11 +104,46 @@
                 <label>Developer Description *</label>
                 <textarea id="devDesc" rows="3" placeholder="Describe what kind of apps you build..." required></textarea>
             </div>
-
             <!-- ফি সেকশন -->
-            <div class="fee-box">
+            <div class="fee-box" id="feeBox">
                 <div class="fee-title">One-time Registration Fee</div>
-                <div class="fee-amount">Determined by DSBD Store</div>
+                <div class="fee-amount" id="feeAmountDisplay">Loading...</div>
+            </div>
+
+            <!-- 🆕 ম্যানুয়াল পেমেন্ট সেকশন (ফ্রি না হলে দেখাবে) -->
+            <div class="payment-section" id="paymentSection">
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text);">Payment Instructions</h3>
+                
+                <div class="payment-number-box" id="bkashBox" style="display:none;">
+                    <div class="label">bKash (Send Money)</div>
+                    <div class="number" id="bkashNumberDisplay">—</div>
+                    <div class="method">বিকাশে Send Money করে নিচের তথ্য দিন</div>
+                </div>
+
+                <div class="payment-number-box" id="nagadBox" style="display:none;">
+                    <div class="label">Nagad (Send Money)</div>
+                    <div class="number" id="nagadNumberDisplay">—</div>
+                    <div class="method">নগদে Send Money করে নিচের তথ্য দিন</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method *</label>
+                    <select id="payMethod" required style="width:100%; padding:14px; border:1px solid var(--border); border-radius:10px; font-size:15px; background: var(--surface); color: var(--text);">
+                        <option value="bkash">bKash</option>
+                        <option value="nagad">Nagad</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Transaction ID (TrxID) *</label>
+                    <input type="text" id="trxId" placeholder="e.g. 9H7X2K4M1P" />
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Screenshot *</label>
+                    <input type="file" id="payScreenshot" accept="image/*" />
+                    <img id="screenshotPreview" class="screenshot-preview" />
+                </div>
             </div>
 
             <!-- চুক্তি -->
@@ -146,51 +185,151 @@
             }
         }
 
+            // 🆕 সেটিংস লোড করা (ফ্রি না পেইড ঠিক করতে)
+        let appSettings = null;
+
+        function loadSettings() {
+            fetch(`${API_URL}/api/settings/public`)
+                .then(res => res.json())
+                .then(settings => {
+                    appSettings = settings;
+                    const feeAmount = settings.developerRegistrationFee || 500;
+                    
+                    if (settings.developerRegistrationFree) {
+                        document.getElementById('feeAmountDisplay').innerText = 'FREE';
+                        document.getElementById('paymentSection').classList.remove('active');
+                    } else {
+                        document.getElementById('feeAmountDisplay').innerText = `৳ ${feeAmount} BDT`;
+                        document.getElementById('paymentSection').classList.add('active');
+                        
+                        // বিকাশ ও নগদ নাম্বার দেখানো
+                        const bkashBox = document.getElementById('bkashBox');
+                        const nagadBox = document.getElementById('nagadBox');
+                        const payMethod = document.getElementById('payMethod');
+
+                        if (settings.activePaymentMethod === 'bkash' || settings.activePaymentMethod === 'both') {
+                            bkashBox.style.display = 'block';
+                            document.getElementById('bkashNumberDisplay').innerText = settings.bkashNumber || 'Not set';
+                        }
+                        if (settings.activePaymentMethod === 'nagad' || settings.activePaymentMethod === 'both') {
+                            nagadBox.style.display = 'block';
+                            document.getElementById('nagadNumberDisplay').innerText = settings.nagadNumber || 'Not set';
+                        }
+
+                        // ড্রপডাউনে শুধু অ্যাক্টিভ মেথড দেখাও
+                        payMethod.innerHTML = '';
+                        if (settings.activePaymentMethod === 'bkash' || settings.activePaymentMethod === 'both') {
+                            payMethod.innerHTML += '<option value="bkash">bKash</option>';
+                        }
+                        if (settings.activePaymentMethod === 'nagad' || settings.activePaymentMethod === 'both') {
+                            payMethod.innerHTML += '<option value="nagad">Nagad</option>';
+                        }
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('feeAmountDisplay').innerText = 'Error loading';
+                });
+        }
+
+               // 🆕 স্ক্রিনশট প্রিভিউ
+        const payScreenshotEl = document.getElementById('payScreenshot');
+        if (payScreenshotEl) {
+            payScreenshotEl.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const preview = document.getElementById('screenshotPreview');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        preview.src = ev.target.result;
+                        preview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.style.display = 'none';
+                }
+            });
+        }
+
+        // 🆕 Custom Modal (alert() বাদ)
+        function showModal(title, message, isSuccess = false) {
+            const old = document.getElementById('appModal');
+            if (old) old.remove();
+            const modal = document.createElement('div');
+            modal.id = 'appModal';
+            modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:99999; padding:20px;';
+            modal.innerHTML = `
+                <div style="background: var(--surface); color: var(--text); padding:24px; border-radius:16px; max-width:350px; width:100%; text-align:center;">
+                    <span class="material-symbols-outlined" style="font-size:48px; color:${isSuccess ? '#10b981' : '#ef4444'}; margin-bottom:12px;">${isSuccess ? 'check_circle' : 'error'}</span>
+                    <h3 style="margin-bottom:8px; font-size:18px;">${title}</h3>
+                    <p style="color: var(--text-muted); font-size:14px; margin-bottom:20px;">${message}</p>
+                    <button onclick="document.getElementById('appModal').remove()" style="width:100%; padding:12px; background: var(--primary); color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;">Okay</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
         function handleRegister(e) {
             e.preventDefault();
             const btn = document.getElementById('regBtn');
             
+            if (!appSettings) {
+                return showModal('Error', 'Settings not loaded yet. Please wait.');
+            }
+
+            // 🆕 ফ্রি না হলে ভ্যালিডেশন
+            const isFree = appSettings.developerRegistrationFree;
+            if (!isFree) {
+                const trxId = document.getElementById('trxId').value.trim();
+                const screenshot = document.getElementById('payScreenshot').files[0];
+                if (!trxId) return showModal('Error', 'Transaction ID is required.');
+                if (!screenshot) return showModal('Error', 'Payment screenshot is required.');
+            }
+
             btn.innerText = "Submitting...";
             btn.disabled = true;
 
-            const payload = {
-                developerType: currentType,
-                legalName: document.getElementById('devName').value,
-                companyName: document.getElementById('companyName').value,
-                supportEmail: document.getElementById('devEmail').value,
-                description: document.getElementById('devDesc').value,
-                website: currentType === 'organization' ? document.getElementById('orgWebsite').value : ''
-            };
+            // 🆕 FormData ব্যবহার (স্ক্রিনশট আপলোডের জন্য)
+            const formData = new FormData();
+            formData.append('developerType', currentType);
+            formData.append('legalName', document.getElementById('devName').value);
+            formData.append('companyName', document.getElementById('companyName').value);
+            formData.append('supportEmail', document.getElementById('devEmail').value);
+            formData.append('description', document.getElementById('devDesc').value);
+            formData.append('website', currentType === 'organization' ? document.getElementById('orgWebsite').value : '');
 
-            // 🆕 ব্যাকএন্ডে ডাটা পাঠানো
+            if (!isFree) {
+                formData.append('transactionId', document.getElementById('trxId').value.trim());
+                formData.append('paymentMethod', document.getElementById('payMethod').value);
+                formData.append('paymentScreenshot', document.getElementById('payScreenshot').files[0]);
+            }
+
             fetch(`${API_URL}/api/auth/apply-developer`, {
                 method: 'POST',
-                headers: { 
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
                     user.developerStatus = 'pending';
                     localStorage.setItem('dsbd_user', JSON.stringify(user));
-                    
-                    alert("Application submitted! Pending Admin approval.");
-                    window.location.href = 'profile.html';
+                    showModal('Application Submitted!', 'Your application is pending Admin approval. You will be notified by email.', true);
+                    setTimeout(() => window.location.href = 'profile.html', 2000);
                 } else {
-                    alert(data.message || "Submission failed.");
+                    showModal('Error', data.message || 'Submission failed.');
                     btn.innerText = "Submit Application";
                     btn.disabled = false;
                 }
             })
             .catch(() => {
-                alert("Server error.");
+                showModal('Error', 'Server error. Please try again.');
                 btn.innerText = "Submit Application";
                 btn.disabled = false;
             });
         }
+
+        // 🆕 পেজ লোডে সেটিংস আনা
+        loadSettings();  
     </script>
 
     <script>

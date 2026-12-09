@@ -22,6 +22,10 @@ const generateToken = (userId) => {
 
 const Settings = require('../models/Settings');
 
+const multer = require('multer');
+const { imageStorage } = require('../config/cloudinary');
+const upload = multer({ storage: imageStorage });
+
 
 // ১. রেজিস্টার
 router.post('/register', async (req, res) => {
@@ -407,23 +411,58 @@ router.post('/upgrade-developer', auth, async (req, res) => {
     }
 });
 
-// 🆕 ১. ডেভেলপার অ্যাপ্লিকেশন সাবমিট (স্ট্যাটাস Pending হবে)
-router.post('/apply-developer', auth, async (req, res) => {
+// 🆕 ১. ডেভেলপার অ্যাপ্লিকেশন সাবমিট (TrxID + Screenshot সহ)
+router.post('/apply-developer', auth, upload.single('paymentScreenshot'), async (req, res) => {
     try {
-        const { developerType, companyName, website, supportEmail, description } = req.body;
+        const { developerType, legalName, companyName, website, supportEmail, description, transactionId, paymentMethod } = req.body;
         const user = await User.findById(req.user._id);
         
         if (user.developerStatus === 'pending' || user.developerStatus === 'approved') {
             return res.status(400).json({ message: 'Application already pending or approved.' });
         }
 
+        // 🆕 সেটিংস দেখে ফ্রি না পেইড ঠিক করা
+        let settings = await Settings.findOne();
+        if (!settings) settings = new Settings();
+        const isFree = settings.developerRegistrationFree;
+        const feeAmount = settings.developerRegistrationFee || 500;
+
+        // 🆕 ফ্রি না হলে TrxID + স্ক্রিনশট বাধ্যতামূলক
+        if (!isFree) {
+            if (!transactionId || !transactionId.trim()) {
+                return res.status(400).json({ message: 'Transaction ID is required.' });
+            }
+            if (!req.file) {
+                return res.status(400).json({ message: 'Payment screenshot is required.' });
+            }
+        }
+
         user.developerStatus = 'pending';
         user.developerType = developerType || 'personal';
+                user.legalName = legalName || '';
         user.developerProfile = { companyName, website, supportEmail, description };
+        user.isVerified = false;
+
+        // 🆕 পেমেন্ট প্রুফ সেভ
+        if (isFree) {
+            user.isPaid = false;
+            user.paymentMethod = 'free';
+            user.paymentAmount = 0;
+            user.transactionId = '';
+            user.paymentScreenshot = '';
+        } else {
+            user.isPaid = false; // অ্যাডমিন অ্যাপ্রুভ করলে true হবে
+            user.paymentMethod = paymentMethod || settings.activePaymentMethod || 'bkash';
+            user.paymentAmount = feeAmount;
+            user.transactionId = transactionId.trim();
+            user.paymentScreenshot = req.file.path; // Cloudinary URL
+            user.paymentSubmittedAt = new Date();
+        }
         
         await user.save();
         res.json({ success: true, message: 'Developer application submitted. Pending Admin approval.' });
     } catch (err) {
+        console.error('Apply developer error:', err);
         res.status(500).json({ message: 'Server error' });
     }
 });
@@ -437,7 +476,12 @@ router.put('/admin/approve-developer/:id', auth, async (req, res) => {
         if (!user) return res.status(404).json({ message: 'User not found' });
 
         user.developerStatus = 'approved';
-        user.role = 'developer'; // রোল আপডেট
+        user.role = 'developer';           // 🆕 রোল আপডেট
+        user.isVerified = true;            // 🆕 ভেরিফিকেশন স্ট্যাটাস
+        user.accountStatus = 'active';     // 🆕 এক্টিভ
+        if (user.paymentMethod && user.paymentMethod !== 'free') {
+            user.isPaid = true;            // 🆕 পেমেন্ট ভেরিফায়েড
+        }
         await user.save();
 
         res.json({ success: true, message: 'Developer approved successfully.' });

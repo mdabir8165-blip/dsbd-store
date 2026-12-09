@@ -18,7 +18,14 @@ router.get('/public', async (req, res) => {
         });
     } catch (err) { 
         console.error(err);
-        res.status(500).json({ message: 'Failed to load settings' }); 
+                res.json({ 
+            developerRegistrationFree: settings.developerRegistrationFree, 
+            developerRegistrationFee: settings.developerRegistrationFee,
+            bkashNumber: settings.bkashNumber || '',
+            nagadNumber: settings.nagadNumber || '',
+            activePaymentMethod: settings.activePaymentMethod || 'bkash',
+            maintenanceMode: settings.maintenanceMode || false
+        }); 
     }
 });
 
@@ -30,13 +37,16 @@ router.put('/admin/update', auth, async (req, res) => {
             return res.status(403).json({ message: 'Access denied. Only Super Admin can change settings.' });
         }
         
-        const { 
+           const { 
             developerRegistrationFree, 
             developerRegistrationFee,
             maintenanceMode,
             paymentGateway,
             scannerEngine,
-            virusTotalApiKey
+            virusTotalApiKey,
+            bkashNumber,        // 🆕
+            nagadNumber,        // 🆕
+            activePaymentMethod // 🆕
         } = req.body;
         
         let settings = await Settings.findOne();
@@ -48,6 +58,10 @@ router.put('/admin/update', auth, async (req, res) => {
         if (paymentGateway) settings.paymentGateway = paymentGateway;
         if (scannerEngine) settings.scannerEngine = scannerEngine;
         if (virusTotalApiKey !== undefined) settings.virusTotalApiKey = virusTotalApiKey;
+
+                if (bkashNumber !== undefined) settings.bkashNumber = bkashNumber;
+        if (nagadNumber !== undefined) settings.nagadNumber = nagadNumber;
+        if (activePaymentMethod) settings.activePaymentMethod = activePaymentMethod;
         
         settings.updatedAt = Date.now();
         await settings.save();

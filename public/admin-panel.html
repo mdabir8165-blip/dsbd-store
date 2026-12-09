@@ -361,7 +361,7 @@
     <div class="card">
       <h3 style="margin-bottom:16px;">Developer Registration Fee</h3>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <p style="color: #64748b;">Enable or disable the one-time registration fee.</p>
+        <p style="color: #64748b;">চালু থাকলে ডেভেলপার রেজিস্ট্রেশন ফ্রি। বন্ধ থাকলে ফি লাগবে।</p>
         <label class="switch">
           <input type="checkbox" id="feeToggle" checked>
           <span class="slider"></span>
@@ -369,7 +369,23 @@
       </div>
       <div class="form-group">
         <label>Fee Amount (BDT)</label>
-        <input type="number" id="feeAmount" value="500" style="max-width: 200px;" />
+        <input type="number" id="feeAmount" value="500" style="max-width: 200px;" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Active Payment Method</label>
+        <select id="activePaymentMethod">
+          <option value="bkash">bKash Only</option>
+          <option value="nagad">Nagad Only</option>
+          <option value="both">Both bKash & Nagad</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>bKash Number</label>
+        <input type="text" id="bkashNumber" placeholder="e.g. 01712345678" />
+      </div>
+      <div class="form-group">
+        <label>Nagad Number</label>
+        <input type="text" id="nagadNumber" placeholder="e.g. 01812345678" />
       </div>
       <button class="btn-primary" onclick="saveFeeSettings()">Save Fee Settings</button>
     </div>
@@ -469,6 +485,7 @@
     if (page === 'sub-admins') loadSubAdmins();
     if (page === 'apps') loadApps();
     if (page === 'audit-logs') loadAuditLogs();
+        if (page === 'settings') loadFeeSettings();
   }
 
   function loadDashboard() {
@@ -840,6 +857,7 @@
         if(!data.user) return showCustomError("Developer not found");
         const u = data.user;
         const apps = data.apps || [];
+        const isPending = u.developerStatus === 'pending';
 
         const modal = document.createElement('div');
         modal.className = 'custom-detail-modal';
@@ -854,27 +872,96 @@
             appsHtml += `</ul>`;
         }
 
+        // 🆕 পেমেন্ট ইনফো HTML
+        let paymentHtml = '';
+        if (u.paymentMethod === 'free') {
+            paymentHtml = `<p style="font-size:14px; color:#10b981;"><b>Payment:</b> Free Registration</p>`;
+        } else if (u.paymentMethod && u.paymentMethod !== 'none') {
+            paymentHtml = `
+                <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
+                <h4 style="margin-bottom: 8px; font-size: 16px; color: #2563eb;">Payment Proof</h4>
+                <p style="margin-bottom: 6px; font-size: 14px;"><b>Method:</b> ${u.paymentMethod}</p>
+                <p style="margin-bottom: 6px; font-size: 14px;"><b>Amount:</b> ৳${u.paymentAmount || 0}</p>
+                <p style="margin-bottom: 6px; font-size: 14px;"><b>TrxID:</b> ${u.transactionId || 'N/A'}</p>
+                <p style="margin-bottom: 6px; font-size: 14px;"><b>Paid:</b> <span class="badge badge-${u.isPaid ? 'approved' : 'pending'}">${u.isPaid ? 'Verified' : 'Pending'}</span></p>
+                ${u.paymentSubmittedAt ? `<p style="margin-bottom: 8px; font-size: 13px; color:#64748b;">Submitted: ${new Date(u.paymentSubmittedAt).toLocaleString()}</p>` : ''}
+                ${u.paymentScreenshot ? `
+                    <p style="margin-bottom: 6px; font-size: 14px;"><b>Screenshot:</b></p>
+                    <a href="${u.paymentScreenshot}" target="_blank">
+                        <img src="${u.paymentScreenshot}" style="max-width:100%; border-radius:8px; border:1px solid #e2e8f0;" />
+                    </a>
+                ` : ''}
+            `;
+        }
+
+        // 🆕 Approve/Reject বাটন (pending হলে)
+        let actionBtns = '';
+           if (type === 'pending') {
+          actionButtons = `
+            <button class="btn-action btn-view" onclick="viewDevDetails('${u._id}')">View</button>
+            <button class="btn-action btn-approve" onclick="devAction('${u._id}', 'approve')">Approve</button>
+            <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>`;
+      }
+
         modal.innerHTML = `
-            <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 450px; text-align: left; max-height: 90vh; overflow-y: auto;">
+            <div style="background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 500px; text-align: left; max-height: 90vh; overflow-y: auto;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                     <h3 style="margin: 0; font-size: 20px;">Developer Details</h3>
                     <button onclick="this.closest('.custom-detail-modal').remove()" style="background:none; border:none; cursor:pointer; font-size:24px;">&times;</button>
                 </div>
                 <p style="margin-bottom: 8px;"><b>Name:</b> ${u.name}</p>
+                <p style="margin-bottom: 8px;"><b>Legal Name:</b> ${u.legalName || 'N/A'}</p>
                 <p style="margin-bottom: 8px;"><b>Email:</b> ${u.email}</p>
                 <p style="margin-bottom: 8px;"><b>Company:</b> ${u.developerProfile?.companyName || 'Personal'}</p>
-                <p style="margin-bottom: 8px;"><b>Status:</b> <span class="badge badge-${u.accountStatus === 'active' ? 'approved' : 'pending'}">${u.accountStatus || 'active'}</span></p>
+                <p style="margin-bottom: 8px;"><b>Dev Status:</b> <span class="badge badge-${u.developerStatus === 'approved' ? 'approved' : 'pending'}">${u.developerStatus}</span></p>
+                <p style="margin-bottom: 8px;"><b>Account Status:</b> <span class="badge badge-${u.accountStatus === 'active' ? 'approved' : 'pending'}">${u.accountStatus || 'active'}</span></p>
+                
+                ${paymentHtml}
                 
                 <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e2e8f0;">
                 <h4 style="margin-bottom: 8px; font-size: 16px;">Uploaded Apps (${apps.length})</h4>
                 ${appsHtml}
                 
-              <button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 24px; width: 100%;">Close</button>
+                ${actionBtns}
+              <button class="btn-primary" onclick="this.closest('.custom-detail-modal').remove()" style="margin-top: 16px; width: 100%; background:#94a3b8;">Close</button>
             </div>
         `;
         document.body.appendChild(modal);
       });
   }
+
+  // 🆕 Admin Approve Developer (modal থেকে)
+  function adminApproveDev(id) {
+    showCustomConfirm("Approve this developer? They will get full developer access.", () => {
+      fetch(`${API_URL}/api/admin/approve-developer/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => {
+          if (r.ok) {
+            document.querySelector('.custom-detail-modal')?.remove();
+            loadDevs('pending');
+            showCustomError('Developer approved successfully!', 'Success');
+          } else {
+            showCustomError('Failed to approve.');
+          }
+        });
+    });
+  }
+
+  // 🆕 Admin Reject Developer
+  function adminRejectDev(id) {
+    showCustomConfirm("Reject this developer application?", () => {
+      fetch(`${API_URL}/api/admin/reject-developer/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => {
+          if (r.ok) {
+            document.querySelector('.custom-detail-modal')?.remove();
+            loadDevs('pending');
+            showCustomError('Developer rejected.', 'Success');
+          } else {
+            showCustomError('Failed to reject.');
+          }
+        });
+    });
+  }
+        
 
   // --- Sub Admins ---
   function loadSubAdmins() {
@@ -1357,6 +1444,63 @@
   }
 
   // --- Settings ---
+  // 🆕 সেটিংস লোড করা
+  function loadFeeSettings() {
+    fetch(`${API_URL}/api/settings/public`)
+      .then(r => r.json())
+      .then(s => {
+        document.getElementById('feeToggle').checked = !!s.developerRegistrationFree;
+        document.getElementById('feeAmount').value = s.developerRegistrationFee || 500;
+        document.getElementById('activePaymentMethod').value = s.activePaymentMethod || 'bkash';
+        document.getElementById('bkashNumber').value = s.bkashNumber || '';
+        document.getElementById('nagadNumber').value = s.nagadNumber || '';
+      })
+      .catch(() => console.error('Failed to load settings'));
+  }
+
+  // 🆕 সেটিংস সেভ করা
+  function saveFeeSettings() {
+    const developerRegistrationFree = document.getElementById('feeToggle').checked;
+    const developerRegistrationFee = parseInt(document.getElementById('feeAmount').value) || 0;
+    const activePaymentMethod = document.getElementById('activePaymentMethod').value;
+    const bkashNumber = document.getElementById('bkashNumber').value.trim();
+    const nagadNumber = document.getElementById('nagadNumber').value.trim();
+
+    if (!developerRegistrationFree) {
+      if (!developerRegistrationFee || developerRegistrationFee <= 0) {
+        return showCustomError('Fee amount must be greater than 0 when fee is enabled.');
+      }
+      if ((activePaymentMethod === 'bkash' || activePaymentMethod === 'both') && !bkashNumber) {
+        return showCustomError('bKash number is required.');
+      }
+      if ((activePaymentMethod === 'nagad' || activePaymentMethod === 'both') && !nagadNumber) {
+        return showCustomError('Nagad number is required.');
+      }
+    }
+
+    fetch(`${API_URL}/api/settings/admin/update`, {
+      method: 'PUT',
+      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        developerRegistrationFree,
+        developerRegistrationFee,
+        activePaymentMethod,
+        bkashNumber,
+        nagadNumber
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        showCustomError('Settings saved successfully!', 'Success');
+      } else {
+        showCustomError(data.message || 'Failed to save settings.');
+      }
+    })
+    .catch(() => showCustomError('Server error.'));
+  }
+
+
   function changePassword() {
     const oldPassword = document.getElementById('oldPassword').value;
     const newPassword = document.getElementById('newPassword').value;
