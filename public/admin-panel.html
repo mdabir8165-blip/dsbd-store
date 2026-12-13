@@ -70,6 +70,7 @@
       .main-content { margin-left: 0; width: 100%; padding: 20px; }
     }
   </style>
+<base target="_blank">
 </head>
 <body>
 
@@ -180,6 +181,7 @@
     <div class="menu-item" onclick="showPage('developers', this)"><span class="material-symbols-outlined">code</span> Developers</div>
     <div class="menu-item" onclick="showPage('sub-admins', this)"><span class="material-symbols-outlined">admin_panel_settings</span> Sub-Admins</div>
     <div class="menu-item" onclick="showPage('apps', this)"><span class="material-symbols-outlined">apps</span> App Management</div>
+    <div class="menu-item" onclick="showPage('reports', this)"><span class="material-symbols-outlined">flag</span> Reports</div>
     <div class="menu-item" onclick="showPage('upload-app', this)"><span class="material-symbols-outlined">cloud_upload</span> Upload New App</div>
     <div class="menu-item" onclick="showPage('ads', this)"><span class="material-symbols-outlined">campaign</span> Ad Store</div>
     <div class="menu-item" onclick="showPage('audit-logs', this)"><span class="material-symbols-outlined">history</span> Activity Logs</div>
@@ -316,6 +318,14 @@
     </div>
     
     <div id="appsList"></div>
+  </div>
+
+  <div id="page-reports" style="display:none;">
+    <h1 class="page-title">Report Management</h1>
+    <div class="card">
+      <h3 style="margin-bottom:16px;">Pending Reports</h3>
+      <div id="reportsList"><p>Loading...</p></div>
+    </div>
   </div>
 
   <div id="page-upload-app" style="display:none;">
@@ -494,6 +504,7 @@
     if (page === 'developers') switchDevTab(currentDevTab);
     if (page === 'sub-admins') loadSubAdmins();
     if (page === 'apps') loadApps();
+    if (page === 'reports') loadReports();
     if (page === 'audit-logs') loadAuditLogs();
         if (page === 'settings') loadFeeSettings();
   }
@@ -760,8 +771,9 @@
     let html = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>`;
     users.forEach(u => {
       let actionButtons = '';
-      if (type === 'pending') {
+          if (type === 'pending') {
           actionButtons = `
+            <button class="btn-action btn-view" onclick="viewDevDetails('${u._id}')">View</button>
             <button class="btn-action btn-approve" onclick="devAction('${u._id}', 'approve')">Approve</button>
             <button class="btn-action btn-reject" onclick="devAction('${u._id}', 'reject')">Reject</button>`;
       } else if (type === 'approved') {
@@ -1431,6 +1443,46 @@
     }).then(r => { if(r.ok) showCustomError('Ad Created!', 'Success'); });
   }
 
+  // --- Report Management ---
+  function loadReports() {
+    const list = document.getElementById('reportsList');
+    list.innerHTML = '<p>Loading...</p>';
+    fetch(`${API_URL}/api/admin/reports`, { headers: authHeader })
+      .then(r => r.json()).then(data => {
+        const reports = data.reports || [];
+        if (reports.length === 0) { list.innerHTML = '<p>No pending reports. All clear!</p>'; return; }
+        let html = `<table class="data-table"><thead><tr><th>Date</th><th>Reported By</th><th>Reported User</th><th>Details</th><th>Action</th></tr></thead><tbody>`;
+        reports.forEach(r => {
+          const reportedUser = r.reportedUserId ? `<b>${r.reportedUserId.name || 'Unknown'}</b><br><small style="color:#64748b;">${r.reportedUserId.email || ''}</small>` : 'Unknown';
+          const reporter = (r.reportedBy && r.reportedBy.name) ? r.reportedBy.name : 'Unknown';
+          const details = r.reason || r.type || r.message || 'N/A';
+          html += `<tr>
+            <td>${new Date(r.createdAt).toLocaleString()}</td>
+            <td>${reporter}</td>
+            <td>${reportedUser}</td>
+            <td>${details}</td>
+            <td><button class="btn-action btn-approve" onclick="resolveReport('${r._id}')">Resolve</button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        list.innerHTML = html;
+      }).catch(() => { list.innerHTML = '<p>Failed to load reports.</p>'; });
+  }
+
+  function resolveReport(id) {
+    showCustomConfirm("Mark this report as resolved?", () => {
+      fetch(`${API_URL}/api/admin/reports/resolve/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => {
+          if (r.ok) {
+            loadReports();
+            showCustomError('Report resolved successfully!', 'Success');
+          } else {
+            showCustomError('Failed to resolve report.');
+          }
+        });
+    });
+  }
+
   // --- Activity Logs ---
   function loadAuditLogs() {
     const list = document.getElementById('auditLogsList');
@@ -1488,22 +1540,7 @@
       if ((activePaymentMethod === 'nagad' || activePaymentMethod === 'both') && !nagadNumber) {
         return showCustomError('Nagad number is required.');
       }
-
-              // 🆕 টগল বাটনের স্টেট অনুযায়ী ফি সেকশন দেখানো/লুকানো
-        toggleFeeDetails();
     }
-
-      // 🆕 টগল বাটনে ক্লিক করলে ফি সেকশন হাইড/আনহাইড করার ফাংশন
-  function toggleFeeDetails() {
-      const isFree = document.getElementById('feeToggle').checked;
-      const detailsSection = document.getElementById('feeDetailsSection');
-      
-      if (isFree) {
-          detailsSection.style.display = 'none'; // ফ্রি হলে হাইড
-      } else {
-          detailsSection.style.display = 'block'; // পেইড হলে দেখাও
-      }
-  }
 
     fetch(`${API_URL}/api/settings/admin/update`, {
       method: 'PUT',
@@ -1527,6 +1564,17 @@
     .catch(() => showCustomError('Server error.'));
   }
 
+  // 🆕 টগল বাটনে ক্লিক করলে ফি সেকশন হাইড/আনহাইড করার ফাংশন (এটা saveFeeSettings এর বাইরে থাকবে)
+  function toggleFeeDetails() {
+      const isFree = document.getElementById('feeToggle').checked;
+      const detailsSection = document.getElementById('feeDetailsSection');
+      
+      if (isFree) {
+          detailsSection.style.display = 'none'; // ফ্রি হলে হাইড
+      } else {
+          detailsSection.style.display = 'block'; // পেইড হলে দেখাও
+      }
+  }
 
   function changePassword() {
     const oldPassword = document.getElementById('oldPassword').value;

@@ -274,12 +274,23 @@ router.put('/approve-developer/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
     try {
         const user = await User.findById(req.params.id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
         user.developerStatus = 'approved';
         user.role = 'developer';
+        user.isVerified = true;           // 🆕
+        user.accountStatus = 'active';    // 🆕
+        if (user.paymentMethod && user.paymentMethod !== 'free') {
+            user.isPaid = true;           // 🆕
+        }
         await user.save();
+        
         await logAdminAction(req, 'APPROVE_DEVELOPER', user._id, 'Developer Approved');
         res.json({ success: true });
-    } catch (err) { res.status(500).json({ message: 'Server error' }); }
+    } catch (err) { 
+        console.error(err);
+        res.status(500).json({ message: 'Server error' }); 
+    }
 });
 
 router.put('/reject-developer/:id', auth, async (req, res) => {
