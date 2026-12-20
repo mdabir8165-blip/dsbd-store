@@ -14,6 +14,7 @@ const appRoutes = require('./routes/apps');
 const adRoutes = require('./routes/ads');
 const settingRoutes = require('./routes/settings');
 const userRoutes = require('./routes/users');
+const reportRoutes = require('./routes/reports');
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use('/api/apps', appRoutes);
 app.use('/api/ads', adRoutes);
 app.use('/api/settings', settingRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
 
 // ডাটাবেস কানেকশন

@@ -291,10 +291,8 @@ function checkIfSaved(appId) {
 }
 
 function reportApp() {
-    if (confirm("Are you sure you want to report this app for review?")) { 
-        // এখানে ভবিষ্যতে ব্যাকএন্ডে রিপোর্ট পাঠানোর API কল হবে
-        alert("Thank you. Your report has been submitted."); 
-    }
+    if (!currentApp || !currentApp._id) return;
+    window.location.href = `report.html?appId=${currentApp._id}`;
 }
 
 // 🆕 Read More টগল ফাংশন
