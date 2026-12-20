@@ -128,7 +128,7 @@ router.post('/login', async (req, res) => {
         }
         
         const token = generateToken(user._id);
-        res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role, isVerified: user.isVerified || false, developerStatus: user.developerStatus || 'none' } });
+        res.json({ token, user: { _id: user._id, name: user.name, email: user.email, role: user.role } });
     } catch (err) {
         res.status(500).json({ message: 'Login failed' });
     }
@@ -280,10 +280,11 @@ router.get('/verify', auth, async (req, res) => {
             return res.status(403).json({ code: 'ACCOUNT_BANNED', status: 'banned', message: 'Your account is permanently banned.' });
         }
 
-                res.json({ success: true, user: { 
+               res.json({ success: true, user: { 
             role: user.role,
             isVerified: user.isVerified || false,
             developerStatus: user.developerStatus || 'none',
+            developerType: user.developerType || 'personal',
             accountStatus: user.accountStatus || 'active'
         } });
     } catch (err) {

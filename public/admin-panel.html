@@ -70,7 +70,6 @@
       .main-content { margin-left: 0; width: 100%; padding: 20px; }
     }
   </style>
-<base target="_blank">
 </head>
 <body>
 
@@ -181,7 +180,7 @@
     <div class="menu-item" onclick="showPage('developers', this)"><span class="material-symbols-outlined">code</span> Developers</div>
     <div class="menu-item" onclick="showPage('sub-admins', this)"><span class="material-symbols-outlined">admin_panel_settings</span> Sub-Admins</div>
     <div class="menu-item" onclick="showPage('apps', this)"><span class="material-symbols-outlined">apps</span> App Management</div>
-    <div class="menu-item" onclick="showPage('reports', this)"><span class="material-symbols-outlined">flag</span> Reports</div>
+        <div class="menu-item" onclick="showPage('reports', this)"><span class="material-symbols-outlined">flag</span> Reports</div>
     <div class="menu-item" onclick="showPage('upload-app', this)"><span class="material-symbols-outlined">cloud_upload</span> Upload New App</div>
     <div class="menu-item" onclick="showPage('ads', this)"><span class="material-symbols-outlined">campaign</span> Ad Store</div>
     <div class="menu-item" onclick="showPage('audit-logs', this)"><span class="material-symbols-outlined">history</span> Activity Logs</div>
@@ -320,12 +319,9 @@
     <div id="appsList"></div>
   </div>
 
-  <div id="page-reports" style="display:none;">
+    <div id="page-reports" style="display:none;">
     <h1 class="page-title">Report Management</h1>
-    <div class="card">
-      <h3 style="margin-bottom:16px;">Pending Reports</h3>
-      <div id="reportsList"><p>Loading...</p></div>
-    </div>
+    <div id="reportsListContainer"><p>Loading...</p></div>
   </div>
 
   <div id="page-upload-app" style="display:none;">
@@ -504,9 +500,9 @@
     if (page === 'developers') switchDevTab(currentDevTab);
     if (page === 'sub-admins') loadSubAdmins();
     if (page === 'apps') loadApps();
+      if (page === 'audit-logs') loadAuditLogs();
     if (page === 'reports') loadReports();
-    if (page === 'audit-logs') loadAuditLogs();
-        if (page === 'settings') loadFeeSettings();
+    if (page === 'settings') loadFeeSettings();
   }
 
   function loadDashboard() {
@@ -1443,46 +1439,6 @@
     }).then(r => { if(r.ok) showCustomError('Ad Created!', 'Success'); });
   }
 
-  // --- Report Management ---
-  function loadReports() {
-    const list = document.getElementById('reportsList');
-    list.innerHTML = '<p>Loading...</p>';
-    fetch(`${API_URL}/api/admin/reports`, { headers: authHeader })
-      .then(r => r.json()).then(data => {
-        const reports = data.reports || [];
-        if (reports.length === 0) { list.innerHTML = '<p>No pending reports. All clear!</p>'; return; }
-        let html = `<table class="data-table"><thead><tr><th>Date</th><th>Reported By</th><th>Reported User</th><th>Details</th><th>Action</th></tr></thead><tbody>`;
-        reports.forEach(r => {
-          const reportedUser = r.reportedUserId ? `<b>${r.reportedUserId.name || 'Unknown'}</b><br><small style="color:#64748b;">${r.reportedUserId.email || ''}</small>` : 'Unknown';
-          const reporter = (r.reportedBy && r.reportedBy.name) ? r.reportedBy.name : 'Unknown';
-          const details = r.reason || r.type || r.message || 'N/A';
-          html += `<tr>
-            <td>${new Date(r.createdAt).toLocaleString()}</td>
-            <td>${reporter}</td>
-            <td>${reportedUser}</td>
-            <td>${details}</td>
-            <td><button class="btn-action btn-approve" onclick="resolveReport('${r._id}')">Resolve</button></td>
-          </tr>`;
-        });
-        html += `</tbody></table>`;
-        list.innerHTML = html;
-      }).catch(() => { list.innerHTML = '<p>Failed to load reports.</p>'; });
-  }
-
-  function resolveReport(id) {
-    showCustomConfirm("Mark this report as resolved?", () => {
-      fetch(`${API_URL}/api/admin/reports/resolve/${id}`, { method: 'PUT', headers: authHeader })
-        .then(r => {
-          if (r.ok) {
-            loadReports();
-            showCustomError('Report resolved successfully!', 'Success');
-          } else {
-            showCustomError('Failed to resolve report.');
-          }
-        });
-    });
-  }
-
   // --- Activity Logs ---
   function loadAuditLogs() {
     const list = document.getElementById('auditLogsList');
@@ -1518,6 +1474,7 @@
         document.getElementById('activePaymentMethod').value = s.activePaymentMethod || 'bkash';
         document.getElementById('bkashNumber').value = s.bkashNumber || '';
         document.getElementById('nagadNumber').value = s.nagadNumber || '';
+        toggleFeeDetails(); // 🆕 ফ্রি/পেইড অনুযায়ী সেকশন show/hide
       })
       .catch(() => console.error('Failed to load settings'));
   }
@@ -1644,6 +1601,47 @@
       `;
       document.body.appendChild(modal);
       modal.querySelector('#confirmConfirm').onclick = () => { onConfirm(); modal.remove(); };
+  }
+
+    // --- Report Management ---
+  function loadReports() {
+    const container = document.getElementById('reportsListContainer');
+    container.innerHTML = '<p>Loading...</p>';
+    fetch(`${API_URL}/api/admin/reports`, { headers: authHeader })
+      .then(r => r.json())
+      .then(data => {
+        const reports = data.reports || [];
+        if (reports.length === 0) {
+          container.innerHTML = '<div class="card"><p>No pending reports. 🎉</p></div>';
+          return;
+        }
+        let html = `<table class="data-table"><thead><tr><th>Reported User</th><th>Reported By</th><th>Reason</th><th>Date</th><th>Action</th></tr></thead><tbody>`;
+        reports.forEach(rep => {
+          const reportedName = rep.reportedUserId?.name || 'Unknown';
+          const reportedEmail = rep.reportedUserId?.email || '';
+          const reporterName = rep.reportedBy?.name || 'Anonymous';
+          html += `<tr>
+            <td><b>${reportedName}</b><br><small style="color:#64748b;">${reportedEmail}</small></td>
+            <td>${reporterName}</td>
+            <td>${rep.reason || 'N/A'}</td>
+            <td>${new Date(rep.createdAt).toLocaleString()}</td>
+            <td><button class="btn-action btn-approve" onclick="resolveReport('${rep._id}')">Resolve</button></td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      })
+      .catch(() => container.innerHTML = '<p style="color:#ef4444;">Failed to load reports.</p>');
+  }
+
+  function resolveReport(id) {
+    showCustomConfirm("Mark this report as resolved?", () => {
+      fetch(`${API_URL}/api/admin/reports/resolve/${id}`, { method: 'PUT', headers: authHeader })
+        .then(r => {
+          if (r.ok) { loadReports(); showCustomError('Report resolved!', 'Success'); }
+          else showCustomError('Failed to resolve report.');
+        });
+    });
   }
 
   window.onload = function() {
