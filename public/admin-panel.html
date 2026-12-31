@@ -1235,17 +1235,18 @@
       filteredApps = allAppsData.filter(app => {
           const matchesSearch = app.name.toLowerCase().includes(query);
 
-          let matchesTab = false;
+                 let matchesTab = false;
+          const isAdminUpload = app.uploadedByRole === 'admin' || app.uploadedByRole === 'subadmin';
           if (currentAppMainTab === 'my-apps') {
-              matchesTab = !app.uploadedBy; 
+              matchesTab = isAdminUpload;
           } else if (currentAppMainTab === 'dev-apps') {
               if (currentDevSubTab === 'deletion') {
-                  matchesTab = true; 
+                  matchesTab = !isAdminUpload;
               } else {
-                  matchesTab = app.uploadedBy && app.status === currentDevSubTab;
+                  matchesTab = !isAdminUpload && app.status === currentDevSubTab;
               }
           } else if (currentAppMainTab === 'hidden-apps') {
-              matchesTab = app.status === 'hidden' && !app.uploadedBy; 
+              matchesTab = app.status === 'hidden' && isAdminUpload;
           }
           return matchesSearch && matchesTab;
       });
@@ -1267,11 +1268,11 @@
       if (app.status === 'rejected') badgeClass = 'badge-rejected';
       if (app.status === 'hidden') badgeClass = 'badge-rejected';
 
-            let scanBadge = '';
+           let scanBadge = '';
       if (app.scanResult === 'clean') scanBadge = '<span class="badge badge-approved" style="margin-left:4px;">Clean</span>';
-      else if (app.scanResult === 'threat') scanBadge = '<span class="badge badge-rejected" style="margin-left:4px;">Threat</span>';
+      else if (app.scanResult === 'infected') scanBadge = '<span class="badge badge-rejected" style="margin-left:4px;">Infected</span>';
       else if (app.scanResult === 'scanning') scanBadge = '<span class="badge badge-pending" style="margin-left:4px;">Scanning</span>';
-      else if (app.scanResult === 'failed') scanBadge = '<span class="badge badge-pending" style="margin-left:4px;">Scan Failed</span>';
+      else if (app.scanResult === 'manual_review') scanBadge = '<span class="badge badge-pending" style="margin-left:4px;">Manual Review</span>';
 
       let actionButtons = '';
       
@@ -1299,6 +1300,9 @@
       html += `<tr>
         <td><b>${app.name}</b><br><small style="color:#64748b;">${app.packageName || 'No Package'}</small>
         ${app.uploadedBy ? `<br><small style="color:#64748b;">Dev: ${app.uploadedBy.name || 'Unknown'}</small>` : ''}
+                ${app.apkHash ? `<br><small style="color:#64748b; word-break:break-all;">SHA-256: ${app.apkHash}</small>
+        <button class="btn-action btn-view" style="padding:2px 8px; font-size:10px;" onclick="copyHash('${app.apkHash}')">Copy</button>
+        <a href="https://www.virustotal.com/gui/file/${app.apkHash}" target="_blank" class="btn-action btn-view" style="padding:2px 8px; font-size:10px; text-decoration:none;">VT Check</a>` : ''}
         ${app.hideReason ? `<br><small style="color:#ef4444;">Hidden Reason: ${app.hideReason}</small>` : ''}</td>
          <td><span class="badge ${badgeClass}">${app.status}</span>${scanBadge}</td>
         <td>${actionButtons}</td>
@@ -1648,6 +1652,10 @@
           else showCustomError('Failed to resolve report.');
         });
     });
+  }
+
+    function copyHash(hash) {
+      navigator.clipboard.writeText(hash).then(() => showCustomError('Hash copied to clipboard!', 'Success'));
   }
 
   window.onload = function() {

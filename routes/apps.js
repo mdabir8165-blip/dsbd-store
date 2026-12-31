@@ -136,11 +136,12 @@ router.post('/upload', auth, cpUploadReal, async (req, res) => {
         // 🆕 APK GitHub Release-এ আপলোড
         const apkUrl = await uploadApkToGithub(apkFile.buffer, apkFile.originalname);
 
-        // 🆕 DSBD Protect স্ক্যান (আসল)
-        const scan = await scanApk(apkHash);
+    
         
                 // 🆕 ব্যাকগ্রাউন্ডে স্ক্যান — আপলোড রেসপন্স আটকাবে না
         const status = req.user.role === 'admin' ? 'approved' : 'pending';
+
+                const uploadedByRole = ['admin', 'moderator', 'support'].includes(req.user.role) ? 'admin' : 'developer';
 
         // প্রাথমিক সেভ (scanResult: scanning)
         const secretKey = existingApp ? existingApp.updateSecretKey : crypto.randomBytes(16).toString('hex');
@@ -158,6 +159,7 @@ router.post('/upload', auth, cpUploadReal, async (req, res) => {
             existingApp.scanResult = 'scanning';
             existingApp.scanMessage = 'Scanning in progress...';
             existingApp.status = status;
+            existingApp.uploadedByRole = uploadedByRole;
             existingApp.developerName = req.user.name || existingApp.developerName;
             savedApp = await existingApp.save();
         } else {
@@ -167,6 +169,7 @@ router.post('/upload', auth, cpUploadReal, async (req, res) => {
                 iconUrl, apkUrl, screenshots, apkHash,
                 developerName: req.user.name || 'Unknown Developer',
                 uploadedBy: req.user.id,
+                uploadedByRole,
                 status: status,
                 scanResult: 'scanning',
                 scanMessage: 'Scanning in progress...',
@@ -175,20 +178,23 @@ router.post('/upload', auth, cpUploadReal, async (req, res) => {
             await savedApp.save();
         }
 
-        // 🆕 ব্যাকগ্রাউন্ডে স্ক্যান চালাও (response আটকাবে না)
         (async () => {
             try {
-                const scan = await scanApk(apkHash, apkFile.buffer, apkFile.originalname);
+                const scanRes = await scanApk(apkHash, apkFile.buffer, apkFile.originalname);
                 await App.findByIdAndUpdate(savedApp._id, {
-                    scanResult: scan.status,
-                    scanMessage: scan.message
+                    scanResult: scanRes.scanResult,
+                    scanMessage: scanRes.scanMessage,
+                    scannerName: scanRes.scannerName || '',
+                    scanDate: scanRes.scanDate || new Date()
                 });
-                console.log(`[BG SCAN] App ${savedApp._id} → ${scan.status}: ${scan.message}`);
+                console.log(`[BG SCAN] App ${savedApp._id} → ${scanRes.scanResult}: ${scanRes.scanMessage}`);
             } catch (e) {
                 console.error('[BG SCAN] Error:', e.message);
                 await App.findByIdAndUpdate(savedApp._id, {
-                    scanResult: 'failed',
-                    scanMessage: 'Background scan failed. Manual review required.'
+                    scanResult: 'manual_review',
+                    scanMessage: 'Background scan failed. Manual review required.',
+                    scannerName: 'System',
+                    scanDate: new Date()
                 });
             }
         })();
@@ -211,7 +217,7 @@ router.put('/admin/approve/:id', auth, async (req, res) => {
         const app = await App.findById(req.params.id);
         if (!app) return res.status(404).json({ message: 'App not found' });
 
-        if (app.scanResult === 'threat') {
+        if (app.scanResult === 'infected') {
             return res.status(400).json({ message: 'Cannot approve: VirusTotal flagged this APK as threat.' });
         }
 
@@ -221,13 +227,6 @@ router.put('/admin/approve/:id', auth, async (req, res) => {
     } catch (error) { res.status(500).json({ message: 'Server error' }); }
 });
 
-router.put('/admin/approve/:id', auth, async (req, res) => {
-    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });
-    try {
-        const app = await App.findByIdAndUpdate(req.params.id, { status: 'approved' }, { new: true });
-        res.json({ message: 'App approved', app });
-    } catch (error) { res.status(500).json({ message: 'Server error' }); }
-});
 
 router.put('/admin/reject/:id', auth, async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ message: 'Access denied' });

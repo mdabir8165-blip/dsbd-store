@@ -1,126 +1,108 @@
 const Settings = require('../models/Settings');
 const axios = require('axios');
-const FormData = require('form-data');
+const App = require('../models/App');
 
 const VT_BASE = 'https://www.virustotal.com/api/v3';
+const MB_BASE = 'https://mb-api.abuse.ch/api/v1/';
+const VT_MAX_UPLOAD = 32 * 1024 * 1024; // 32MB ফ্রি API সীমা
 
-// 🆕 hash lookup
-async function lookupHash(apkHash, apiKey) {
+// 🆕 concurrent scan ব্লক
+const inProgress = new Set();
+
+function normalizeResult(vtStatus, vtMessage, vtTotal = 0) {
+    return { scanResult: vtStatus, scanMessage: vtMessage, scannerName: 'VirusTotal', scanDate: new Date(), totalEngines: vtTotal };
+}
+
+// 🆕 MalwareBazaar hash lookup (ফ্রি, key ছাড়া)
+async function checkMalwareBazaar(apkHash) {
+    try {
+        const res = await axios.post(MB_BASE, new URLSearchParams({ query: 'get_info', hash: apkHash }), {
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            timeout: 15000
+        });
+        const q = res.data?.query_status;
+        if (q === 'ok' && res.data.data?.length > 0) {
+            return { infected: true, message: 'Hash found in MalwareBazaar malware database.' };
+        }
+        return { infected: false };
+    } catch (e) {
+        console.error('[SCAN] MalwareBazaar error:', e.message);
+        return { infected: false, error: true };
+    }
+}
+
+// 🆕 VirusTotal hash lookup
+async function checkVirusTotalHash(apkHash, apiKey) {
     try {
         const res = await axios.get(`${VT_BASE}/files/${apkHash}`, {
-            headers: { 'x-apikey': apiKey },
-            timeout: 20000
+            headers: { 'x-apikey': apiKey }, timeout: 20000
         });
-        return { found: true, data: res.data };
+        const stats = res.data?.data?.attributes?.last_analysis_stats || {};
+        const malicious = (stats.malicious || 0) + (stats.suspicious || 0);
+        const total = Object.values(stats).reduce((a, b) => a + b, 0) || 0;
+        if (malicious > 0) {
+            return { found: true, infected: true, message: `Threat detected: ${malicious}/${total} engines flagged this APK.`, total };
+        }
+        return { found: true, infected: false, message: `Scanned by VirusTotal: 0/${total} engines flagged.`, total };
     } catch (err) {
         if (err.response && err.response.status === 404) return { found: false };
         throw err;
     }
 }
 
-// 🆕 APK আপলোড করে analysis id নেওয়া
-async function uploadApk(apkBuffer, fileName, apiKey) {
-    const form = new FormData();
-    form.append('file', apkBuffer, { filename: fileName });
-    const res = await axios.post(`${VT_BASE}/files`, form, {
-        headers: { ...form.getHeaders(), 'x-apikey': apiKey },
-        timeout: 60000,
-        maxBodyLength: Infinity
-    });
-    return res.data.data.id; // analysis id
-}
-
-// 🆕 analysis রিপোর্ট আনা
-async function getAnalysis(analysisId, apiKey) {
-    const res = await axios.get(`${VT_BASE}/analyses/${analysisId}`, {
-        headers: { 'x-apikey': apiKey },
-        timeout: 20000
-    });
-    return res.data;
-}
-
-// 🆕 poll: completed না হওয়া পর্যন্ত অপেক্ষা
-async function pollAnalysis(analysisId, apiKey, maxAttempts = 12, intervalMs = 15000) {
-    for (let i = 0; i < maxAttempts; i++) {
-        const data = await getAnalysis(analysisId, apiKey);
-        const status = data?.data?.attributes?.status;
-        if (status === 'completed') return data;
-        await new Promise(r => setTimeout(r, intervalMs));
-    }
-    return null;
-}
-
-function interpretStats(stats) {
-    const malicious = (stats?.malicious || 0) + (stats?.suspicious || 0);
-    const total = Object.values(stats || {}).reduce((a, b) => a + b, 0) || 0;
-    if (malicious > 0) {
-        return { status: 'threat', message: `Threat detected: ${malicious}/${total} engines flagged this APK.`, total, malicious };
-    }
-    return { status: 'clean', message: `Scanned by VirusTotal: 0/${total} engines flagged.`, total, malicious: 0 };
-}
-
-// 🆕 মূল ফাংশন: hash lookup → না থাকলে upload+poll
+// 🆕 মূল স্ক্যান ফাংশন
 async function scanApk(apkHash, apkBuffer, fileName) {
+    // 1. একই hash আগে স্ক্যান হয়েছে কি না (cache)
+    const cached = await App.findOne({ apkHash: apkHash, scanResult: { $in: ['clean', 'infected'] } }).select('scanResult scanMessage scannerName scanDate');
+    if (cached) {
+        console.log('[SCAN] Cache hit:', cached.scanResult);
+        return { scanResult: cached.scanResult, scanMessage: cached.scanMessage, scannerName: cached.scannerName, scanDate: cached.scanDate };
+    }
+
+    // 2. concurrent scan ব্লক
+    if (inProgress.has(apkHash)) {
+        return { scanResult: 'manual_review', scanMessage: 'Scan already in progress for this APK. Manual review required.', scannerName: 'System', scanDate: new Date() };
+    }
+    inProgress.add(apkHash);
+
     try {
+        // 3. MalwareBazaar চেক
+        const mb = await checkMalwareBazaar(apkHash);
+        if (mb.infected) {
+            return { scanResult: 'infected', scanMessage: mb.message, scannerName: 'MalwareBazaar', scanDate: new Date() };
+        }
+
+        // 4. VirusTotal hash lookup
         const settings = await Settings.findOne();
-        const engine = settings?.scannerEngine || 'virustotal';
         const apiKey = process.env.VIRUSTOTAL_API_KEY || settings?.virusTotalApiKey || '';
-
-        console.log(`[SCAN] Engine: ${engine}, Hash: ${apkHash.substring(0, 16)}...`);
-
-        if (engine === 'virustotal') {
-            if (!apiKey) {
-                return { status: 'failed', message: 'VirusTotal API key not configured. Manual review required.' };
-            }
-
-            // ১. hash lookup
-            let lookup;
+        if (apiKey) {
             try {
-                lookup = await lookupHash(apkHash, apiKey);
+                const vt = await checkVirusTotalHash(apkHash, apiKey);
+                if (vt.found) {
+                    return { scanResult: vt.infected ? 'infected' : 'clean', scanMessage: vt.message, scannerName: 'VirusTotal', scanDate: new Date() };
+                }
             } catch (e) {
-                console.error('[SCAN] Lookup error:', e.message);
-                return { status: 'failed', message: 'VirusTotal unreachable. Manual review required.' };
+                console.error('[SCAN] VT lookup error:', e.message);
+                // নেটওয়ার্ক সমস্যা → manual_review
+                if (!e.response) {
+                    return { scanResult: 'manual_review', scanMessage: 'VirusTotal unreachable. Manual review required.', scannerName: 'VirusTotal', scanDate: new Date() };
+                }
             }
-
-            if (lookup.found) {
-                const stats = lookup.data?.data?.attributes?.last_analysis_stats;
-                const r = interpretStats(stats);
-                return { ...r, engine: 'virustotal' };
-            }
-
-            // ২. hash নেই → APK আপলোড
-            if (!apkBuffer) {
-                return { status: 'pending', message: 'New APK. Hash not found and file buffer missing. Manual review required.' };
-            }
-
-            let analysisId;
-            try {
-                analysisId = await uploadApk(apkBuffer, fileName || 'app.apk', apiKey);
-            } catch (e) {
-                console.error('[SCAN] Upload error:', e.message);
-                return { status: 'failed', message: 'VirusTotal upload failed. Manual review required.' };
-            }
-
-            // ৩. poll
-            const analysis = await pollAnalysis(analysisId, apiKey);
-            if (!analysis) {
-                return { status: 'scanning', message: 'VirusTotal analysis still in progress. Check again later.' };
-            }
-
-            const stats = analysis?.data?.attributes?.stats;
-            const r = interpretStats(stats);
-            return { ...r, engine: 'virustotal' };
         }
 
-        if (engine === 'clamav') {
-            return { status: 'pending', message: 'ClamAV not configured. Manual review required.', engine: 'clamav' };
+        // 5. hash পাওয়া যায়নি — ছোট APK হলে আপলোড (ভবিষ্যতে), বড় হলে manual_review
+        if (apkBuffer && apkBuffer.length > VT_MAX_UPLOAD) {
+            return { scanResult: 'manual_review', scanMessage: 'APK too large for VirusTotal free API. Manual review required.', scannerName: 'VirusTotal', scanDate: new Date() };
         }
 
-        return { status: 'pending', message: 'Manual scan required.', engine: 'manual' };
+        // 6. নতুন/ইউনিক APK — ফ্রি API-তে আপলোড.poll নেই (413 এড়াতে), তাই manual_review
+        return { scanResult: 'manual_review', scanMessage: 'New APK: hash not found in VirusTotal or MalwareBazaar. Manual review required.', scannerName: 'System', scanDate: new Date() };
 
     } catch (err) {
         console.error('Scanner Error:', err.message);
-        return { status: 'failed', message: 'Scanner unavailable. Manual review required.', engine: 'error' };
+        return { scanResult: 'manual_review', scanMessage: 'Scanner unavailable. Manual review required.', scannerName: 'System', scanDate: new Date() };
+    } finally {
+        inProgress.delete(apkHash);
     }
 }
 

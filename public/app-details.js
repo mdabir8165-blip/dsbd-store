@@ -177,7 +177,7 @@ function renderAppDetails(app) {
         }
     }
 
-    const safetyIcon = document.getElementById('safetyIcon');
+     const safetyIcon = document.getElementById('safetyIcon');
     const safetyTitle = document.getElementById('safetyTitle');
     const safetyDesc = document.getElementById('safetyDesc');
     safetyIcon.className = 'material-symbols-outlined safety-icon';
@@ -185,18 +185,23 @@ function renderAppDetails(app) {
     if (app.scanResult === 'clean') {
         safetyIcon.innerText = 'verified_user';
         safetyIcon.classList.add('safe');
-        safetyTitle.innerText = 'Safe to use';
-        safetyDesc.innerText = app.scanMessage || 'This app has been scanned and is safe.';
-    } else if (app.scanResult === 'threat') {
+        safetyTitle.innerText = 'Known threats not detected';
+        safetyDesc.innerText = app.scanMessage || 'This APK was scanned and no known threats were detected.';
+    } else if (app.scanResult === 'infected') {
         safetyIcon.innerText = 'gpp_bad';
         safetyIcon.classList.add('threat');
         safetyTitle.innerText = 'Threat detected';
-        safetyDesc.innerText = app.scanMessage || 'This app may contain malware. Proceed with caution.';
+        safetyDesc.innerText = app.scanMessage || 'This APK was flagged as malware. Do not install.';
+    } else if (app.scanResult === 'manual_review') {
+        safetyIcon.innerText = 'hourglass_empty';
+        safetyTitle.innerText = 'Manual security review required';
+        safetyDesc.innerText = app.scanMessage || 'This APK has not been fully scanned. Proceed with caution.';
     } else {
         safetyIcon.innerText = 'hourglass_empty';
-        safetyTitle.innerText = 'Scanning pending';
-        safetyDesc.innerText = app.scanMessage || 'Security scan is in progress.';
+        safetyTitle.innerText = 'Scan in progress';
+        safetyDesc.innerText = app.scanMessage || 'Security scan is running. Check back later.';
     }
+
 }
 
 // 🆕 ডাউনলোড এবং ইনস্টল লজিক (ফাইনাল)
